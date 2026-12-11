@@ -165,7 +165,7 @@ lettter-of-acknowledgment/
 
 **切片通过标准**：S5–S7 全部达成。未达成就不扩大规模，先修评测本身。
 
-**进度（2026-12-11）**：S0 已完成（骨架、venv、`import letter_auto` 通过）；S1 已完成（见 `../letter-auto/evolution/EV-045-eval-rule-observation-seam.md`，新增 9 个单测，全量 1388 通过）；S2 已完成（用户确认 Q55，`confirmed` 全为 true）；S3 已完成（`records/s3-slice-01`，5 份文档全部正常结束，43–175 秒）：每份文档观测数等于计划规则数（19/19、19/19、19/19、19/19、16/16，gate_off 轨 18/18），无缺失、重复、崩溃；M109(2) 的 COVER_TEMPLATE_IDENTITY = FAIL/FORM_IDENTITY_MISMATCH，其余 16 条 SKIPPED/GATE_STOPPED；M715 两份各 2 条 SKIPPED/SECTION_TRIMMED（M7 前缀裁剪 CTQ）；旋转对 M715 / M715(1) 的 19 条规则出口、结论、reason_code 完全一致（D67 天然对照，单次运行，未做 A/A）；M109(1) 与 M109(2)[gate_off] 有15 条一致、3 条不同（DOCUMENT_QUALITY、MATERIAL_DECLARATION_BOM、MATERIAL_DECLARATION_REQUIRED_FIELDS），DOCUMENT_QUALITY 不应被第 20 页文字层变化波及，是噪声还是真实差异等 S7 A/A 判断；**未观察到任何 NOT_APPLICABLE**，F36 没有被证实或证伪（切片里没有 FM-819 用例，第 3 页颜色表这条路径只在 FM-819 上会走到）；Evidence 共 90 个对象全部可序列化为 dict，最大 62KB。
+**进度（2026-12-11）**：S0 已完成（骨架、venv、`import letter_auto` 通过）；S1 已完成（见 `../letter-auto/evolution/EV-045-eval-rule-observation-seam.md`，新增 9 个单测，全量 1388 通过）；S2 已完成（用户确认 Q55，`confirmed` 全为 true）；S3 已完成（`records/s3-slice-01`，5 份文档全部正常结束，43–175 秒）：每份文档观测数等于计划规则数（19/19、19/19、19/19、19/19、16/16，gate_off 轨 18/18），无缺失、重复、崩溃；M109(2) 的 COVER_TEMPLATE_IDENTITY = FAIL/FORM_IDENTITY_MISMATCH，其余 16 条 SKIPPED/GATE_STOPPED；M715 两份各 2 条 SKIPPED/SECTION_TRIMMED（M7 前缀裁剪 CTQ）；旋转对 M715 / M715(1) 的 19 条规则出口、结论、reason_code 完全一致（D67 天然对照，单次运行，未做 A/A）；M109(1) 与 M109(2)[gate_off] 有15 条一致、3 条不同（DOCUMENT_QUALITY、MATERIAL_DECLARATION_BOM、MATERIAL_DECLARATION_REQUIRED_FIELDS），DOCUMENT_QUALITY 不应被第 20 页文字层变化波及，差异来源待核验。后续 S7 在 slice-03、slice-04 的 M109(2) 关闭 gate 轨观察到该规则翻转。**未观察到任何 NOT_APPLICABLE**，F36 没有被证实或证伪（切片里没有 FM-819 用例，第 3 页颜色表这条路径只在 FM-819 上会走到）；Evidence 共 90 个对象全部可序列化为 dict，最大 62KB。
 
 S4 已完成准备（Q56 用户选择点选式页面，恢复 D36）：`harness/propose.py` 从 `records/s3-slice-01` 生成 `annotation/{items,prefill}.json` 和全部页面图片（30 条：盲标 15、预填 15；盲标条目的系统结论不进 prefill.json，已核对无泄漏）；页面在 `harness/annotation_ui/`，发布为本机 artifact，标注存在 artifact db（不进 git），导出 JSON 后由 export_goldens.py 校验转换为 goldens（已实现，见下段）。页面逻辑 10 个 node 单测通过；用无头 Chrome + 假 claude 运行时跑过一遍脚本化流程（查看满 5 秒前系统结论折叠、采用后仍不能直接确认、盲标条目无系统结论、FAIL 必填缺陷对象、导出），页面报错为空。真实的 claude.use("files") 授权流程和真实 db 仅做了只读检查，未验证。注意：本机 `.env` 的 `LETTER_AUTO_DISABLED_RULES` 会让 5 个旧单测失败（未改动的 HEAD 上一样失败），运行全量测试需清空该变量；评测运行时同样要显式固定它（D8）。
 
@@ -194,12 +194,55 @@ S5 已完成（2026-12-11，P0 进度 6/8）。`python -m harness.score records/
 
 F41 的 S4 对照中有 4 条 CPK 弃判。本次输入中，M109(2) 的关闭 gate 轨已取得 CPK 数值，其余 3 条仍在 Judge 的无标记分支弃判。S6 验证了有数值时的阈值判定，尚未核验这些图纸的取证缺失原因。
 
-天然对照来自 `s3-slice-03` 的同一次运行，A/A 稳定性仍待核验。
+天然对照来自 `s3-slice-03` 的同一次运行。下列 A/A 翻转事实来自 S7 对 `slice-03` 和 `slice-04` 的比较。
 
 - M109 修订对的生产轨中，(1) 封面模板 `PASS`，(2) `FAIL / FORM_IDENTITY_MISMATCH`，(2) 有 16 条后续规则被 gate 拦截。对照 (1) 生产轨与 (2) 关闭 gate 轨，共同的 18 条规则中有 14 条一致、4 条有差异。`DRAWING_CRITICAL_MARKS` 从 `INCONCLUSIVE / DRAWING_MARKS_UNVERIFIED` 到 `FAIL / CPK_VALUE_BELOW_THRESHOLD`，`MATERIAL_DECLARATION_BOM` 从 `PASS` 到 `FAIL`，`MATERIAL_DECLARATION_REQUIRED_FIELDS` 从 `INCONCLUSIVE` 到 `PASS`，`DOCUMENT_QUALITY` 从 `PASS` 到 `INCONCLUSIVE`。修订涉及封面、第 12 和 15 页 CPK、第 20 页材料表文字层。第 6 页图纸质量结论的差异来源待核验。
+  - A/A 中，`m109-2` 的 `gate_off` 上，`DRAWING_CRITICAL_MARKS` 从 `FAIL` 翻为 `INCONCLUSIVE`。
+  - A/A 中，`m109-2` 的 `gate_off` 上，`DOCUMENT_QUALITY` 从 `INCONCLUSIVE` 翻为 `PASS`。
+  - A/A 中，`MATERIAL_DECLARATION_BOM` 在生产轨和 `gate_off` 均为 0 翻转。
+  - A/A 中，`MATERIAL_DECLARATION_REQUIRED_FIELDS` 在生产轨和 `gate_off` 均为 0 翻转。
 - M715 原版和第 17 页旋转版的生产轨中，19 条规则有 18 条的出口、结论和原因码一致。`RELIABILITY_REPORT` 从原版的 `FAIL / RELIABILITY_REPORT_MISSING` 到旋转版的 `PASS / RELIABILITY_REPORT_VALID`，后者的 Evidence 在第 14 页找到了报告。第 17 页材料表的旋转与这条差异之间的因果关系待核验。
+  - A/A 中，生产轨 `m715` 原版的 `RELIABILITY_REPORT` 也从 `FAIL` 翻为 `PASS`。
 
-复跑命令为 `.venv/bin/python -m pytest -q tests/test_judge_replay.py tests/test_score.py`，本次 23 项通过，Ruff 检查通过。测试使用 §6 指定的 `tests/test_judge_replay.py` 作为入口。本节收录报告，原始记录目录只读。验证期间对尝试联网、启动子进程、打开 `.env` 或写入 `records/` 的 Python 操作设置了阻断，均未触发。PDF 取证、注入后缺陷对象匹配和 A/A 超出本次验证范围。
+复跑命令为 `.venv/bin/python -m pytest -q tests/test_judge_replay.py tests/test_score.py`，本次 23 项通过，Ruff 检查通过。测试使用 §6 指定的 `tests/test_judge_replay.py` 作为入口。本节收录报告，原始记录目录只读。验证期间对尝试联网、启动子进程、打开 `.env` 或写入 `records/` 的 Python 操作设置了阻断，均未触发。PDF 取证和注入后缺陷对象匹配尚未核验，A/A 结果见 S7。
+
+### S7 A/A 运行报告（2026-12-11）
+
+**已完成（P0 进度 8/8）。** 以 `records/s3-slice-03` 为基线，沿用同一套运行器、评分器、manifest、黄金标注和云端 MinerU `vlm` 配置，复跑得到 `records/s3-slice-04`。04 跑前、快照和跑后的 `letter-auto` HEAD `3f32c89` 及 `src` 差异指纹 `7adacf8fdfa3ab449ac3876eb4bfc8072a088f1ab16085cb10c97848223792d1` 均与 03 一致。生产轨准确率从 23/27（85.2%）变为 22/27（81.5%），差 **-3.70 个百分点**，少判对的一项是 `m715` 的 `COVER_TEMPLATE_IDENTITY`。生产轨共 3/72 对翻转，`gate_off` 共 2/18 对翻转。
+
+| 运行轨 | 用例 | 规则 | 03 → 04 |
+| --- | --- | --- | --- |
+| `production` | `m715` | `COVER_TEMPLATE_IDENTITY` | `PASS` → `INCONCLUSIVE` |
+| `production` | `n706` | `FAI_THROUGHPUT` | `PASS` → `FAIL` |
+| `production` | `m715` | `RELIABILITY_REPORT` | `FAIL` → `PASS` |
+| `gate_off` | `m109-2` | `DOCUMENT_QUALITY` | `INCONCLUSIVE` → `PASS` |
+| `gate_off` | `m109-2` | `DRAWING_CRITICAL_MARKS` | `FAIL` → `INCONCLUSIVE` |
+
+按运行轨、用例和规则配对。`n` 为两次都给出 `PASS`、`FAIL` 或 `INCONCLUSIVE` 的配对数。两次均跳过的观测不纳入 `n`，本次没有单边缺失结论或退出状态变化。`—` 表示诊断轨关闭了该规则。
+
+| 规则 | 生产轨比率（翻转/n） | `gate_off` 比率（翻转/n） |
+| --- | ---: | ---: |
+| `COVER_SIGNATURES` | 0%（0/4） | 0%（0/1） |
+| `COVER_TEMPLATE_IDENTITY` | 20%（1/5） | — |
+| `CTQ_SECTION_PRESENT` | 0%（0/1） | 0%（0/1） |
+| `CTQ_SETTING_ACTUAL_MATCH` | 0%（0/1） | 0%（0/1） |
+| `DOCUMENT_PART_NUMBER_CONSISTENCY` | 0%（0/5） | 0%（0/1） |
+| `DOCUMENT_QUALITY` | 0%（0/4） | 100%（1/1） |
+| `DRAWING_CRITICAL_MARKS` | 0%（0/4） | 100%（1/1） |
+| `FAI_THROUGHPUT` | 25%（1/4） | 0%（0/1） |
+| `FILE_PART_NUMBER` | 0%（0/5） | 0%（0/1） |
+| `FULL_DIMENSION_REPORT` | 0%（0/4） | 0%（0/1） |
+| `MATERIAL_CERTIFICATE_PRESENT` | 0%（0/3） | 0%（0/1） |
+| `MATERIAL_DECLARATION_BOM` | 0%（0/4） | 0%（0/1） |
+| `MATERIAL_DECLARATION_REQUIRED_FIELDS` | 0%（0/4） | 0%（0/1） |
+| `PROCESS_SECTION_PRESENT` | 0%（0/4） | 0%（0/1） |
+| `RELIABILITY_REPORT` | 25%（1/4） | 0%（0/1） |
+| `REQUIRED_SEALS` | 0%（0/4） | 0%（0/1） |
+| `REVISION_HISTORY_PRESENT` | 0%（0/4） | 0%（0/1） |
+| `ROHS_VALIDITY` | 0%（0/4） | 0%（0/1） |
+| `TEMPLATE_SHEET_PAGE_PARITY` | 0%（0/4） | 0%（0/1） |
+
+应用侧 OCR 缓存限于进程内。04 在独立进程启动，初始缓存条目为 0，完成了 8 个云端 OCR 批次。云端 MinerU 内部缓存策略和波动来源仍待核验。本次只有一对 A/A，3.70 个百分点是这一对的观测绝对差，无法据此估计方差。[S7 原始运行报告](records/s3-slice-04/report.md)
 
 **扩展阶段（切片通过后按需）**：生产 PDF 只读拷贝与按内容族分集（D26、D29–D31、D66）→ 全量 Regression 基线 → Langfuse 推分（D13）→ 生产库 git_sha 列（D33）→ 测试方运行导入为参考基线（D55）。
 
