@@ -1,0 +1,128 @@
+{
+  "accepted_at": "2026-07-20",
+  "accepted_at_source": "cover_date",
+  "case_id": "case-c0b03bd65906",
+  "content_family_id": "fam-n706-crj000-000",
+  "file_sha256": "827b26c0fd23b7aff80f8bb2af611ce013bbe5c49ff696641cc2a45a47cf2268",
+  "filename_synthetic": false,
+  "pdf_filename": "N706-CRJ000-000 U502BF  V1.0 当代.pdf",
+  "revision_of": null,
+  "rules": {
+    "COVER_TEMPLATE_IDENTITY": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-11T08:29:50.530Z",
+      "defects": [],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "PASS"
+    },
+    "DOCUMENT_PART_NUMBER_CONSISTENCY": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-11T08:31:13.862Z",
+      "defects": [
+        {
+          "detail": "料号不一致不是CRJ000-000",
+          "object": "15页第一行料号",
+          "reason_code": null
+        }
+      ],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "FAIL"
+    },
+    "DRAWING_CRITICAL_MARKS": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-11T08:32:43.635Z",
+      "defects": [],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "PASS"
+    },
+    "FILE_PART_NUMBER": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-11T08:29:56.402Z",
+      "defects": [],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "prefill",
+      "notes": "",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "PASS"
+    },
+    "REQUIRED_SEALS": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-11T08:33:19.897Z",
+      "defects": [
+        {
+          "detail": "蓝色印章明显模糊",
+          "object": "第七页蓝色印章",
+          "reason_code": null
+        }
+      ],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "FAIL"
+    },
+    "ROHS_VALIDITY": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-11T08:42:54.000Z",
+      "defects": [],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "在九月份这个时间节点是正确的，但现在是十二月日期的变化导致过期了\n【复核 2026-12-11】原标注按导出当天(2026-12-11)判 FAIL（测定日期 2025/9/23、2025/11/11、2025/11/26 等已过一年）；用户确认黄金按送检日期 2026-07-20 判 PASS。“运行日期 2026-12-11 应为 FAIL”用作 S6 日期注入的预期。",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "PASS"
+    }
+  },
+  "set": "regression",
+  "template_id": "FM-820"
+}

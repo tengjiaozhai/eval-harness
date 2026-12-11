@@ -1,0 +1,231 @@
+<title>承认书黄金标注台</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="逐条确认检测规则在每份承认书 PDF 上应得的结论的标注工具。左侧是条目列表，中间是 PDF 页面图片，右侧点选适用性、结论、可读性和缺陷。盲标条目不显示系统结论。又叫标注台、黄金数据集审阅页、评测标注工具。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+  /* 版式：三栏工作台。左条目、中页面、右表单；每栏各自滚动。窄屏变成单列。 */
+  :root {
+    --bg: #eef1f4;
+    --surface: #ffffff;
+    --surface-2: #e3e8ed;
+    --line: #cdd5dd;
+    --fg: #18222d;
+    --muted: #566371;
+    --accent: #1d5fb8;
+    --accent-fg: #ffffff;
+    --accent-soft: #dce8f7;
+    --pass: #1a7547;
+    --pass-soft: #d6efe2;
+    --fail: #b0281f;
+    --fail-soft: #f7dcd9;
+    --inc: #8a5a00;
+    --inc-soft: #f4e5c3;
+    --blind: #5b3a9a;
+    --blind-soft: #e6ddf5;
+    --on-color: #ffffff;
+    --font-ui: "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #11161c;
+      --surface: #19212a;
+      --surface-2: #202a35;
+      --line: #2d3946;
+      --fg: #e5ebf1;
+      --muted: #93a2b2;
+      --accent: #6aa6ff;
+      --accent-fg: #08121f;
+      --accent-soft: #1b2e49;
+      --pass: #52c58b;
+      --pass-soft: #17332a;
+      --fail: #ff8a80;
+      --fail-soft: #3a1f1e;
+      --inc: #e6b94e;
+      --inc-soft: #382c10;
+      --blind: #b79cf2;
+      --blind-soft: #2b2147;
+      --on-color: #0b1118;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #11161c;
+    --surface: #19212a;
+    --surface-2: #202a35;
+    --line: #2d3946;
+    --fg: #e5ebf1;
+    --muted: #93a2b2;
+    --accent: #6aa6ff;
+    --accent-fg: #08121f;
+    --accent-soft: #1b2e49;
+    --pass: #52c58b;
+    --pass-soft: #17332a;
+    --fail: #ff8a80;
+    --fail-soft: #3a1f1e;
+    --inc: #e6b94e;
+    --inc-soft: #382c10;
+    --blind: #b79cf2;
+    --blind-soft: #2b2147;
+    --on-color: #0b1118;
+    color-scheme: dark;
+  }
+
+  html, body { height: 100%; }
+  body {
+    box-sizing: border-box;
+    margin: 0;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    background: var(--bg);
+    color: var(--fg);
+    font: 14px/1.5 var(--font-ui);
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: 0.5; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .mono, code { font-family: var(--font-mono); font-size: 12.5px; }
+  .muted { color: var(--muted); }
+
+  #app { height: 100%; display: grid; grid-template-rows: auto auto minmax(0, 1fr); row-gap: 10px; padding-block: 10px; box-sizing: border-box; }
+
+  /* 顶栏 */
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+  .brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  .brand h1 { margin: 0; font-size: 16px; font-weight: 600; }
+  .run { color: var(--muted); font: 12px var(--font-mono); }
+  .progress { display: flex; align-items: center; gap: 10px; flex: 1 1 260px; min-width: 0; }
+  .bar { flex: 0 1 160px; height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--pass); }
+  #progress-text { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .filters { display: flex; gap: 4px; }
+  .filters button, .ghost, .seg, #btn-export {
+    border: 1px solid var(--line); background: var(--surface); padding: 5px 11px; border-radius: 4px;
+  }
+  .filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+  #btn-export:hover, .ghost:hover:not(:disabled), .filters button:hover:not([aria-pressed="true"]) { border-color: var(--accent); }
+
+  .banner { margin: 0; padding: 8px 12px; border-radius: 4px; border: 1px solid var(--line); }
+  .banner.warn { background: var(--inc-soft); border-color: var(--inc); }
+  .banner.error { background: var(--fail-soft); border-color: var(--fail); }
+  .banner.ok { background: var(--pass-soft); border-color: var(--pass); }
+
+  /* 三栏 */
+  .cols { display: grid; grid-template-columns: 236px minmax(0, 1fr) 392px; gap: 12px; min-height: 0; }
+  .cols > * { min-width: 0; min-height: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+
+  /* 左：列表 */
+  .list { overflow: auto; padding-bottom: 8px; }
+  .case-head { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; gap: 8px; padding: 7px 12px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+  .case-label { font-weight: 600; font-family: var(--font-mono); font-size: 12.5px; }
+  .case-meta { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .row { display: flex; align-items: center; gap: 7px; width: 100%; padding: 6px 12px; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; }
+  .row:hover { background: var(--surface-2); }
+  .row[aria-current="true"] { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+  .row-rule { flex: 1; min-width: 0; font: 11.5px var(--font-mono); overflow-wrap: break-word; }
+  .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--line); }
+  .dot.done { background: var(--pass); border-color: var(--pass); }
+  .dot.draft { border-color: var(--inc); background: var(--inc-soft); }
+  .chip { flex: none; padding: 0 6px; border-radius: 3px; font-size: 11px; line-height: 18px; border: 1px solid var(--line); color: var(--muted); }
+  .chip.blind { color: var(--blind); border-color: var(--blind); background: var(--blind-soft); }
+  .chip.gate { color: var(--accent); border-color: var(--accent); }
+  .mini { flex: none; padding: 0 6px; border-radius: 3px; font-size: 11px; line-height: 18px; background: var(--surface-2); color: var(--muted); }
+  .mini.PASS { background: var(--pass-soft); color: var(--pass); }
+  .mini.FAIL { background: var(--fail-soft); color: var(--fail); }
+  .mini.INCONCLUSIVE { background: var(--inc-soft); color: var(--inc); }
+  .empty { padding: 16px; color: var(--muted); }
+
+  /* 中：页面 */
+  .viewer { display: flex; flex-direction: column; overflow: hidden; }
+  .v-head { padding: 12px 14px 10px; border-bottom: 1px solid var(--line); }
+  .v-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rule { font: 600 15px var(--font-mono); overflow-wrap: anywhere; }
+  .rule-desc { margin: 4px 0 8px; color: var(--muted); }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 16px; margin: 0; }
+  .facts div { min-width: 0; }
+  .facts dt { font-size: 11.5px; color: var(--muted); }
+  .facts dd { margin: 0; overflow-wrap: anywhere; }
+  .note { margin: 8px 0 0; padding: 6px 10px; border-left: 3px solid var(--inc); background: var(--inc-soft); font-size: 13px; }
+  .pdf-path { display: flex; align-items: center; gap: 8px; margin-top: 8px; min-width: 0; }
+  .pdf-path code { min-width: 0; overflow-wrap: anywhere; color: var(--muted); }
+  .v-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; padding: 8px 14px; border-bottom: 1px solid var(--line); }
+  .chips, .pager { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .tools-label { font-size: 11.5px; color: var(--muted); }
+  .pg { border: 1px solid var(--line); background: var(--surface); padding: 2px 9px; border-radius: 4px; font: 12px var(--font-mono); }
+  .pg.ev { border-color: var(--accent); }
+  .pg[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  .jump input { width: 56px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
+  .stage { flex: 1; min-height: 0; overflow: auto; background: var(--surface-2); text-align: center; }
+  .stage img { display: block; margin: 0 auto; background: #fff; cursor: zoom-in; }
+  .stage.fit img { max-width: 100%; height: auto; }
+  .stage.full img { max-width: none; cursor: zoom-out; }
+  .stage-msg { margin: 0; padding: 24px; color: var(--muted); }
+
+  /* 右：表单 */
+  .panel { display: flex; flex-direction: column; overflow: hidden; }
+  .panel-body { flex: 1; min-height: 0; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .card { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+  .card h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+  .card h3.sub { margin-top: 12px; }
+  .card p { margin: 0 0 8px; }
+  .segs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg { min-width: 78px; }
+  .seg[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); font-weight: 600; }
+  .seg.pass[aria-pressed="true"] { background: var(--pass); border-color: var(--pass); color: var(--on-color); }
+  .seg.fail[aria-pressed="true"] { background: var(--fail); border-color: var(--fail); color: var(--on-color); }
+  .seg.inc[aria-pressed="true"] { background: var(--inc); border-color: var(--inc); color: var(--on-color); }
+  .hint { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+  .check { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; }
+  .sys-msg { padding: 6px 10px; background: var(--surface-2); border-radius: 4px; overflow-wrap: anywhere; }
+  .defect { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
+  .defect .obj, .defect .det, .defect .rc { grid-column: 1; }
+  .defect button { grid-column: 2; grid-row: 1; align-self: start; }
+  input[type="text"], textarea { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); }
+  input.full { margin-top: 8px; }
+  textarea { resize: vertical; }
+  .confirm { border-top: 1px solid var(--line); padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--surface); }
+  .problems { flex-basis: 100%; margin: 0; padding-left: 18px; color: var(--fail); font-size: 13px; }
+  .primary { padding: 7px 14px; border: 1px solid var(--accent); border-radius: 4px; background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+  .ok { color: var(--pass); font-weight: 600; }
+  #saved-at { margin-left: auto; font-size: 12px; }
+  #btn-export { margin-left: auto; }
+
+  /* 窄屏：单列，页面整体滚动 */
+  @media (max-width: 1100px) {
+    html, body, #app { height: auto; }
+    .cols { grid-template-columns: minmax(0, 1fr); }
+    .list { max-height: 34vh; }
+    .viewer { overflow: visible; }
+    .stage { flex: none; height: 70vh; }
+    .panel { overflow: visible; }
+    .panel-body { overflow: visible; }
+    .confirm { position: sticky; bottom: env(safe-area-inset-bottom, 0px); }
+  }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+
+<div id="app">
+  <header class="top">
+    <div class="brand"><h1>承认书黄金标注台</h1><span class="run" id="run-info"></span></div>
+    <div class="progress"><div class="bar"><i id="bar-fill"></i></div><span id="progress-text">加载中…</span></div>
+    <div class="filters" role="group" aria-label="筛选条目">
+      <button type="button" data-act="filter" data-val="all" aria-pressed="true">全部</button>
+      <button type="button" data-act="filter" data-val="todo" aria-pressed="false">未确认</button>
+      <button type="button" data-act="filter" data-val="blind" aria-pressed="false">盲标</button>
+      <button type="button" data-act="filter" data-val="prefill" aria-pressed="false">预填</button>
+    </div>
+    <button type="button" id="btn-export" data-act="export" hidden>导出 JSON</button>
+  </header>
+  <p id="banner" class="banner" role="status" hidden></p>
+  <main class="cols">
+    <nav class="list" id="list" aria-label="标注条目"></nav>
+    <section class="viewer" id="viewer" aria-label="页面"></section>
+    <aside class="panel" aria-label="标注表单">
+      <div class="panel-body" id="panel-body"></div>
+      <div class="confirm" id="confirm-bar"></div>
+    </aside>
+  </main>
+</div>
+<script src="logic.js" charset="utf-8"></script>
+<script src="app.js" charset="utf-8"></script>

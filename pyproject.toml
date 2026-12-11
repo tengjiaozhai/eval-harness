@@ -1,0 +1,18 @@
+# 这个文件只提供 pytest 配置，不声明依赖。
+# 环境必须用 ./setup_env.sh 建：严格按 ../letter-auto/uv.lock 安装，和生产同一套依赖（D8）。
+# 不要运行 `uv sync` / `uv add`：它们会解析出最新版本，与生产不一致。
+[project]
+name = "eval-harness"
+version = "0.1.0"
+description = "letter-auto 的评测 harness（仅本地，不发布）"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

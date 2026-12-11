@@ -1,0 +1,15 @@
+# 虚拟环境与缓存
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+
+# 运行产物与未经确认的挖掘数据不进 git（D35、D60）
+records/
+reports/
+mining/
+field-reports/assets/
+annotation/
+
+# setup_env.sh 每次从 ../letter-auto/uv.lock 重新生成，不进 git（D71）
+requirements.lock.txt
