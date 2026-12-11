@@ -167,11 +167,13 @@ lettter-of-acknowledgment/
 
 **进度（2026-12-11）**：S0 已完成（骨架、venv、`import letter_auto` 通过）；S1 已完成（见 `../letter-auto/evolution/EV-045-eval-rule-observation-seam.md`，新增 9 个单测，全量 1388 通过）；S2 已完成（用户确认 Q55，`confirmed` 全为 true）；S3 已完成（`records/s3-slice-01`，5 份文档全部正常结束，43–175 秒）：每份文档观测数等于计划规则数（19/19、19/19、19/19、19/19、16/16，gate_off 轨 18/18），无缺失、重复、崩溃；M109(2) 的 COVER_TEMPLATE_IDENTITY = FAIL/FORM_IDENTITY_MISMATCH，其余 16 条 SKIPPED/GATE_STOPPED；M715 两份各 2 条 SKIPPED/SECTION_TRIMMED（M7 前缀裁剪 CTQ）；旋转对 M715 / M715(1) 的 19 条规则出口、结论、reason_code 完全一致（D67 天然对照，单次运行，未做 A/A）；M109(1) 与 M109(2)[gate_off] 有15 条一致、3 条不同（DOCUMENT_QUALITY、MATERIAL_DECLARATION_BOM、MATERIAL_DECLARATION_REQUIRED_FIELDS），DOCUMENT_QUALITY 不应被第 20 页文字层变化波及，是噪声还是真实差异等 S7 A/A 判断；**未观察到任何 NOT_APPLICABLE**，F36 没有被证实或证伪（切片里没有 FM-819 用例，第 3 页颜色表这条路径只在 FM-819 上会走到）；Evidence 共 90 个对象全部可序列化为 dict，最大 62KB。
 
-S4 已完成准备（Q56 用户选择点选式页面，恢复 D36）：`harness/propose.py` 从 `records/s3-slice-01` 生成 `annotation/{items,prefill}.json` 和全部页面图片（30 条：盲标 15、预填 15；盲标条目的系统结论不进 prefill.json，已核对无泄漏）；页面在 `harness/annotation_ui/`，发布为本机 artifact，标注存在 artifact db（不进 git），导出 JSON 后由 export_goldens.py 校验转换为 goldens（待实现）。页面逻辑 10 个 node 单测通过；用无头 Chrome + 假 claude 运行时跑过一遍脚本化流程（查看满 5 秒前系统结论折叠、采用后仍不能直接确认、盲标条目无系统结论、FAIL 必填缺陷对象、导出），页面报错为空。真实的 claude.use("files") 授权流程和真实 db 仅做了只读检查，未验证。注意：本机 `.env` 的 `LETTER_AUTO_DISABLED_RULES` 会让 5 个旧单测失败（未改动的 HEAD 上一样失败），运行全量测试需清空该变量；评测运行时同样要显式固定它（D8）。
+S4 已完成准备（Q56 用户选择点选式页面，恢复 D36）：`harness/propose.py` 从 `records/s3-slice-01` 生成 `annotation/{items,prefill}.json` 和全部页面图片（30 条：盲标 15、预填 15；盲标条目的系统结论不进 prefill.json，已核对无泄漏）；页面在 `harness/annotation_ui/`，发布为本机 artifact，标注存在 artifact db（不进 git），导出 JSON 后由 export_goldens.py 校验转换为 goldens（已实现，见下段）。页面逻辑 10 个 node 单测通过；用无头 Chrome + 假 claude 运行时跑过一遍脚本化流程（查看满 5 秒前系统结论折叠、采用后仍不能直接确认、盲标条目无系统结论、FAIL 必填缺陷对象、导出），页面报错为空。真实的 claude.use("files") 授权流程和真实 db 仅做了只读检查，未验证。注意：本机 `.env` 的 `LETTER_AUTO_DISABLED_RULES` 会让 5 个旧单测失败（未改动的 HEAD 上一样失败），运行全量测试需清空该变量；评测运行时同样要显式固定它（D8）。
 
 S4 已完成（2026-12-11）：用户标注 30 条（盲标 15、预填 15），全部 confirmed，写入 `goldens/` 5 个文件；`harness/golden.py`（schema，口径同 D63）和 `harness/export_goldens.py`（校验失败或有缺失条目时不写任何文件，默认不覆盖已有 golden），18 个测试通过。导出后用户复核 3 条（记在各条 notes）：N706 ROHS_VALIDITY 由 FAIL 改 PASS（D72）；M715 与 M715(1) 的 DRAWING_CRITICAL_MARKS 保持 PASS（图纸确有标注与 CPK 报告）。系统与黄金的初步对照（不是评分器输出）：30 条中 25 条一致、5 条不一致——DRAWING_CRITICAL_MARKS × 4（系统 INCONCLUSIVE，黄金 PASS，F41）、N706 REQUIRED_SEALS × 1（系统 PASS，黄金 FAIL，F42）。M109(2) 的 COVER_TEMPLATE_IDENTITY 黄金 FAIL 与系统一致，N706 DOCUMENT_PART_NUMBER_CONSISTENCY 盲标 FAIL 与系统一致（缺陷对象是否匹配留给评分器）。S4 验收中“F36 是否成立有结论”未达成：切片里没有 FM-819 用例，仍然没有证据。
 
-**扩展阶段（切片通过后按需）**：生产 PDF 只读拷贝与按内容族分集（D26、D29–D31、D66）→ 全量 Regression 基线 → propose.py 与标注页（D17、D36）→ Langfuse 推分（D13）→ 生产库 git_sha 列（D33）→ 测试方运行导入为参考基线（D55）。
+提交（2026-12-11）：letter-auto `bfcb323`（v2-foundation，只含 EV-045 接缝相关文件，工作区里用户的其他未提交改动未动）；在干净 worktree（HEAD + 该补丁）中全量 v2 单测 1369 passed、4 skipped。eval-harness `fe627fd`（S0–S4）。
+
+**扩展阶段（切片通过后按需）**：生产 PDF 只读拷贝与按内容族分集（D26、D29–D31、D66）→ 全量 Regression 基线 → Langfuse 推分（D13）→ 生产库 git_sha 列（D33）→ 测试方运行导入为参考基线（D55）。
 
 **P1：失败归因**：补齐 Top 3 规则的黄金证据字段；对每个失败用例对照「真实 Evidence → Judge」和「黄金 Evidence → Judge」两种结论，定位故障在取证层还是 Judge 层；Probe 首次输出合法率（F16）作为指标。
 
@@ -223,7 +225,7 @@ S4 已完成（2026-12-11）：用户标注 30 条（盲标 15、预填 15），
 | D33 | **〔第 11 轮：推迟→D68〕** 生产侧只给 `letter_inspections` 加一列 `git_sha`（沿用 `history.py` 的幂等补列），Report 和 SSE 不变 | Q18 |
 | D34 | **〔第 11 轮：并入 A/A→D68〕** 稳定性基线用 5 份文档：M109 (1)、M109 (2)、N706、M725、一份 FM-819，每份跑 3 次 | Q19 |
 | D35 | eval-harness 只在本地 git init，不配置 remote；PDF、records/、mining/ 不进 git；goldens/、manifest.jsonl、代码与 spec 进 git | Q20 |
-| D36 | **〔第 11 轮：推迟→D68〕** 标注使用本地交互标注页（artifact，带存储）：左侧关键页截图，右侧逐条点选结论、可读性、缺陷；盲标条目隐藏系统结论；自动保存，由脚本导出 goldens | Q21 |
+| D36 | **〔第 11 轮：先推迟→D68；Q56 用户要求点选式页面，已在切片 S4 实现〕** 标注使用本地交互标注页（artifact，带存储）：左侧关键页截图，右侧逐条点选结论、可读性、缺陷；盲标条目隐藏系统结论；自动保存，由脚本导出 goldens | Q21 |
 | D37 | 预注册实验卡 + 配对对照：用于合并决策的评测，开跑前写 `experiments/<日期>-<slug>.md` 冻结候选 sha / 基线 sha、文档与规则子集、运行配置（与生产一致，含 `doc_<uuid>` 形式的 document_ref）、排除规则、晋级阈值；两个 sha 在同一批文档、同一配置下各跑一遍再比较；跑完不改阈值 | Q22；Cursor eval playbook 第 1 步 |
 | D38 | **〔第 11 轮：汇总通道已删除→D66〕** Holdout 黄金标注放在 eval-harness 内（`goldens/holdout/`），而不是资料目录。修复任务只拿到按规则汇总的结果；letter-auto 的 AGENTS.md 禁止读取；事后按会话记录审计。「谁来看逐份差异」已由 D47 确定 | Q24（用户把位置改为 eval-harness） |
 | D39 | 定向修复规则 R 时，子集必须同时包含：(a) R 当前判错的文档；(b) R 黄金结论为 PASS 的文档（负对照）；(c) 固定哨兵集，每个模板 2 份。(a) 为空时视为遇到天花板，这次评测不能证明改进 | Q25 |
