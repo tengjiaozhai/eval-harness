@@ -19,6 +19,7 @@
 - [`harness/propose.py`](harness/propose.py) — 从一次运行记录生成标注页的条目、预填的系统结论（盲标条目除外）和全部页面图片。
 - [`harness/golden.py`](harness/golden.py) — 定义黄金标注的 schema 与读取校验，导出和评分共用。
 - [`harness/export_goldens.py`](harness/export_goldens.py) — 校验标注页导出的 JSON 并转成 `goldens/<case_id>.json`，校验失败时不写文件，默认不覆盖已有 golden。
+- [`harness/score.py`](harness/score.py) — 用本地运行记录和黄金标注计分，输出生产轨、关闭 gate 诊断轨、根因与受影响规则，并可与基线比较门禁。
 
 ## harness/annotation_ui
 
@@ -38,4 +39,5 @@
 ## tests
 
 - [`tests/test_export_goldens.py`](tests/test_export_goldens.py) — 验证黄金标注 schema 与 `export_goldens` 对有效和无效输入的行为。
+- [`tests/test_score.py`](tests/test_score.py) — 验证评分门禁、gate 三种情形、根因与适用性计分，以及输出稳定性。
 - [`tests/annotation_logic.test.js`](tests/annotation_logic.test.js) — 用 node 验证标注页 `logic.js` 的校验、进度统计和导出格式。

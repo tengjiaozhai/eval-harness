@@ -19,7 +19,7 @@
 | 运行评测 | `harness/run.py`（文件头有用法与固定配置） |
 | 重建环境 | `setup_env.sh` |
 | 标注或修改黄金标注 | `harness/golden.py`、`harness/export_goldens.py`、`harness/annotation_ui/` |
-| 实现或修改评分 | `spec.md` §6 的指标与计分细则、D62–D65，以及 `harness/golden.py` |
+| 实现或修改评分 | `spec.md` §6 的指标与计分细则、D62–D65，以及 `harness/score.py`、`harness/golden.py` |
 | 记录用户修复的现场问题 | `field-reports/_TEMPLATE.md`，转换规则见 `spec.md` D60 |
 | 修改 letter-auto 的评测接缝 | `../letter-auto/evolution/EV-045-eval-rule-observation-seam.md` 与 `src/letter_auto/v2/inspection.py` |
 
@@ -39,9 +39,10 @@
 
 ## 验证
 
-- Python 测试：`.venv/bin/python -m pytest`，当前 18 个。
+- Python 测试：`.venv/bin/python -m pytest`，当前 37 个。
 - 标注页逻辑：`node --test tests/annotation_logic.test.js`，当前 10 个。
 - 评测运行：`.venv/bin/python -m harness.run --cases <label>`。
+- 评测评分：`.venv/bin/python -m harness.score records/<run_id>`，用 `--baseline records/<base_run_id>` 检查门禁。
 - 在 letter-auto 里跑全量 v2 单测前先清空 `LETTER_AUTO_DISABLED_RULES`：本机 `.env` 会让 5 个旧测试失败，未改动的 HEAD 上同样失败。
 
 ## 评测进度
@@ -53,7 +54,7 @@
 | 阶段 | 内容 | 状态 |
 | --- | --- | --- |
 | 设计对齐 | 11 轮对齐，F1–F42、D1–D72，外部评审消融 | 已完成 |
-| P0 纵向切片 | 5 份用例 × 6 条规则，先把整条链路在小样本上跑通，达标才扩大规模 | 进行中，5/8 |
+| P0 纵向切片 | 5 份用例 × 6 条规则，先把整条链路在小样本上跑通，达标才扩大规模 | 进行中，6/8 |
 | 扩展阶段（切片达标后按需） | 生产 PDF 只读拷贝与按内容族分集 → 全量 Regression 基线 → Langfuse 推分 → 生产库加 `git_sha` 列 → 导入测试方运行作参考基线 | 未开始 |
 | P1 失败归因 | 补 Top 3 规则的黄金证据字段；对比「真实 Evidence → Judge」与「黄金 Evidence → Judge」，定位故障在取证层还是 Judge 层 | 未开始 |
 | P2 泛化 | PDF 层变形与缺陷注入、DeepEval GEval 评审核解释、跨版本对比与门禁 | 未开始 |
@@ -69,6 +70,6 @@
 | S2 | 5 份用例的 manifest（用户已确认） | 已完成 |
 | S3 | `harness/run.py` 跑切片，含 gate 关闭诊断轨 | 已完成 |
 | S4 | 30 条黄金标注、标注页、导出校验 | 已完成 |
-| S5 | `score.py` 与 `test_score.py`：门禁六项、gate 计分、根因与影响分开、适用性判错，必须拦下「全部改判 INCONCLUSIVE」的评审反例 | 下一步 |
-| S6 | Judge 回放加 Evidence 层注入：CPK 1.33 上下、日期挪到截止日上下、删签名，每个注入都要让结论翻转并被评分器报出 | 未开始 |
+| S5 | `score.py` 与 `test_score.py`：门禁六项、gate 计分、根因与影响分开、适用性判错，必须拦下「全部改判 INCONCLUSIVE」的评审反例 | 已完成 |
+| S6 | Judge 回放加 Evidence 层注入：CPK 1.33 上下、日期挪到截止日上下、删签名，每个注入都要让结论翻转并被评分器报出 | 下一步 |
 | S7 | A/A：同一版本再跑一遍，得出噪声底线和每条规则的翻转率 | 未开始 |

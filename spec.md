@@ -173,6 +173,8 @@ S4 已完成（2026-12-11）：用户标注 30 条（盲标 15、预填 15），
 
 提交（2026-12-11）：letter-auto `bfcb323`（v2-foundation，只含 EV-045 接缝相关文件，工作区里用户的其他未提交改动未动）；在干净 worktree（HEAD + 该补丁）中全量 v2 单测 1369 passed、4 skipped。eval-harness `fe627fd`（S0–S4）。
 
+S5 已完成（2026-12-11，P0 进度 6/8）。`python -m harness.score records/s3-slice-01` 读取本地评测记录和黄金标注，`--baseline records/<run_id>` 检查 D62 门禁。19 项评分测试通过，覆盖「全部改判 INCONCLUSIVE」、gate 三种情形、根因与影响、适用性判错。对同一批 S3 记录独立评分两次，JSON 字节一致。E1 单次运行，5 份用例的生产轨准确 23/27、漏报 1 条、文档执行失败 0 份，关闭 gate 的诊断轨准确 4/5。实际记录中有 2 条 FAIL 缺少结构化缺陷对象，均标记为对象无法核验。下一步是 S6。
+
 **扩展阶段（切片通过后按需）**：生产 PDF 只读拷贝与按内容族分集（D26、D29–D31、D66）→ 全量 Regression 基线 → Langfuse 推分（D13）→ 生产库 git_sha 列（D33）→ 测试方运行导入为参考基线（D55）。
 
 **P1：失败归因**：补齐 Top 3 规则的黄金证据字段；对每个失败用例对照「真实 Evidence → Judge」和「黄金 Evidence → Judge」两种结论，定位故障在取证层还是 Judge 层；Probe 首次输出合法率（F16）作为指标。
