@@ -175,6 +175,32 @@ S4 已完成（2026-12-11）：用户标注 30 条（盲标 15、预填 15），
 
 S5 已完成（2026-12-11，P0 进度 6/8）。`python -m harness.score records/s3-slice-01` 读取本地评测记录和黄金标注，`--baseline records/<run_id>` 检查 D62 门禁。19 项评分测试通过，覆盖「全部改判 INCONCLUSIVE」、gate 三种情形、根因与影响、适用性判错。对同一批 S3 记录独立评分两次，JSON 字节一致。E1 单次运行，5 份用例的生产轨准确 23/27、漏报 1 条、文档执行失败 0 份，关闭 gate 的诊断轨准确 4/5。实际记录中有 2 条 FAIL 缺少结构化缺陷对象，均标记为对象无法核验。下一步是 S6。
 
+### S6 回放与注入报告（2026-12-11）
+
+**已完成（P0 进度 7/8）。** 使用 `records/s3-slice-03` 的 5 份用例和 6 条运行轨，还原保存的 Evidence，用记录中的送检日期和当前模板参数调用 `rule.evaluate(evidence, params)`。`letter-auto` 源码快照的 HEAD `3f32c89` 和 `src` 差异指纹与原记录一致。未注入时，90 条 `JUDGED` 的结论和原因码全部复现。另有 20 条 `SKIPPED` 无 Evidence，沿用记录的出口。
+
+注入只修改内存中的 Evidence。评分沿用原用例的确认黄金，表中的「误报」表示注入后的 `FAIL` 与该用例原有的黄金 `PASS` 不一致。
+
+| 注入与对照 | Judge 结论 | 是否翻转 | 评分器是否报出 |
+|---|---|---|---|
+| CPK，N706 生产轨第 15 页尺寸 1，`5.8 → 1.33 / 1.32` | `PASS → FAIL / CPK_VALUE_BELOW_THRESHOLD` | 是 | 是，两项均计误报 |
+| CPK 同侧对照，N706 `5.8 → 1.34` | `PASS → PASS` | 否 | 无新增误报 |
+| CPK，M109(2) 关闭 gate 轨第 12 页尺寸 3，`1.33 → 1.34` | `FAIL → PASS / DRAWING_CRITICAL_MARKS_VALID` | 是 | 是，诊断轨原误报消失 |
+| CPK 缺数值对照，M109(1) 和两份 M715 | `INCONCLUSIVE → INCONCLUSIVE / DRAWING_MARKS_UNVERIFIED` | 否，3 条观测的标记和报告均未识别，`matched_dimensions` 为空，无法在原 Evidence 上改数值 | 继续报诊断项弃判，无新增误报 |
+| RoHS，M109(1) 送检日为 `2026-10-24`，测定日期改为 `2025-10-24 / 2025-10-23` | `PASS → FAIL / DATE_EXPIRED`，有效截止日分别为送检日当天和前一天 | 是 | 是，两项均计误报 |
+| RoHS 有效对照，测定日期改为 `2025-10-25` | `PASS → PASS`，有效截止日在送检日之后一天 | 否 | 无新增误报 |
+| 缺章，M715(1) 保留目标页与观察范围，清空第 17 页印章 | `PASS → FAIL / SEAL_MISSING` | 是 | 是，计误报 |
+| 缺章对照，第 17 页已经缺章，再清空第 6 页印章 | `FAIL → FAIL / SEAL_MISSING` | 否 | 原规则级误报仍在 |
+
+F41 的 S4 对照中有 4 条 CPK 弃判。本次输入中，M109(2) 的关闭 gate 轨已取得 CPK 数值，其余 3 条仍在 Judge 的无标记分支弃判。S6 验证了有数值时的阈值判定，尚未核验这些图纸的取证缺失原因。
+
+天然对照来自 `s3-slice-03` 的同一次运行，A/A 稳定性仍待核验。
+
+- M109 修订对的生产轨中，(1) 封面模板 `PASS`，(2) `FAIL / FORM_IDENTITY_MISMATCH`，(2) 有 16 条后续规则被 gate 拦截。对照 (1) 生产轨与 (2) 关闭 gate 轨，共同的 18 条规则中有 14 条一致、4 条有差异。`DRAWING_CRITICAL_MARKS` 从 `INCONCLUSIVE / DRAWING_MARKS_UNVERIFIED` 到 `FAIL / CPK_VALUE_BELOW_THRESHOLD`，`MATERIAL_DECLARATION_BOM` 从 `PASS` 到 `FAIL`，`MATERIAL_DECLARATION_REQUIRED_FIELDS` 从 `INCONCLUSIVE` 到 `PASS`，`DOCUMENT_QUALITY` 从 `PASS` 到 `INCONCLUSIVE`。修订涉及封面、第 12 和 15 页 CPK、第 20 页材料表文字层。第 6 页图纸质量结论的差异来源待核验。
+- M715 原版和第 17 页旋转版的生产轨中，19 条规则有 18 条的出口、结论和原因码一致。`RELIABILITY_REPORT` 从原版的 `FAIL / RELIABILITY_REPORT_MISSING` 到旋转版的 `PASS / RELIABILITY_REPORT_VALID`，后者的 Evidence 在第 14 页找到了报告。第 17 页材料表的旋转与这条差异之间的因果关系待核验。
+
+复跑命令为 `.venv/bin/python -m pytest -q tests/test_judge_replay.py tests/test_score.py`，本次 23 项通过，Ruff 检查通过。测试使用 §6 指定的 `tests/test_judge_replay.py` 作为入口。本节收录报告，原始记录目录只读。验证期间对尝试联网、启动子进程、打开 `.env` 或写入 `records/` 的 Python 操作设置了阻断，均未触发。PDF 取证、注入后缺陷对象匹配和 A/A 超出本次验证范围。
+
 **扩展阶段（切片通过后按需）**：生产 PDF 只读拷贝与按内容族分集（D26、D29–D31、D66）→ 全量 Regression 基线 → Langfuse 推分（D13）→ 生产库 git_sha 列（D33）→ 测试方运行导入为参考基线（D55）。
 
 **P1：失败归因**：补齐 Top 3 规则的黄金证据字段；对每个失败用例对照「真实 Evidence → Judge」和「黄金 Evidence → Judge」两种结论，定位故障在取证层还是 Judge 层；Probe 首次输出合法率（F16）作为指标。

@@ -39,5 +39,6 @@
 ## tests
 
 - [`tests/test_export_goldens.py`](tests/test_export_goldens.py) — 验证黄金标注 schema 与 `export_goldens` 对有效和无效输入的行为。
+- [`tests/test_judge_replay.py`](tests/test_judge_replay.py) — 从本地 S3 Evidence 离线回放 Judge，验证三类注入及其评分结果。
 - [`tests/test_score.py`](tests/test_score.py) — 验证评分门禁、gate 三种情形、根因与适用性计分，以及输出稳定性。
 - [`tests/annotation_logic.test.js`](tests/annotation_logic.test.js) — 用 node 验证标注页 `logic.js` 的校验、进度统计和导出格式。
