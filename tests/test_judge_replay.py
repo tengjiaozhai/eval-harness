@@ -17,7 +17,7 @@ from harness.golden import load_goldens
 from harness.score import score
 
 ROOT = Path(__file__).resolve().parents[1]
-RUN = ROOT / "records" / "s3-slice-03"
+RUN = ROOT / "records" / "s3-slice-05"
 CPK = "DRAWING_CRITICAL_MARKS"
 ROHS = "ROHS_VALIDITY"
 SEALS = "REQUIRED_SEALS"
@@ -49,8 +49,14 @@ def _observation(record, track_name, rule_id):
 @pytest.fixture(scope="module")
 def replayed_cases():
     if not RUN.is_dir():
-        pytest.skip("需要本地保存的 records/s3-slice-03")
+        pytest.skip(f"需要本地保存的 {RUN.relative_to(ROOT)}")
     meta = json.loads((RUN / "_run.json").read_text(encoding="utf-8"))
+    config = meta["config"]
+    assert config["letter_auto_sha"] == "5b7fc990b3b6a77e404a2fe7b5d32547413586a7"
+    assert (
+        config["letter_auto_src_diff_sha256"]
+        == "6f10887696742fea8de4e3033fefff755d05400b547ba1eed3fb4a0760920898"
+    )
     records = [
         json.loads(path.read_text(encoding="utf-8"))
         for path in sorted(RUN.glob("case-*.json"))
@@ -109,9 +115,20 @@ def test_replay_saved_judges(replayed_cases):
     assert set(replayed_cases) == {"m109-1", "m109-2", "m715", "m715-1", "n706"}
 
 
-def test_cpk_boundary_and_unverified_controls(replayed_cases, goldens):
+@pytest.mark.parametrize(
+    ("label", "dimension_id", "original_cpk"),
+    [
+        ("n706", "1", 5.8),
+        ("m109-1", "1", 1.39),
+        ("m715", "160.45", 1.41),
+        ("m715-1", "1", 1.41),
+    ],
+)
+def test_cpk_boundary_and_passing_control(
+    replayed_cases, goldens, label, dimension_id, original_cpk
+):
     track = "production"
-    record = replayed_cases["n706"]
+    record = replayed_cases[label]
     facts = _restore(_observation(record, track, CPK))
     _assert_score(
         _score_replay(record, goldens, track, CPK, facts),
@@ -120,11 +137,11 @@ def test_cpk_boundary_and_unverified_controls(replayed_cases, goldens):
         correct=True,
     )
 
-    # N706 第 15 页尺寸 1 的数值跨过 1.33。刚高于阈值是同侧对照。
+    # 保留其余尺寸，刚高于阈值是同侧对照。
     dimension = next(
-        fact for fact in facts.matched_dimensions if fact.dimension_id == "1"
+        fact for fact in facts.matched_dimensions if fact.dimension_id == dimension_id
     )
-    assert dimension.values == [5.8]
+    assert dimension.values == [original_cpk]
     for value, status, reason in (
         (1.34, "PASS", "DRAWING_CRITICAL_MARKS_VALID"),
         (1.33, "FAIL", "CPK_VALUE_BELOW_THRESHOLD"),
@@ -140,7 +157,9 @@ def test_cpk_boundary_and_unverified_controls(replayed_cases, goldens):
             false_alarm=status == "FAIL",
         )
 
-    # M109(2) 的生产轨被 gate 拦下。诊断轨已有数值，能从 FAIL 翻回 PASS。
+
+def test_cpk_gate_off_flip_and_failing_control(replayed_cases, goldens):
+    # M109(2) 的生产轨被 gate 拦下。诊断轨只有尺寸 3 的数值未达标。
     record = replayed_cases["m109-2"]
     track = "gate_off"
     facts = _restore(_observation(record, track, CPK))
@@ -155,26 +174,19 @@ def test_cpk_boundary_and_unverified_controls(replayed_cases, goldens):
         fact for fact in facts.matched_dimensions if fact.dimension_id == "3"
     )
     assert dimension.values == [1.33]
-    dimension.values = [1.34]
-    dimension.min_value = 1.34
-    _assert_score(
-        _score_replay(record, goldens, track, CPK, facts),
-        "PASS",
-        "DRAWING_CRITICAL_MARKS_VALID",
-        correct=True,
-    )
-
-    for label in ("m109-1", "m715", "m715-1"):
-        record = replayed_cases[label]
-        facts = _restore(_observation(record, "production", CPK))
-        assert (
-            not facts.marks_found
-            and not facts.cpk_report_found
-            and not facts.matched_dimensions
+    for value, status, reason in (
+        (1.32, "FAIL", "CPK_VALUE_BELOW_THRESHOLD"),
+        (1.34, "PASS", "DRAWING_CRITICAL_MARKS_VALID"),
+    ):
+        dimension.values = [value]
+        dimension.min_value = value
+        _assert_score(
+            _score_replay(record, goldens, track, CPK, facts),
+            status,
+            reason,
+            correct=status == "PASS",
+            false_alarm=status == "FAIL",
         )
-        point = _score_replay(record, goldens, "production", CPK, facts)
-        _assert_score(point, "INCONCLUSIVE", "DRAWING_MARKS_UNVERIFIED", correct=False)
-        assert point["abstained"] and not point["reasonable_abstention"]
 
 
 def test_rohs_cutoff_and_valid_control(replayed_cases, goldens):

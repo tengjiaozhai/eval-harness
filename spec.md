@@ -177,6 +177,8 @@ S5 已完成（2026-12-11，P0 进度 6/8）。`python -m harness.score records/
 
 ### S6 回放与注入报告（2026-12-11）
 
+已被 2026-12-12 重跑取代：此前 3 条 CPK 观测缺数值是图纸选页错误（选到目录页）所致，已在 letter-auto 5b7fc99 修复。
+
 **已完成（P0 进度 7/8）。** 使用 `records/s3-slice-03` 的 5 份用例和 6 条运行轨，还原保存的 Evidence，用记录中的送检日期和当前模板参数调用 `rule.evaluate(evidence, params)`。`letter-auto` 源码快照的 HEAD `3f32c89` 和 `src` 差异指纹与原记录一致。未注入时，90 条 `JUDGED` 的结论和原因码全部复现。另有 20 条 `SKIPPED` 无 Evidence，沿用记录的出口。
 
 注入只修改内存中的 Evidence。评分沿用原用例的确认黄金，表中的「误报」表示注入后的 `FAIL` 与该用例原有的黄金 `PASS` 不一致。
@@ -205,6 +207,26 @@ F41 的 S4 对照中有 4 条 CPK 弃判。本次输入中，M109(2) 的关闭 g
   - A/A 中，生产轨 `m715` 原版的 `RELIABILITY_REPORT` 也从 `FAIL` 翻为 `PASS`。
 
 复跑命令为 `.venv/bin/python -m pytest -q tests/test_judge_replay.py tests/test_score.py`，本次 23 项通过，Ruff 检查通过。测试使用 §6 指定的 `tests/test_judge_replay.py` 作为入口。本节收录报告，原始记录目录只读。验证期间对尝试联网、启动子进程、打开 `.env` 或写入 `records/` 的 Python 操作设置了阻断，均未触发。PDF 取证和注入后缺陷对象匹配尚未核验，A/A 结果见 S7。
+
+### S6 回放与注入报告（2026-12-12，选页修复后重跑）
+
+**已完成。** 在当前 letter-auto 上原样运行 `tests/test_judge_replay.py` 和 `tests/test_score.py`，基于 `slice-03` 的 23 项测试全部通过。切换到 `records/s3-slice-05` 之前，核对其快照、当前 HEAD `5b7fc99` 与 `src` 差异指纹 `6f10887696742fea8de4e3033fefff755d05400b547ba1eed3fb4a0760920898` 一致。新记录覆盖 5 份用例和 6 条运行轨。未注入时，90 条 `JUDGED` 的结论和原因码全部复现，20 条 `SKIPPED` 保留原出口。
+
+S3 重跑中，`m109-1`、`m715`、`m715-1` 均选到第 6 页，分别识别 18、4、3 个重点尺寸。S6 取各用例 CPK 表中已有数值的尺寸做注入，其他尺寸值保持原样。四个生产轨目标从高于阈值降到 `1.33` 或 `1.32` 时，均以 `CPK_VALUE_BELOW_THRESHOLD` 判 `FAIL`。评分沿用已确认的原用例黄金，表中误报指注入后的 `FAIL` 与原黄金 `PASS` 不一致。 [S3 选页修复重跑报告](records/s3-slice-05/report.md)
+
+| 注入 | Judge 是否翻转 | 评分器是否报出 | 未翻转对照 |
+|---|---|---|---|
+| CPK `n706` 生产轨，第 15 页尺寸 `1`，`5.8 → 1.33 / 1.32` | 是，`PASS → FAIL` | 是，均计误报 | 降到 `1.34` 仍 `PASS`，无新增误报 |
+| CPK `m109-1` 生产轨，第 12 页尺寸 `1`，`1.39 → 1.33 / 1.32` | 是，`PASS → FAIL` | 是，均计误报 | 降到 `1.34` 仍 `PASS`，无新增误报 |
+| CPK `m715` 生产轨，第 9 页尺寸 `160.45`，`1.41 → 1.33 / 1.32` | 是，`PASS → FAIL` | 是，均计误报 | 降到 `1.34` 仍 `PASS`，无新增误报 |
+| CPK `m715-1` 生产轨，第 9 页尺寸 `1`，`1.41 → 1.33 / 1.32` | 是，`PASS → FAIL` | 是，均计误报 | 降到 `1.34` 仍 `PASS`，无新增误报 |
+| CPK `m109-2` 的 `gate_off`，第 12 页尺寸 `3`，`1.33 → 1.34` | 是，`FAIL → PASS / DRAWING_CRITICAL_MARKS_VALID` | 是，诊断轨原误报消失 | 降到 `1.32` 仍 `FAIL`，原误报保留 |
+| RoHS `m109-1`，送检日为 `2026-10-24`，有效截止日移到送检日当天或前一天 | 是，`PASS → FAIL / DATE_EXPIRED` | 是，均计误报 | 截止日移到送检日后一天仍 `PASS`，无新增误报 |
+| 缺章 `m715-1`，保留第 17 页观察范围并清空该页印章 | 是，`PASS → FAIL / SEAL_MISSING` | 是，计误报 | 第 17 页已缺章时再清空第 6 页印章，仍 `FAIL`，原误报保留 |
+
+单次 `slice-05` 的天然对照中，M109(2) 生产轨仍有 16 条规则被 gate 拦截。M109(1) 生产轨与 M109(2) 的 `gate_off` 有 18 条可比规则，14 条一致。差异是 `DRAWING_CRITICAL_MARKS`（`PASS → FAIL`）、`DOCUMENT_QUALITY`（`INCONCLUSIVE → PASS`）、`MATERIAL_DECLARATION_BOM`（`PASS → FAIL`）和 `MATERIAL_DECLARATION_REQUIRED_FIELDS`（`INCONCLUSIVE → PASS`）。M715 旋转对的 19 条规则出口、结论和原因码全部一致。选页修复后的 A/A 尚未纳入本节。
+
+只运行 `tests/test_judge_replay.py` 和 `tests/test_score.py`，新记录下共 27 项通过，Ruff 检查通过。测试运行时阻断了联网、启动子进程、打开 `.env` 和写入 `records/` 的 Python 操作，均未触发。尺寸文字和 CPK 数值尚未逐项对照 PDF 人工复核，注入后缺陷对象匹配也未核验。
 
 ### S7 A/A 运行报告（2026-12-11）
 
