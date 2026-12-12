@@ -230,6 +230,8 @@ S3 重跑中，`m109-1`、`m715`、`m715-1` 均选到第 6 页，分别识别 18
 
 ### S7 A/A 运行报告（2026-12-11）
 
+已被 2026-12-12 选页修复后的重跑取代。
+
 **已完成（P0 进度 8/8）。** 以 `records/s3-slice-03` 为基线，沿用同一套运行器、评分器、manifest、黄金标注和云端 MinerU `vlm` 配置，复跑得到 `records/s3-slice-04`。04 跑前、快照和跑后的 `letter-auto` HEAD `3f32c89` 及 `src` 差异指纹 `7adacf8fdfa3ab449ac3876eb4bfc8072a088f1ab16085cb10c97848223792d1` 均与 03 一致。生产轨准确率从 23/27（85.2%）变为 22/27（81.5%），差 **-3.70 个百分点**，少判对的一项是 `m715` 的 `COVER_TEMPLATE_IDENTITY`。生产轨共 3/72 对翻转，`gate_off` 共 2/18 对翻转。
 
 | 运行轨 | 用例 | 规则 | 03 → 04 |
@@ -265,6 +267,53 @@ S3 重跑中，`m109-1`、`m715`、`m715-1` 均选到第 6 页，分别识别 18
 | `TEMPLATE_SHEET_PAGE_PARITY` | 0%（0/4） | 0%（0/1） |
 
 应用侧 OCR 缓存限于进程内。04 在独立进程启动，初始缓存条目为 0，完成了 8 个云端 OCR 批次。云端 MinerU 内部缓存策略和波动来源仍待核验。本次只有一对 A/A，3.70 个百分点是这一对的观测绝对差，无法据此估计方差。[S7 原始运行报告](records/s3-slice-04/report.md)
+
+### S7 A/A 报告（2026-12-12，选页修复后）
+
+**已完成（P0 步骤进度 8/8）。** `slice-06` 沿用 `slice-05` 的云端 MinerU `vlm`、manifest、逐份 `accepted_at`、停用规则、视觉模型和其余快照配置。`letter-auto` HEAD `5b7fc99` 和源码差异指纹 `6f10887696742fea8de4e3033fefff755d05400b547ba1eed3fb4a0760920898` 在跑前、运行快照和跑后复核均与 `slice-05` 一致。生产轨准确率从 `slice-05` 的 26/27（96.3%）到 `slice-06` 的 26/27（96.3%），差 **0 个百分点**。生产轨共 3/72 对翻转，`gate_off` 为 0/18。 [S7 选页修复后复跑原始报告](records/s3-slice-06/report.md)
+
+| 轨道 | 用例 | 规则 | 05 → 06 |
+| --- | --- | --- | --- |
+| `production` | `m109-1` | `DOCUMENT_QUALITY` | `INCONCLUSIVE` → `PASS` |
+| `production` | `m715-1` | `DOCUMENT_QUALITY` | `PASS` → `FAIL` |
+| `production` | `n706` | `FAI_THROUGHPUT` | `FAIL` → `PASS` |
+
+图纸目标页和尺寸数取自 `DOCUMENT_QUALITY` 的 Evidence，尺寸数按 `critical_mark_dimensions` 的条目计算。
+
+| 用例 | 轨道 | `target_pages` 05 → 06 | 尺寸数 05 → 06 | 05 `DRAWING_CRITICAL_MARKS` | 06 `DRAWING_CRITICAL_MARKS` |
+| --- | --- | --- | ---: | --- | --- |
+| `m109-1` | `production` | `[6]` → `[6]` | 18 → 13 | `PASS` / `DRAWING_CRITICAL_MARKS_VALID` | `PASS` / `DRAWING_CRITICAL_MARKS_VALID` |
+| `m715` | `production` | `[6]` → `[6]` | 4 → 4 | `PASS` / `DRAWING_CRITICAL_MARKS_VALID` | `PASS` / `DRAWING_CRITICAL_MARKS_VALID` |
+| `m715-1` | `production` | `[6]` → `[6]` | 3 → 4 | `PASS` / `DRAWING_CRITICAL_MARKS_VALID` | `PASS` / `DRAWING_CRITICAL_MARKS_VALID` |
+| `m109-2` | `gate_off` | `[6]` → `[6]` | 14 → 10 | `FAIL` / `CPK_VALUE_BELOW_THRESHOLD` | `FAIL` / `CPK_VALUE_BELOW_THRESHOLD` |
+
+按轨道、用例和规则配对，`n` 为两轮均给出 `PASS`、`FAIL` 或 `INCONCLUSIVE` 的配对数。两轮均跳过的观测不纳入 `n`，`—` 表示该轨未计划此规则。`DOCUMENT_QUALITY` 未纳入黄金评分，仍计入翻转率。
+
+| 规则 | 生产轨翻转率（翻转/n） | `gate_off` 翻转率（翻转/n） |
+| --- | ---: | ---: |
+| `COVER_SIGNATURES` | 0%（0/4） | 0%（0/1） |
+| `COVER_TEMPLATE_IDENTITY` | 0%（0/5） | — |
+| `CTQ_SECTION_PRESENT` | 0%（0/1） | 0%（0/1） |
+| `CTQ_SETTING_ACTUAL_MATCH` | 0%（0/1） | 0%（0/1） |
+| `DOCUMENT_PART_NUMBER_CONSISTENCY` | 0%（0/5） | 0%（0/1） |
+| `DOCUMENT_QUALITY` | 50%（2/4） | 0%（0/1） |
+| `DRAWING_CRITICAL_MARKS` | 0%（0/4） | 0%（0/1） |
+| `FAI_THROUGHPUT` | 25%（1/4） | 0%（0/1） |
+| `FILE_PART_NUMBER` | 0%（0/5） | 0%（0/1） |
+| `FULL_DIMENSION_REPORT` | 0%（0/4） | 0%（0/1） |
+| `MATERIAL_CERTIFICATE_PRESENT` | 0%（0/3） | 0%（0/1） |
+| `MATERIAL_DECLARATION_BOM` | 0%（0/4） | 0%（0/1） |
+| `MATERIAL_DECLARATION_REQUIRED_FIELDS` | 0%（0/4） | 0%（0/1） |
+| `PROCESS_SECTION_PRESENT` | 0%（0/4） | 0%（0/1） |
+| `RELIABILITY_REPORT` | 0%（0/4） | 0%（0/1） |
+| `REQUIRED_SEALS` | 0%（0/4） | 0%（0/1） |
+| `REVISION_HISTORY_PRESENT` | 0%（0/4） | 0%（0/1） |
+| `ROHS_VALIDITY` | 0%（0/4） | 0%（0/1） |
+| `TEMPLATE_SHEET_PAGE_PARITY` | 0%（0/4） | 0%（0/1） |
+
+本次只有一对 A/A，观测差不能用作方差估计。运行会话曾因 Codex 登录失效中断，终端末尾日志未恢复，结果基于落盘记录和正式评分。
+
+`m109-2` 的 `gate_off` 轨上，`DRAWING_CRITICAL_MARKS` 在 `slice-03`、`slice-05`、`slice-06` 均判 `FAIL`，`slice-04` 判 `INCONCLUSIVE`。三次 `FAIL` 的 Evidence 中，第 12 页尺寸 `3` 的 Cpk 均为 `1.33`，等于阈值，规则要求 Cpk 大于 `1.33`，该项黄金标注为 `PASS`，边界口径待主人确认。 [`rules.py` 的 `_CPK_THRESHOLD` 判断](../letter-auto/src/letter_auto/v2/rules.py#L1147)
 
 **扩展阶段（切片通过后按需）**：生产 PDF 只读拷贝与按内容族分集（D26、D29–D31、D66）→ 全量 Regression 基线 → Langfuse 推分（D13）→ 生产库 git_sha 列（D33）→ 测试方运行导入为参考基线（D55）。
 
