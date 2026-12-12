@@ -104,9 +104,11 @@ def _score_replay(record, goldens, track, rule_id, facts):
     return point
 
 
-def _assert_score(point, status, reason, *, correct, false_alarm=False):
+def _assert_score(
+    point, status, reason, *, correct, expected="PASS", false_alarm=False
+):
     assert (point["actual"], point["reason"]) == (status, reason)
-    assert point["expected"] == "PASS"
+    assert point["expected"] == expected
     assert point["correct"] is correct
     assert point["false_alarm"] is false_alarm
 
@@ -167,8 +169,8 @@ def test_cpk_gate_off_flip_and_failing_control(replayed_cases, goldens):
         _score_replay(record, goldens, track, CPK, facts),
         "FAIL",
         "CPK_VALUE_BELOW_THRESHOLD",
-        correct=False,
-        false_alarm=True,
+        correct=True,
+        expected="FAIL",
     )
     dimension = next(
         fact for fact in facts.matched_dimensions if fact.dimension_id == "3"
@@ -180,13 +182,15 @@ def test_cpk_gate_off_flip_and_failing_control(replayed_cases, goldens):
     ):
         dimension.values = [value]
         dimension.min_value = value
+        point = _score_replay(record, goldens, track, CPK, facts)
         _assert_score(
-            _score_replay(record, goldens, track, CPK, facts),
+            point,
             status,
             reason,
-            correct=status == "PASS",
-            false_alarm=status == "FAIL",
+            correct=status == "FAIL",
+            expected="FAIL",
         )
+        assert point["miss"] is (status == "PASS")
 
 
 def test_rohs_cutoff_and_valid_control(replayed_cases, goldens):

@@ -54,16 +54,22 @@
       "annotation_status": "confirmed",
       "applicable": true,
       "confirmed_at": "2026-12-11T08:12:51.977Z",
-      "defects": [],
+      "defects": [
+        {
+          "detail": "Cpk=1.33，不大于 1.33。",
+          "object": "第 12 页尺寸 3",
+          "reason_code": "CPK_VALUE_BELOW_THRESHOLD"
+        }
+      ],
       "evidence": null,
       "evidence_conflict": false,
       "mode": "blind",
-      "notes": "DRAWING_CRITICAL_MARKS  应该导航到图纸页和cpk报告 12页",
+      "notes": "DRAWING_CRITICAL_MARKS  应该导航到图纸页和cpk报告 12页。【口径确认 2026-12-12】主人确认 Cpk 必须大于 1.33，等于 1.33 不达标，原 PASS 改 FAIL",
       "readability": "readable",
       "review_reason": null,
       "sources": [],
       "spec_basis": "v2-foundation-20",
-      "verdict": "PASS"
+      "verdict": "FAIL"
     },
     "FILE_PART_NUMBER": {
       "abstain_reason": null,

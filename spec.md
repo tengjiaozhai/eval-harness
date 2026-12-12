@@ -212,7 +212,7 @@ F41 的 S4 对照中有 4 条 CPK 弃判。本次输入中，M109(2) 的关闭 g
 
 **已完成。** 在当前 letter-auto 上原样运行 `tests/test_judge_replay.py` 和 `tests/test_score.py`，基于 `slice-03` 的 23 项测试全部通过。切换到 `records/s3-slice-05` 之前，核对其快照、当前 HEAD `5b7fc99` 与 `src` 差异指纹 `6f10887696742fea8de4e3033fefff755d05400b547ba1eed3fb4a0760920898` 一致。新记录覆盖 5 份用例和 6 条运行轨。未注入时，90 条 `JUDGED` 的结论和原因码全部复现，20 条 `SKIPPED` 保留原出口。
 
-S3 重跑中，`m109-1`、`m715`、`m715-1` 均选到第 6 页，分别识别 18、4、3 个重点尺寸。S6 取各用例 CPK 表中已有数值的尺寸做注入，其他尺寸值保持原样。四个生产轨目标从高于阈值降到 `1.33` 或 `1.32` 时，均以 `CPK_VALUE_BELOW_THRESHOLD` 判 `FAIL`。评分沿用已确认的原用例黄金，表中误报指注入后的 `FAIL` 与原黄金 `PASS` 不一致。 [S3 选页修复重跑报告](records/s3-slice-05/report.md)
+S3 重跑中，`m109-1`、`m715`、`m715-1` 均选到第 6 页，分别识别 18、4、3 个重点尺寸。S6 取各用例 CPK 表中已有数值的尺寸做注入，其他尺寸值保持原样。四个生产轨目标从高于阈值降到 `1.33` 或 `1.32` 时，均以 `CPK_VALUE_BELOW_THRESHOLD` 判 `FAIL`。评分使用已确认的黄金标注，包含修订后 `m109-2` 的 CPK 黄金 `FAIL`。 [S3 选页修复重跑报告](records/s3-slice-05/report.md)
 
 | 注入 | Judge 是否翻转 | 评分器是否报出 | 未翻转对照 |
 |---|---|---|---|
@@ -220,7 +220,7 @@ S3 重跑中，`m109-1`、`m715`、`m715-1` 均选到第 6 页，分别识别 18
 | CPK `m109-1` 生产轨，第 12 页尺寸 `1`，`1.39 → 1.33 / 1.32` | 是，`PASS → FAIL` | 是，均计误报 | 降到 `1.34` 仍 `PASS`，无新增误报 |
 | CPK `m715` 生产轨，第 9 页尺寸 `160.45`，`1.41 → 1.33 / 1.32` | 是，`PASS → FAIL` | 是，均计误报 | 降到 `1.34` 仍 `PASS`，无新增误报 |
 | CPK `m715-1` 生产轨，第 9 页尺寸 `1`，`1.41 → 1.33 / 1.32` | 是，`PASS → FAIL` | 是，均计误报 | 降到 `1.34` 仍 `PASS`，无新增误报 |
-| CPK `m109-2` 的 `gate_off`，第 12 页尺寸 `3`，`1.33 → 1.34` | 是，`FAIL → PASS / DRAWING_CRITICAL_MARKS_VALID` | 是，诊断轨原误报消失 | 降到 `1.32` 仍 `FAIL`，原误报保留 |
+| CPK `m109-2` 的 `gate_off`，第 12 页尺寸 `3`，`1.33 → 1.34` | 是，`FAIL → PASS / DRAWING_CRITICAL_MARKS_VALID` | 是，诊断轨计漏报 | 降到 `1.32` 仍 `FAIL`，与黄金一致 |
 | RoHS `m109-1`，送检日为 `2026-10-24`，有效截止日移到送检日当天或前一天 | 是，`PASS → FAIL / DATE_EXPIRED` | 是，均计误报 | 截止日移到送检日后一天仍 `PASS`，无新增误报 |
 | 缺章 `m715-1`，保留第 17 页观察范围并清空该页印章 | 是，`PASS → FAIL / SEAL_MISSING` | 是，计误报 | 第 17 页已缺章时再清空第 6 页印章，仍 `FAIL`，原误报保留 |
 
@@ -313,7 +313,9 @@ S3 重跑中，`m109-1`、`m715`、`m715-1` 均选到第 6 页，分别识别 18
 
 本次只有一对 A/A，观测差不能用作方差估计。运行会话曾因 Codex 登录失效中断，终端末尾日志未恢复，结果基于落盘记录和正式评分。
 
-`m109-2` 的 `gate_off` 轨上，`DRAWING_CRITICAL_MARKS` 在 `slice-03`、`slice-05`、`slice-06` 均判 `FAIL`，`slice-04` 判 `INCONCLUSIVE`。三次 `FAIL` 的 Evidence 中，第 12 页尺寸 `3` 的 Cpk 均为 `1.33`，等于阈值，规则要求 Cpk 大于 `1.33`，该项黄金标注为 `PASS`，边界口径待主人确认。 [`rules.py` 的 `_CPK_THRESHOLD` 判断](../letter-auto/src/letter_auto/v2/rules.py#L1147)
+`m109-2` 的 `gate_off` 轨上，`DRAWING_CRITICAL_MARKS` 在 `slice-03`、`slice-05`、`slice-06` 均判 `FAIL`，`slice-04` 判 `INCONCLUSIVE`。三次 `FAIL` 的 Evidence 中，第 12 页尺寸 `3` 的 Cpk 均为 `1.33`，等于阈值，规则要求 Cpk 大于 `1.33`。主人已于 2026-12-12 确认等于 `1.33` 不算达标，`m109-2` 黄金改为 `FAIL`。 [`rules.py` 的 `_CPK_THRESHOLD` 判断](../letter-auto/src/letter_auto/v2/rules.py#L1147) · [修订黄金](goldens/case-ee8821a06dc5.json)
+
+按修订后的黄金离线重评，`slice-05` 和 `slice-06` 的生产轨均为 26/27，漏报 1、误报 0，与修订前一致。两轮 `gate_off` 均从 4/5（漏报 0、误报 1）变为 5/5（漏报 0、误报 0）。以 `slice-05` 为 `--baseline` 检查 `slice-06`，修订前后评分器门禁均通过，回归列表为空。
 
 **扩展阶段（切片通过后按需）**：生产 PDF 只读拷贝与按内容族分集（D26、D29–D31、D66）→ 全量 Regression 基线 → Langfuse 推分（D13）→ 生产库 git_sha 列（D33）→ 测试方运行导入为参考基线（D55）。
 
