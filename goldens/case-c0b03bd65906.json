@@ -88,22 +88,16 @@
       "annotation_status": "confirmed",
       "applicable": true,
       "confirmed_at": "2026-12-11T08:33:19.897Z",
-      "defects": [
-        {
-          "detail": "蓝色印章明显模糊",
-          "object": "第七页蓝色印章",
-          "reason_code": null
-        }
-      ],
+      "defects": [],
       "evidence": null,
       "evidence_conflict": false,
       "mode": "blind",
-      "notes": "",
+      "notes": "【重标 2026-12-12】主人复核第 7 页淡蓝色印章，认定清晰，原 FAIL（第七页蓝色印章明显模糊）改 PASS",
       "readability": "readable",
       "review_reason": null,
       "sources": [],
       "spec_basis": "v2-foundation-20",
-      "verdict": "FAIL"
+      "verdict": "PASS"
     },
     "ROHS_VALIDITY": {
       "abstain_reason": null,

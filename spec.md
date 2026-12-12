@@ -46,7 +46,7 @@ Status: ready-for-agent（第 11 轮消融已确认；待用户确认开始纵�
 | F39 | M109 修订对改动的 CPK 由 DRAWING_CRITICAL_MARKS 检查（probe=CPK_VALIDATION，阈值 1.33，FM-819 不适用）。该规则在测试方运行中 28 份 INCONCLUSIVE（F35），修订对在端到端上可能两版都弃判，1.33 边界要靠 Evidence 层注入验证 | `rules.py:1073-1084` |
 | F40 | 黄金标注会隐含“当天日期”：N706 ROHS_VALIDITY 用户按导出当天 2026-12-11 标 FAIL（测定日期 2025/9/23、2025/11/11、2025/11/26 已满一年），系统按送检日期 2026-07-20 判 PASS（`rules.py:1879` `accepted_on = cfg.accepted_at or shanghai_today()`）。如果不固定日期口径，同一条黄金每过一天都可能变。用户复核后改为按送检日期判（D72） | 标注导出；`rules.py:1879` |
 | F41 | DRAWING_CRITICAL_MARKS 在切片 5 份中 4 份给 INCONCLUSIVE/DRAWING_MARKS_UNVERIFIED（marks_found=false、cpk_report_found=false）：M109 两份、M715 两份；用户确认这几份图纸都有重点尺寸标注和 CPK 报告（M109 的 CPK 报告在第 12 页），只有 N706 识别到。按 D63 这是 4 条不合理弃判，是切片里最大的系统缺陷信号，与 F35（测试方运行中 28 份 INCONCLUSIVE）一致。具体是哪一步没识别为未查；规则的“无标记”分支按设计就是 INCONCLUSIVE（`rules.py:1093`），所以问题在识别，不在规则 | 标注导出；`records/s3-slice-01`；`rules.py:1088-1118` |
-| F42 | N706 第 7 页淡蓝色印章与图纸重叠、偏淡，用户盲标 FAIL（“明显模糊”）；系统 PASS（SealRegionEvidence.pages[7].seals[0].readable=true，chroma_ratio 0.125）。规则文案是“清晰可辨”，模糊在规则范围内。这是视觉判断的边界样本，单次运行只能说明这一次，稳定性等 S7 A/A | 标注导出；`records/s3-slice-01/case-c0b03bd65906.json`；`annotation/img/n706/007.jpg` |
+| F42 | N706 第 7 页淡蓝色印章与图纸重叠、偏淡，用户盲标 FAIL（“明显模糊”）；系统 PASS（SealRegionEvidence.pages[7].seals[0].readable=true，chroma_ratio 0.125）。规则文案是“清晰可辨”，模糊在规则范围内。这是视觉判断的边界样本，单次运行只能说明这一次，稳定性等 S7 A/A。2026-12-12 主人复核后黄金改 PASS，不再计为漏报。 | 标注导出；`records/s3-slice-01/case-c0b03bd65906.json`；`annotation/img/n706/007.jpg` |
 | F23 | 本地 42 份 PDF 中，有 17 份封面文字里找不到 FM 号（15 份封面是扫描件）。模板号是用户在前端选的，所以黄金标注需要人工指定模板，或者按文件名从生产历史里取（F21 有 filename→template_id） | PyMuPDF 封面文字提取 | 逐页灰度渲染对比；`mining/merged.jsonl` |
 | F11 | 点检表「历史问题佐证」列里约 95 个料号的人工退回原文，**PDF 无法找回**；这列只记录缺陷，没有 PASS 标注 | 第 2 轮挖掘；用户确认（2026-12-10） |
 | F12 | 两轮挖掘去重后 336 条案例；只有 49 条（15%）能对上 Regression 集中的 PDF，覆盖 15/31 个料号，主要集中在 M725（13 条）和 N706（12 条）；152 条没有文档身份 | `mining/merged.jsonl` |
@@ -270,7 +270,7 @@ S3 重跑中，`m109-1`、`m715`、`m715-1` 均选到第 6 页，分别识别 18
 
 ### S7 A/A 报告（2026-12-12，选页修复后）
 
-**已完成（P0 步骤进度 8/8）。** `slice-06` 沿用 `slice-05` 的云端 MinerU `vlm`、manifest、逐份 `accepted_at`、停用规则、视觉模型和其余快照配置。`letter-auto` HEAD `5b7fc99` 和源码差异指纹 `6f10887696742fea8de4e3033fefff755d05400b547ba1eed3fb4a0760920898` 在跑前、运行快照和跑后复核均与 `slice-05` 一致。生产轨准确率从 `slice-05` 的 26/27（96.3%）到 `slice-06` 的 26/27（96.3%），差 **0 个百分点**。生产轨共 3/72 对翻转，`gate_off` 为 0/18。 [S7 选页修复后复跑原始报告](records/s3-slice-06/report.md)
+**已完成（P0 步骤进度 8/8）。** `slice-06` 沿用 `slice-05` 的云端 MinerU `vlm`、manifest、逐份 `accepted_at`、停用规则、视觉模型和其余快照配置。`letter-auto` HEAD `5b7fc99` 和源码差异指纹 `6f10887696742fea8de4e3033fefff755d05400b547ba1eed3fb4a0760920898` 在跑前、运行快照和跑后复核均与 `slice-05` 一致。按修订后的黄金重评，`slice-05` 和 `slice-06` 的生产轨准确率均为 27/27（100%），差 **0 个百分点**。生产轨共 3/72 对翻转，`gate_off` 为 0/18。 [S7 选页修复后复跑原始报告](records/s3-slice-06/report.md)
 
 | 轨道 | 用例 | 规则 | 05 → 06 |
 | --- | --- | --- | --- |
@@ -315,7 +315,7 @@ S3 重跑中，`m109-1`、`m715`、`m715-1` 均选到第 6 页，分别识别 18
 
 `m109-2` 的 `gate_off` 轨上，`DRAWING_CRITICAL_MARKS` 在 `slice-03`、`slice-05`、`slice-06` 均判 `FAIL`，`slice-04` 判 `INCONCLUSIVE`。三次 `FAIL` 的 Evidence 中，第 12 页尺寸 `3` 的 Cpk 均为 `1.33`，等于阈值，规则要求 Cpk 大于 `1.33`。主人已于 2026-12-12 确认等于 `1.33` 不算达标，`m109-2` 黄金改为 `FAIL`。 [`rules.py` 的 `_CPK_THRESHOLD` 判断](../letter-auto/src/letter_auto/v2/rules.py#L1147) · [修订黄金](goldens/case-ee8821a06dc5.json)
 
-按修订后的黄金离线重评，`slice-05` 和 `slice-06` 的生产轨均为 26/27，漏报 1、误报 0，与修订前一致。两轮 `gate_off` 均从 4/5（漏报 0、误报 1）变为 5/5（漏报 0、误报 0）。以 `slice-05` 为 `--baseline` 检查 `slice-06`，修订前后评分器门禁均通过，回归列表为空。
+离线重评 `slice-05` 和 `slice-06` 得到相同的分轨结果。修订 `m109-2` 的 CPK 黄金后，两轮 `gate_off` 均从 4/5（漏报 0、误报 1）变为 5/5（漏报 0、误报 0）。重标 `n706` 的印章后，两轮生产轨均从 26/27（漏报 1、误报 0）变为 27/27（漏报 0、误报 0）。以 `slice-05` 为 `--baseline` 检查 `slice-06`，原黄金、修订 CPK 后和重标印章后的评分器门禁均通过，回归列表为空。
 
 **扩展阶段（切片通过后按需）**：生产 PDF 只读拷贝与按内容族分集（D26、D29–D31、D66）→ 全量 Regression 基线 → Langfuse 推分（D13）→ 生产库 git_sha 列（D33）→ 测试方运行导入为参考基线（D55）。
 
