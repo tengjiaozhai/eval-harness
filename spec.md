@@ -330,6 +330,12 @@ S3 重跑中，`m109-1`、`m715`、`m715-1` 均选到第 6 页，分别识别 18
 
 **P1：失败归因**：补齐 Top 3 规则的黄金证据字段；对每个失败用例对照「真实 Evidence → Judge」和「黄金 Evidence → Judge」两种结论，定位故障在取证层还是 Judge 层；Probe 首次输出合法率（F16）作为指标。已知不稳定规则（2026-12-12 主人决定记到 P1）：DOCUMENT_QUALITY（S7 生产轨翻转 2/4）、FAI_THROUGHPUT（n706 在 slice-03/04/05/06 依次 PASS/FAIL/FAIL/PASS）。
 
+### P1 第 1 片结果（2026-12-12）
+
+主人于 2026-12-12 将 Top 3 定为 F14 的 FULL_DIMENSION_REPORT、DOCUMENT_QUALITY、REQUIRED_SEALS。运行 `.venv/bin/python -B -m harness.p1_replay` 输出只读报告。
+
+`slice-05` 和 `slice-06` 各 90 条 JUDGED 的结论和原因码全部复现，生产轨各 72/72、`gate_off` 各 18/18。生产轨的 3 对翻转（`m109-1`、`m715-1` 的 DOCUMENT_QUALITY 和 `n706` 的 FAI_THROUGHPUT）均伴随 Evidence 变化，按本片口径归入取证层。`gate_off` 无翻转。5 份文档的 Top 3 共缺 15 项黄金证据，其中前两条规则共缺 10 条规则标注，REQUIRED_SEALS 的 5 条标注均为 `evidence: null`。
+
 **P2：泛化**：PDF 层变形与缺陷注入（Evidence 层注入已在 P0，D67）；DeepEval GEval 评审核解释（独立依赖组，关闭遥测）；跨版本对比与门禁。
 
 ## 8. 影响推演

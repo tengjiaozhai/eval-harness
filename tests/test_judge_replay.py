@@ -2,18 +2,13 @@
 
 from __future__ import annotations
 
-import json
 from copy import deepcopy
-from datetime import date
 from pathlib import Path
 
 import pytest
-from letter_auto.v2 import evidence
-from letter_auto.v2 import rules as _rules  # noqa: F401 — 注册生产 Judge
-from letter_auto.v2.rule import TemplateParams, get_rule
-from letter_auto.v2.template_loader import load_template
 
 from harness.golden import load_goldens
+from harness.p1_replay import evaluate, replay, restore
 from harness.score import score
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,24 +16,6 @@ RUN = ROOT / "records" / "s3-slice-05"
 CPK = "DRAWING_CRITICAL_MARKS"
 ROHS = "ROHS_VALIDITY"
 SEALS = "REQUIRED_SEALS"
-
-
-def _restore(observation):
-    saved = observation["evidence"]
-    model = getattr(evidence, saved["type"])
-    assert issubclass(model, evidence.Evidence)
-    return model.model_validate(saved["data"])
-
-
-def _evaluate(case, rule_id, facts):
-    template = load_template(case["template_id"])
-    params = TemplateParams(
-        template_id=case["template_id"],
-        form_id=template.form_id,
-        form_version=template.form_version,
-        accepted_at=date.fromisoformat(case["accepted_at"]),
-    )
-    return get_rule(rule_id).evaluate(facts, params)
 
 
 def _observation(record, track_name, rule_id):
@@ -50,42 +27,10 @@ def _observation(record, track_name, rule_id):
 def replayed_cases():
     if not RUN.is_dir():
         pytest.skip(f"需要本地保存的 {RUN.relative_to(ROOT)}")
-    meta = json.loads((RUN / "_run.json").read_text(encoding="utf-8"))
-    config = meta["config"]
-    assert config["letter_auto_sha"] == "5b7fc990b3b6a77e404a2fe7b5d32547413586a7"
-    assert (
-        config["letter_auto_src_diff_sha256"]
-        == "6f10887696742fea8de4e3033fefff755d05400b547ba1eed3fb4a0760920898"
-    )
-    records = [
-        json.loads(path.read_text(encoding="utf-8"))
-        for path in sorted(RUN.glob("case-*.json"))
-    ]
-    assert sorted(record["case"]["label"] for record in records) == sorted(
-        meta["cases"]
-    )
-
-    judged = skipped = 0
-    for record in records:
-        case = record["case"]
-        for track in record["tracks"]:
-            assert track["error"] is None
-            for observation in track["observations"]:
-                if observation["exit"] == "SKIPPED":
-                    assert observation["evidence"] is None
-                    skipped += 1
-                    continue
-                assert observation["exit"] == "JUDGED"
-                rule_id = observation["rule_id"]
-                verdict = _evaluate(case, rule_id, _restore(observation))
-                saved = observation["result"]
-                assert (verdict.status, verdict.reason_code) == (
-                    saved["status"],
-                    saved["reason_code"],
-                ), (case["label"], track["track"], rule_id)
-                judged += 1
-    assert (judged, skipped) == (90, 20)
-    return {record["case"]["label"]: record for record in records}
+    records, judged, mismatches, skipped = replay(RUN)
+    assert not mismatches
+    assert (len(judged), skipped) == (90, 20)
+    return records
 
 
 @pytest.fixture(scope="module")
@@ -95,7 +40,7 @@ def goldens():
 
 def _score_replay(record, goldens, track, rule_id, facts):
     candidate = deepcopy(record)
-    verdict = _evaluate(candidate["case"], rule_id, facts)
+    verdict = evaluate(candidate["case"], rule_id, facts)
     observation = _observation(candidate, track, rule_id)
     observation["evidence"]["data"] = facts.model_dump(mode="json")
     observation["result"] = verdict.model_dump(mode="json")
@@ -131,7 +76,7 @@ def test_cpk_boundary_and_passing_control(
 ):
     track = "production"
     record = replayed_cases[label]
-    facts = _restore(_observation(record, track, CPK))
+    facts = restore(_observation(record, track, CPK))
     _assert_score(
         _score_replay(record, goldens, track, CPK, facts),
         "PASS",
@@ -164,7 +109,7 @@ def test_cpk_gate_off_flip_and_failing_control(replayed_cases, goldens):
     # M109(2) 的生产轨被 gate 拦下。诊断轨只有尺寸 3 的数值未达标。
     record = replayed_cases["m109-2"]
     track = "gate_off"
-    facts = _restore(_observation(record, track, CPK))
+    facts = restore(_observation(record, track, CPK))
     _assert_score(
         _score_replay(record, goldens, track, CPK, facts),
         "FAIL",
@@ -196,7 +141,7 @@ def test_cpk_gate_off_flip_and_failing_control(replayed_cases, goldens):
 def test_rohs_cutoff_and_valid_control(replayed_cases, goldens):
     record = replayed_cases["m109-1"]
     assert record["case"]["accepted_at"] == "2026-10-24"
-    facts = _restore(_observation(record, "production", ROHS))
+    facts = restore(_observation(record, "production", ROHS))
     _assert_score(
         _score_replay(record, goldens, "production", ROHS, facts),
         "PASS",
@@ -225,7 +170,7 @@ def test_rohs_cutoff_and_valid_control(replayed_cases, goldens):
 
 def test_missing_seal_flip_and_already_missing_control(replayed_cases, goldens):
     record = replayed_cases["m715-1"]
-    facts = _restore(_observation(record, "production", SEALS))
+    facts = restore(_observation(record, "production", SEALS))
     _assert_score(
         _score_replay(record, goldens, "production", SEALS, facts),
         "PASS",
