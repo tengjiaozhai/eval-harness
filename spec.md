@@ -336,6 +336,14 @@ S3 重跑中，`m109-1`、`m715`、`m715-1` 均选到第 6 页，分别识别 18
 
 `slice-05` 和 `slice-06` 各 90 条 JUDGED 的结论和原因码全部复现，生产轨各 72/72、`gate_off` 各 18/18。生产轨的 3 对翻转（`m109-1`、`m715-1` 的 DOCUMENT_QUALITY 和 `n706` 的 FAI_THROUGHPUT）均伴随 Evidence 变化，按本片口径归入取证层。`gate_off` 无翻转。5 份文档的 Top 3 共缺 15 项黄金证据，其中前两条规则共缺 10 条规则标注，REQUIRED_SEALS 的 5 条标注均为 `evidence: null`。
 
+### P1 第 2 片（标注工具）
+
+5 份原件共盲标 25 项。全尺寸报告、图纸质量各标 5 条规则（适用性、结论、可读性、缺陷对象），这两条规则和必备印章各补 5 项证据。全尺寸报告仍标有无及首页页码，按原表跨页有效数据行取首、中、末行（偶数取靠前中位），每行只录规格原文和 5 格样本的可读性。M109 两份第 9–11 页取第 1、37、73 行，M715 两份第 8 页取第 1、17、33 行，N706 第 14 页取第 1、8、16 行。
+
+M109、M715 的图纸均看第 6 页。N706 的 DOCUMENT_QUALITY 仅看目录第六项第 7–8 页，系统检查第 7–10 页，本次有意排除第七项关键材料图纸。印章看封面、图纸及材料宣告表首页，M109 看第 1、6、20 页，M715 看第 1、6、17 页，N706 看第 1、7–10、24 页。
+
+运行 `.venv/bin/python -B -m harness.p1_annotation` 从清单和原件固定页表生成 `annotation/p1/{items,prefill}.json`，不读取运行记录。页面加载本批的 `items.json`，沿用 `annotation/img`，独立保存到 `p1_annotations`。主人确认后运行 `.venv/bin/python -B -m harness.p1_annotation ~/Downloads/annotations-p1.json`，校验后只向 `annotation/p1/goldens/` 写入合并候选，不覆盖已有文件。尚待主人标注。
+
 **P2：泛化**：PDF 层变形与缺陷注入（Evidence 层注入已在 P0，D67）；DeepEval GEval 评审核解释（独立依赖组，关闭遥测）；跨版本对比与门禁。
 
 ## 8. 影响推演

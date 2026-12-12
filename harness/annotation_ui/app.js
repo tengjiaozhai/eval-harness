@@ -9,12 +9,17 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const PAGE_LABEL = { 1: '封面', 2: '目录' };
+  const TITLES = {
+    REQUIRED_SEALS: '必备印章', DOCUMENT_QUALITY: '图纸质量', FULL_DIMENSION_REPORT: '全尺寸报告',
+  };
   const DWELL_MS = 5000;
   const SAVE_DEBOUNCE_MS = 350;
 
   const S = {
     data: null,
     prefill: {},
+    p1: false,
+    collection: 'annotations',
     byId: new Map(),
     caseByLabel: new Map(),
     annos: new Map(),
@@ -57,16 +62,25 @@
 
   async function boot() {
     try {
-      const [data, prefill] = await Promise.all([fetchJson('items.json'), fetchJson('prefill.json')]);
-      S.data = data;
-      S.prefill = prefill;
+      S.data = await fetchJson('items.json');
+      S.p1 = S.data.meta.batch === 'p1';
+      if (S.p1) {
+        if (!S.data.items.every((i) => i.mode === 'blind' && ['rule', 'evidence'].includes(i.kind))) {
+          throw new Error('P1 只接受盲标题目');
+        }
+        S.collection = 'p1_annotations';
+        $('[data-act="filter"][data-val="prefill"]').hidden = true;
+        $('[data-act="filter"][data-val="blind"]').hidden = true;
+      } else {
+        S.prefill = await fetchJson('prefill.json');
+      }
     } catch (error) {
       banner('读不到标注条目：' + error.message, 'error');
       return;
     }
     S.data.items.forEach((item) => S.byId.set(item.item_id, item));
     S.data.cases.forEach((c) => S.caseByLabel.set(c.label, c));
-    $('#run-info').textContent = `${S.data.meta.run_id} · ${S.data.meta.ruleset_version}`;
+    $('#run-info').textContent = S.p1 ? 'P1 · 盲标' : `${S.data.meta.run_id} · ${S.data.meta.ruleset_version}`;
 
     S.db = await capability('db');
     S.files = await capability('files');
@@ -75,7 +89,8 @@
 
     if (!S.files) {
       banner(
-        '页面图片需要授权读取 eval-harness/annotation 文件夹。没授权时仍然可以标注，请在 PDF 里核对（路径见每条上方）。',
+        S.p1 ? '请授权读取 eval-harness/annotation 文件夹，或按文件名查看 PDF。'
+          : '页面图片需要授权读取 eval-harness/annotation 文件夹。没授权时仍然可以标注，请在 PDF 里核对（路径见每条上方）。',
         'warn',
       );
     }
@@ -84,7 +99,7 @@
       S.loaded = true;
       startAt();
     } else {
-      S.db.collection('annotations').onSnapshot(
+      S.db.collection(S.collection).onSnapshot(
         (snapshot) => {
           snapshot.docs.forEach((doc) => {
             const item = S.byId.get(doc.id);
@@ -150,7 +165,7 @@
     if (!S.db) return;
     const plain = JSON.parse(JSON.stringify(S.annos.get(id)));
     try {
-      await S.db.doc('annotations/' + id).set(plain);
+      await S.db.doc(S.collection + '/' + id).set(plain);
       S.lastSaved = new Date();
       renderSaved();
     } catch (error) {
@@ -203,17 +218,18 @@
     const state = anno && anno.status === 'confirmed' ? 'done' : anno && L.touched(anno) ? 'draft' : 'todo';
     let badge = '';
     if (state === 'done') {
-      badge =
+      badge = item.kind === 'evidence' ? '<span class="mini">已确认</span>' :
         anno.applicable === false
           ? '<span class="mini na">不适用</span>'
           : `<span class="mini ${esc(anno.verdict || '')}">${esc(L.VERDICT_LABEL[anno.verdict] || '')}</span>`;
     }
+    const chip = S.p1 ? (item.kind === 'rule' ? '规则' : '证据') : (item.mode === 'blind' ? '盲' : '预填');
     const current = item.item_id === S.selected ? ' aria-current="true"' : '';
     return (
       `<button type="button" class="row" data-act="select" data-id="${esc(item.item_id)}"${current}>` +
       `<span class="dot ${state}" aria-hidden="true"></span>` +
-      `<span class="row-rule">${esc(item.rule_id).replace(/_/g, '_<wbr>')}</span>` +
-      `<span class="chip ${item.mode}">${item.mode === 'blind' ? '盲' : '预填'}</span>${badge}</button>`
+      `<span class="row-rule">${(S.p1 ? TITLES[item.rule_id] : esc(item.rule_id)).replace(/_/g, '_<wbr>')}</span>` +
+      `<span class="chip ${item.mode}">${chip}</span>${badge}</button>`
     );
   }
 
@@ -222,15 +238,31 @@
     for (const c of S.data.cases) {
       const items = S.data.items.filter((i) => i.case_label === c.label && itemVisible(i));
       if (!items.length) continue;
+      const meta = S.p1 ? `${c.pages} 页` : `${esc(c.template_id)} · ${esc(c.accepted_at)}`;
       html +=
         `<div class="case-head"><span class="case-label">${esc(c.label)}</span>` +
-        `<span class="case-meta">${esc(c.template_id)} · ${esc(c.accepted_at)}</span></div>`;
+        `<span class="case-meta">${meta}</span></div>`;
       html += items.map(rowHtml).join('');
     }
     $('#list').innerHTML = html || '<p class="empty">没有符合筛选的条目</p>';
   }
 
   /* ---------- 渲染：页面查看 ---------- */
+
+  function questionHeader(item, c) {
+    const question = {
+      DOCUMENT_QUALITY: '图纸主体、尺寸文字和关键符号是否清晰可用？请检查裁切和遮挡。',
+      FULL_DIMENSION_REPORT: item.kind === 'rule'
+        ? '对照图纸和首份报告（含续页），应测尺寸是否齐全、测量结果是否符合规格？'
+        : '报告是否存在？若存在，请填首页页码，并按题目指定的三行核对规格和样本。',
+      REQUIRED_SEALS: '请逐页查看整页，逐枚判断印章的颜色与可读性。没有印章时请明确选择「无章」。',
+    };
+    return `<div class="v-head"><div class="v-title"><strong>${esc(c.label)} · ${esc(TITLES[item.rule_id])}</strong>` +
+      `<span class="chip blind">${item.kind === 'rule' ? '规则' : '证据'}</span></div>` +
+      `<p class="rule-desc">${esc(question[item.rule_id])}</p>` +
+      (item.note ? `<p class="note">${esc(item.note)}</p>` : '') +
+      `<div class="muted">${esc(c.pdf_filename)}</div></div>`;
+  }
 
   function renderViewer() {
     const item = curItem();
@@ -246,6 +278,7 @@
       `<button type="button" class="pg${evidence ? ' ev' : ''}" data-act="goto" data-page="${page}" aria-pressed="false">` +
       `p${page}${label ? ' ' + esc(label) : ''}</button>`;
     $('#viewer').innerHTML =
+      (S.p1 ? questionHeader(item, c) :
       `<div class="v-head">` +
       `<div class="v-title"><span class="rule">${esc(item.rule_id)}</span>` +
       `${item.is_gate ? '<span class="chip gate">gate</span>' : ''}${modeChip}</div>` +
@@ -258,7 +291,7 @@
       `<div><dt>总页数</dt><dd>${esc(c.pages)}</dd></div></dl>` +
       `${trackNote}${caseNote}` +
       `<div class="pdf-path"><code id="pdf-path">${esc(c.pdf_path)}</code>` +
-      `<button type="button" class="ghost" data-act="copy-path">复制路径</button></div></div>` +
+      `<button type="button" class="ghost" data-act="copy-path">复制路径</button></div></div>`) +
       `<div class="v-tools"><div class="chips">` +
       (chips.ev.length ? `<span class="tools-label">系统看过的页</span>` : '') +
       chips.ev.map((p) => chipHtml(p, PAGE_LABEL[p], true)).join('') +
@@ -277,6 +310,7 @@
   }
 
   function pageChips(item) {
+    if (S.p1) return { ev: [], defaults: item.pages };
     const ev = item.evidence_pages.slice(0, 10);
     const defaults = item.default_pages.filter((p) => !ev.includes(p));
     return { ev, defaults, more: Math.max(0, item.evidence_pages.length - ev.length) };
@@ -321,6 +355,7 @@
   }
 
   function imageError(error, page) {
+    if (S.p1) return `无法读取第 ${page} 页，请核对 annotation/img 下的原页图片。`;
     if (error.code === 'not_found') {
       return `第 ${page} 页的图片不存在，请重新运行 harness.propose 生成。`;
     }
@@ -348,7 +383,7 @@
       image.hidden = false;
       message.hidden = true;
       $('#stage').scrollTop = 0;
-      startDwell(item.item_id);
+      if (!S.p1) startDwell(item.item_id);
     } catch (error) {
       if (S.selected === item.item_id && S.page[item.item_id] === page) {
         message.textContent = imageError(error, page);
@@ -363,6 +398,7 @@
 
   /* 「看过」：主动翻页 / 缩放，或图片显示满 5 秒。系统结论只在看过之后才能展开（D41）。 */
   function markViewed(id) {
+    if (S.p1) return;
     const anno = getAnno(id);
     if (anno.viewed) return;
     anno.viewed = true;
@@ -415,8 +451,8 @@
       `<input type="text" class="${cls}" data-field="defect" data-idx="${index}" data-key="${key}" ` +
       `value="${esc(defect[key])}" placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}">`;
     return (
-      `<div class="defect">${input('object', '缺陷对象（必填）如 第20页 NO.3 行', 'obj')}` +
-      `${input('detail', '具体内容，如 测定 2025.10.16 已过期', 'det')}` +
+      `<div class="defect">${input('object', S.p1 ? '缺陷对象（必填，请写页码、行号或区域）' : '缺陷对象（必填）如 第20页 NO.3 行', 'obj')}` +
+      `${input('detail', S.p1 ? '具体内容' : '具体内容，如 测定 2025.10.16 已过期', 'det')}` +
       `${input('reason_code', 'reason_code（可留空）', 'rc mono')}` +
       `<button type="button" class="ghost" data-act="del-defect" data-idx="${index}" aria-label="删除这条缺陷">删除</button></div>`
     );
@@ -472,10 +508,70 @@
     return html;
   }
 
+  function evidenceHtml(item, a) {
+    const select = (key, label, choices, structural = false) =>
+      `<label style="display:flex;justify-content:space-between;gap:6px;margin:6px 0">${label}` +
+      `<select style="font:inherit;max-width:65%" data-field="answer" data-key="${key}"` +
+      (structural ? ' data-structural="true"' : '') + '><option value="">请选择</option>' +
+      Object.entries(choices).map(([v, text]) =>
+        `<option value="${v}"${a[key] === v ? ' selected' : ''}>${text}</option>`
+      ).join('') + '</select></label>';
+    const text = (key, label) =>
+      `<label>${label}<input type="text" data-field="answer" data-key="${key}" value="${esc(a[key])}"></label>`;
+    const card = (p, title, body) =>
+      `<section class="card"><h3><button type="button" class="pg" data-act="goto" data-page="${p}">第 ${p} 页</button> ${title}</h3>${body}</section>`;
+
+    if (item.rule_id === 'FULL_DIMENSION_REPORT') {
+      let html = select('found', '找到全尺寸报告了吗？', { yes: '有', no: '无' }, true);
+      if (a.found !== 'yes') return html;
+      html += text('page', '报告首页的 PDF 页码');
+      html += '<p class="muted">跨页取首、中、末行。以下行号从当页表头后的第一条数据起算，跳过空行，同编号分行分别计数。</p>';
+      const states = { value: '可读', blank: '空白', unreadable: '看不清', absent: '无此栏' };
+      item.rows.forEach(({ page_no, row }, i) => {
+        let body = select('specState' + i, '规格栏', states, true);
+        if (a['specState' + i] === 'value') body += text('spec' + i, '规格原文（含标出的公差）');
+        for (let j = 1; j <= 5; j++) body += select(`sample${i}.${j}`, '样本 ' + j, states);
+        html += card(page_no, `本页第 ${row} 条数据`, body);
+      });
+      return html;
+    }
+    return item.pages.map((p) => {
+      if (item.rule_id === 'REQUIRED_SEALS') {
+        const count = a['count' + p];
+        const setCount = (n, label) =>
+          `<button type="button" class="seg" data-act="count" data-page="${p}" data-val="${n}" aria-pressed="${n === 0 && count === 0}">${label}</button>`;
+        let body = '<div class="segs">' + setCount(0, '无章') + setCount((count || 0) + 1, '＋ 一枚');
+        if (count > 0) body += setCount(count - 1, '− 一枚');
+        body += '</div>';
+        for (let i = 0; i < count; i++) {
+          body += select(`ink${p}.${i}`, `第 ${i + 1} 枚墨色`, { colored: '彩色', achromatic: '黑白', unknown: '无法确定' });
+          body += select(`clear${p}.${i}`, `第 ${i + 1} 枚清晰可辨？`, { yes: '是', no: '否' });
+        }
+        return card(p, '整页印章', body);
+      }
+      const clarity = { clear: '清晰', unclear: '不清晰', unknown: '无法确定' };
+      let body = '';
+      for (const [key, label] of Object.entries(L.QUALITY_FIELDS)) {
+        let choices = { ...clarity, not_observed: '未见该内容' };
+        if (key === 'subject_state') choices = clarity;
+        if (key === 'extent_state') choices = { complete: '完整', clipped: '裁切', unknown: '无法确定' };
+        if (key === 'obstruction_state') choices = { none: '无遮挡', obstructed: '有遮挡', unknown: '无法确定' };
+        body += select(p + key, label, choices);
+      }
+      body += select('issue' + p, '影响使用的问题', {
+        none: '无', blur: '模糊', clipped: '裁切', obstructed: '遮挡', other: '其他或多项',
+      }, true);
+      if (a['issue' + p] && a['issue' + p] !== 'none') body += text('detail' + p, '位置和现象（请列全）');
+      return card(p, '图纸质量', body);
+    }).join('');
+  }
+
   function renderPanel() {
     const item = curItem();
     const anno = getAnno(item.item_id);
-    $('#panel-body').innerHTML = systemCard(item, anno) + formHtml(item, anno);
+    $('#panel-body').innerHTML = item.kind === 'evidence'
+      ? evidenceHtml(item, anno.answers)
+      : (S.p1 ? '' : systemCard(item, anno)) + formHtml(item, anno);
     renderConfirmBar();
   }
 
@@ -483,7 +579,7 @@
     const item = curItem();
     if (!item) return;
     const anno = getAnno(item.item_id);
-    const problems = L.validate(anno);
+    const problems = L.validate(anno, item);
     let html = '';
     if (anno.status === 'confirmed') {
       html += `<span class="ok">已确认</span><button type="button" class="ghost" data-act="unconfirm">改回草稿</button>`;
@@ -510,7 +606,8 @@
     renderPanel();
     renderList();
     renderTop();
-    showPage(S.page[id] || item.evidence_pages[0] || 1, false);
+    if (S.p1) $('#panel-body').scrollTop = 0;
+    showPage(S.page[id] || (S.p1 ? item.pages : item.evidence_pages)[0] || 1, false);
     const row = $('.row[aria-current="true"]');
     if (row) row.scrollIntoView({ block: 'nearest' });
   }
@@ -538,7 +635,7 @@
   function confirmCurrent() {
     const id = S.selected;
     const anno = getAnno(id);
-    if (L.validate(anno).length) {
+    if (L.validate(anno, curItem()).length) {
       renderConfirmBar();
       return;
     }
@@ -558,6 +655,7 @@
       cases: S.data.cases,
       annotations: S.data.items.map((item) => {
         const anno = S.annos.get(item.item_id) || null;
+        if (S.p1) return L.exportItem(item, anno);
         return {
           item_id: item.item_id,
           case_label: item.case_label,
@@ -572,7 +670,7 @@
     };
     try {
       await S.downloads.save({
-        filename: `annotations-${S.data.meta.run_id}.json`,
+        filename: S.p1 ? 'annotations-p1.json' : `annotations-${S.data.meta.run_id}.json`,
         data: JSON.stringify(payload, null, 1),
       });
       banner('已导出。', 'ok');
@@ -645,6 +743,18 @@
       edit(id, (a) => L.applyAdopt(a, S.prefill[item.item_id].adopt));
       return afterStructuralEdit();
     }
+    if (act === 'count') {
+      edit(id, (a) => {
+        const key = 'count' + target.dataset.page;
+        const n = Number(target.dataset.val);
+        for (let i = n; i < a.answers[key]; i++) {
+          delete a.answers[`ink${target.dataset.page}.${i}`];
+          delete a.answers[`clear${target.dataset.page}.${i}`];
+        }
+        a.answers[key] = n;
+      });
+      return afterStructuralEdit();
+    }
     if (act === 'set') {
       const field = target.dataset.field;
       const raw = target.dataset.val;
@@ -681,7 +791,10 @@
     const id = S.selected;
     const field = target.dataset && target.dataset.field;
     if (!id || !field) return;
-    if (field === 'notes') edit(id, (a) => { a.notes = target.value; });
+    if (field === 'answer') {
+      edit(id, (a) => { a.answers[target.dataset.key] = target.value; });
+      if (target.dataset.structural) return afterStructuralEdit();
+    } else if (field === 'notes') edit(id, (a) => { a.notes = target.value; });
     else if (field === 'abstain_reason') edit(id, (a) => { a.abstain_reason = target.value; });
     else if (field === 'defect') {
       edit(id, (a) => { a.defects[Number(target.dataset.idx)][target.dataset.key] = target.value; });

@@ -102,3 +102,71 @@ test('导出：不适用清空结论，FAIL 带缺陷，部分可读带可接受
 test('esc 转义标记字符', () => {
   assert.equal(L.esc('<img src=x onerror="a">&\''), '&lt;img src=x onerror=&quot;a&quot;&gt;&amp;&#39;');
 });
+
+test('P1 未作答或未确认不导出黄金，不可采用预填', () => {
+  for (const kind of ['rule', 'evidence']) {
+    const q = { ...item, kind, rule_id: 'DOCUMENT_QUALITY', pages: [1] };
+    const a = L.blankAnno(q, caseInfo);
+    assert.throws(() => L.applyAdopt(a, { applicable: true }), /盲标/);
+    assert.ok(L.validate(a, q).length);
+    const draft = L.exportItem(q, a);
+    assert.equal(draft.status, 'draft');
+    assert.ok(!('golden' in draft || 'evidence' in draft));
+    if (kind === 'rule') {
+      a.applicable = false;
+      assert.deepEqual(L.exportItem(q, a), draft);
+      a.status = 'confirmed';
+      a.confirmed_at = '2026-12-12T00:00:00Z';
+      assert.equal(L.exportItem(q, a).golden.applicable, false);
+    }
+  }
+});
+
+test('P1 无章需要明确作答，多章分别记录，不传回结论', () => {
+  const q = { ...item, kind: 'evidence', rule_id: 'REQUIRED_SEALS', pages: [1, 6] };
+  const a = L.blankAnno(q, caseInfo);
+  a.answers = { count1: 0, count6: 2, 'ink6.0': 'colored', 'clear6.0': 'yes', 'ink6.1': 'unknown' };
+  assert.ok(L.validate(a, q).length);
+  a.answers['clear6.1'] = 'no';
+  a.status = 'confirmed';
+  a.confirmed_at = '2026-12-12T00:00:00Z';
+  const entry = L.exportItem(q, a);
+  assert.ok(!('golden' in entry));
+  assert.deepEqual(entry.evidence.pages, [{ page_no: 1, seals: [] }, { page_no: 6, seals: [
+    { ink_class: 'colored', readable: true }, { ink_class: 'unknown', readable: false },
+  ] }]);
+});
+
+test('P1 质量逐页作答，缺一页或缺问题描述不能确认', () => {
+  const q = { ...item, kind: 'evidence', rule_id: 'DOCUMENT_QUALITY', pages: [7, 8] };
+  const a = L.blankAnno(q, caseInfo);
+  for (const p of q.pages) {
+    assert.ok(L.validate(a, q).length);
+    for (const key of Object.keys(L.QUALITY_FIELDS)) a.answers[p + key] = 'unknown';
+    a.answers['issue' + p] = 'none';
+  }
+  a.answers.issue8 = 'other';
+  assert.ok(L.validate(a, q).length);
+  a.answers.detail8 = '合成问题';
+  assert.deepEqual(L.validate(a, q), []);
+  assert.deepEqual(L.toEvidence(q, a.answers).pages.map((p) => p.page_no), [7, 8]);
+});
+
+test('P1 全尺寸填写首页和抽中三行的规格、五个样本可读性', () => {
+  const rows = [1, 3, 5].map((row) => ({ page_no: 2, row }));
+  const q = { ...item, kind: 'evidence', rule_id: 'FULL_DIMENSION_REPORT', page_count: 4, rows };
+  const a = L.blankAnno(q, caseInfo);
+  a.answers = { found: 'yes', page: '2' };
+  for (let i = 0; i < 3; i++) {
+    a.answers['specState' + i] = 'value';
+    a.answers['spec' + i] = '合成规格';
+    assert.ok(L.validate(a, q).length);
+    for (let j = 1; j <= 5; j++) a.answers[`sample${i}.${j}`] = 'value';
+  }
+  assert.deepEqual(L.validate(a, q), []);
+  assert.deepEqual(L.toEvidence(q, a.answers).report_rows.map((r) => r.row), [1, 3, 5]);
+  a.answers.page = '5';
+  assert.ok(L.validate(a, q).length);
+  a.answers.found = 'no';
+  assert.deepEqual(L.toEvidence(q, a.answers), { report_found: false, report_page: null, report_rows: [] });
+});

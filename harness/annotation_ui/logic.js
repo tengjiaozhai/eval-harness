@@ -16,6 +16,7 @@
   function blankAnno(item, caseInfo) {
     return {
       item_id: item.item_id,
+      ...(item.kind ? { kind: item.kind, answers: {} } : {}),
       case_id: caseInfo.case_id,
       rule_id: item.rule_id,
       mode: item.mode,
@@ -53,7 +54,10 @@
   }
 
   /* 返回一组阻止确认的问题；空数组表示可以确认。 */
-  function validate(a) {
+  function validate(a, item) {
+    if (a.kind === 'evidence') {
+      return toEvidence(item, a.answers) ? [] : ['请完成每页的问题，未选择的选项不会自动作答'];
+    }
     const problems = [];
     if (a.applicable === null || a.applicable === undefined) {
       problems.push('请选择这条规则对这份文档是否适用');
@@ -92,6 +96,7 @@
 
   function touched(a) {
     return (
+      (a.answers && Object.keys(a.answers).length > 0) ||
       a.applicable !== null ||
       !!a.verdict ||
       !!a.readability ||
@@ -118,6 +123,7 @@
 
   /* 「采用系统结论」：只填适用性和结论，可读性和缺陷仍由人填。 */
   function applyAdopt(a, adopt) {
+    if (a.kind) throw new Error('P1 仅允许盲标');
     a.applicable = adopt.applicable;
     a.verdict = adopt.verdict;
     a.prefill_adopted = true;
@@ -156,7 +162,78 @@
     };
   }
 
+  const QUALITY_FIELDS = {
+    subject_state: '图纸主体', dimension_state: '尺寸文字', symbol_state: '关键符号',
+    table_state: '表格', text_description_state: '文字说明', extent_state: '完整性',
+    obstruction_state: '遮挡',
+  };
+
+  // 页、行坐标来自题目。只有题目作答完整、本人确认之后才导出。
+  function toEvidence(item, answers) {
+    if (item.rule_id === 'FULL_DIMENSION_REPORT') {
+      if (answers.found === 'no') return { report_found: false, report_page: null, report_rows: [] };
+      const page = Number(answers.page);
+      if (answers.found !== 'yes' || !Number.isInteger(page) || page < 1 || page > item.page_count) return null;
+      const rows = [];
+      for (const [i, pos] of item.rows.entries()) {
+        const state = answers['specState' + i];
+        const spec = (answers['spec' + i] || '').trim();
+        if (!state || (state === 'value' && !spec)) return null;
+        const samples = [];
+        for (let j = 1; j <= 5; j++) {
+          const readability = answers[`sample${i}.${j}`];
+          if (!readability) return null;
+          samples.push({ readability });
+        }
+        rows.push({ ...pos, spec_readability: state, spec_text: state === 'value' ? spec : '', samples });
+      }
+      return { report_found: true, report_page: page, report_rows: rows };
+    }
+    const pages = [];
+    for (const page_no of item.pages) {
+      if (item.rule_id === 'REQUIRED_SEALS') {
+        const count = answers['count' + page_no];
+        if (!Number.isInteger(count) || count < 0) return null;
+        const seals = [];
+        for (let i = 0; i < count; i++) {
+          const ink_class = answers[`ink${page_no}.${i}`];
+          const clear = answers[`clear${page_no}.${i}`];
+          if (!ink_class || !clear) return null;
+          seals.push({ ink_class, readable: clear === 'yes' });
+        }
+        pages.push({ page_no, seals });
+      } else {
+        const page = { page_no };
+        for (const key of Object.keys(QUALITY_FIELDS)) {
+          page[key] = answers[page_no + key];
+          if (!page[key]) return null;
+        }
+        const kind = answers['issue' + page_no];
+        if (!kind) return null;
+        const description = (answers['detail' + page_no] || '').trim();
+        if (kind !== 'none' && !description) return null;
+        page.issues = kind === 'none' ? [] : [{ kind, description }];
+        pages.push(page);
+      }
+    }
+    return { pages };
+  }
+
+  function exportItem(item, anno) {
+    const { item_id, rule_id, mode, kind } = item;
+    const entry = { item_id, rule_id, mode, kind, status: 'draft' };
+    if (!anno || anno.status !== 'confirmed' || !anno.confirmed_at || validate(anno, item).length) return entry;
+    entry.status = 'confirmed';
+    entry.confirmed_at = anno.confirmed_at;
+    if (kind === 'rule') entry.golden = toGoldenRule(anno, 'spec.md P1 第 2 片');
+    else entry.evidence = toEvidence(item, anno.answers);
+    return entry;
+  }
+
   const api = {
+    QUALITY_FIELDS,
+    exportItem,
+    toEvidence,
     VERDICT_LABEL,
     READ_LABEL,
     esc,

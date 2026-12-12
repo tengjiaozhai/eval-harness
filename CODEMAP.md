@@ -21,6 +21,7 @@
 - [`harness/export_goldens.py`](harness/export_goldens.py) — 校验标注页导出的 JSON 并转成 `goldens/<case_id>.json`，校验失败时不写文件，默认不覆盖已有 golden。
 - [`harness/score.py`](harness/score.py) — 用本地运行记录和黄金标注计分，输出生产轨、关闭 gate 诊断轨、根因与受影响规则，并可与基线比较门禁。
 - [`harness/p1_replay.py`](harness/p1_replay.py) — 复用 S6 的离线 Judge 回放，按轨道报告两轮一致性、翻转证据差异及 Top 3 盲标缺口。
+- [`harness/p1_annotation.py`](harness/p1_annotation.py) — 按原件页码和行数生成 P1 盲标题目，校验主人确认的 25 项标注并导出独立候选。
 
 ## harness/annotation_ui
 
