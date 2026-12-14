@@ -346,6 +346,23 @@ M109、M715 的图纸均看第 6 页。N706 的 DOCUMENT_QUALITY 仅看目录第
 
 运行 `.venv/bin/python -B -m harness.p1_annotation` 从清单和原件固定页表生成 `annotation/p1/{items,prefill}.json`，不读取运行记录。页面加载本批的 `items.json`，沿用 `annotation/img`，独立保存到 `p1_annotations`。主人确认后运行 `.venv/bin/python -B -m harness.p1_annotation ~/Downloads/annotations-p1.json`，校验后只向 `annotation/p1/goldens/` 写入合并候选，不覆盖已有文件。尚待主人标注。
 
+### 第 2 片结果（2026-12-14）
+
+主人完成 25 项盲标，已合并进 `goldens/`。规则标注从 30 条增至 40 条，补齐 15 项证据。离线重评沿用同两轮记录。
+
+| 轮次与轨道 | 旧黄金准确率 | 新黄金准确率 | 新黄金漏报 | 新黄金误报 |
+| --- | --- | --- | --- | --- |
+| slice-05 生产 | 27/27 | 32/35 | 1 | 1 |
+| slice-06 生产 | 27/27 | 32/35 | 1 | 2 |
+| 两轮 gate_off 各自 | 5/5 | 6/7 | 1 | 0 |
+
+旧黄金两轨均无漏报、误报。新旧黄金的文档执行失败均为 0。
+
+- FULL_DIMENSION_REPORT 两轮均为 `m109-1`（生产）和 `m109-2`（gate_off）漏报，系统 INCONCLUSIVE，黄金 FAIL。其余三份均为双方 INCONCLUSIVE，按 D63 计正确且弃判合理。
+- DOCUMENT_QUALITY 黄金均为 PASS。`n706` 两轮都误报 FAIL，`m109-1` 从不合理弃判转为 PASS，`m715-1` 从 PASS 转为误报 FAIL。
+
+以 slice-05 为基线检查 slice-06，旧黄金门禁通过（退出码 0，`passed=true`，回归 `[]`），新黄金门禁未通过（退出码 1，`passed=false`，回归仅 `["false_alarms"]`）。门禁结果随黄金覆盖范围而变。旧黄金未覆盖图纸质量，该规则不计分。新黄金将其纳入计分后，`m715-1` 的 PASS → FAIL 使生产轨误报从 1 增至 2。P0 判定中的「S7 门禁通过」只在旧黄金下成立。
+
 **P2：泛化**：PDF 层变形与缺陷注入（Evidence 层注入已在 P0，D67）；DeepEval GEval 评审核解释（独立依赖组，关闭遥测）；跨版本对比与门禁。
 
 ## 8. 影响推演

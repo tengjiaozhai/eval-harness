@@ -48,6 +48,52 @@
       "spec_basis": "v2-foundation-20",
       "verdict": "FAIL"
     },
+    "DOCUMENT_QUALITY": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-14T01:30:40.752Z",
+      "defects": [],
+      "evidence": {
+        "pages": [
+          {
+            "dimension_state": "clear",
+            "extent_state": "complete",
+            "issues": [],
+            "obstruction_state": "obstructed",
+            "page_no": 7,
+            "subject_state": "clear",
+            "symbol_state": "clear",
+            "table_state": "clear",
+            "text_description_state": "clear"
+          },
+          {
+            "dimension_state": "not_observed",
+            "extent_state": "complete",
+            "issues": [],
+            "obstruction_state": "obstructed",
+            "page_no": 8,
+            "subject_state": "clear",
+            "symbol_state": "clear",
+            "table_state": "clear",
+            "text_description_state": "clear"
+          }
+        ],
+        "target_pages": [
+          7,
+          8
+        ]
+      },
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "AI 辅助标注，待用户本人复核。第 7–8 页图纸和原理图清晰，浅蓝章局部叠于图文但未见影响阅读。",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "spec.md P1 第 2 片",
+      "verdict": "PASS"
+    },
     "DRAWING_CRITICAL_MARKS": {
       "abstain_reason": null,
       "acceptable": null,
@@ -82,6 +128,97 @@
       "spec_basis": "v2-foundation-20",
       "verdict": "PASS"
     },
+    "FULL_DIMENSION_REPORT": {
+      "abstain_reason": "第 7 页图纸中的 Φ5.3±0.05、Φ4.6±0.05 及第 9 页镜头重点尺寸 ★3.12±0.05、第 10 页蓝玻璃厚度 ★0.21±0.03，均未在第 14 页的 16 项中找到对应记录。报告所列 OK 仅覆盖模组表内项目，无法确认上述尺寸是否已测。",
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-14T01:30:41.128Z",
+      "defects": [],
+      "evidence": {
+        "report_found": true,
+        "report_page": 14,
+        "report_rows": [
+          {
+            "page_no": 14,
+            "row": 1,
+            "samples": [
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              }
+            ],
+            "spec_readability": "value",
+            "spec_text": "6.70±0.15"
+          },
+          {
+            "page_no": 14,
+            "row": 8,
+            "samples": [
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              }
+            ],
+            "spec_readability": "value",
+            "spec_text": "2.765±0.15"
+          },
+          {
+            "page_no": 14,
+            "row": 16,
+            "samples": [
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              }
+            ],
+            "spec_readability": "value",
+            "spec_text": "3.70±0.15"
+          }
+        ]
+      },
+      "evidence_conflict": true,
+      "mode": "blind",
+      "notes": "AI 辅助标注，待本人复核。按本题核对第 7–10 页图纸及第 14 页报告。第 8 页为原理图。第 14 页附图的红色序号 1–16 对应表内 16 行，80 个样本都在所列公差内。长宽 6.70±0.15 和 holder 长宽 6.70±0.05 分别核对。",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "spec.md P1 第 2 片",
+      "verdict": "INCONCLUSIVE"
+    },
     "REQUIRED_SEALS": {
       "abstain_reason": null,
       "acceptable": null,
@@ -89,7 +226,70 @@
       "applicable": true,
       "confirmed_at": "2026-12-11T08:33:19.897Z",
       "defects": [],
-      "evidence": null,
+      "evidence": {
+        "pages": [
+          {
+            "page_no": 1,
+            "scope": "page",
+            "seals": [
+              {
+                "ink_class": "colored",
+                "readable": true
+              }
+            ]
+          },
+          {
+            "page_no": 7,
+            "scope": "page",
+            "seals": [
+              {
+                "ink_class": "colored",
+                "readable": true
+              }
+            ]
+          },
+          {
+            "page_no": 8,
+            "scope": "page",
+            "seals": [
+              {
+                "ink_class": "colored",
+                "readable": true
+              }
+            ]
+          },
+          {
+            "page_no": 9,
+            "scope": "page",
+            "seals": [
+              {
+                "ink_class": "colored",
+                "readable": true
+              }
+            ]
+          },
+          {
+            "page_no": 10,
+            "scope": "page",
+            "seals": [
+              {
+                "ink_class": "colored",
+                "readable": true
+              }
+            ]
+          },
+          {
+            "page_no": 24,
+            "scope": "page",
+            "seals": [
+              {
+                "ink_class": "colored",
+                "readable": true
+              }
+            ]
+          }
+        ]
+      },
       "evidence_conflict": false,
       "mode": "blind",
       "notes": "【重标 2026-12-12】主人复核第 7 页淡蓝色印章，认定清晰，原 FAIL（第七页蓝色印章明显模糊）改 PASS",

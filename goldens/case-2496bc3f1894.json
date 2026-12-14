@@ -42,6 +42,40 @@
       "spec_basis": "v2-foundation-20",
       "verdict": "PASS"
     },
+    "DOCUMENT_QUALITY": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-14T01:30:35.059Z",
+      "defects": [],
+      "evidence": {
+        "pages": [
+          {
+            "dimension_state": "clear",
+            "extent_state": "complete",
+            "issues": [],
+            "obstruction_state": "obstructed",
+            "page_no": 6,
+            "subject_state": "clear",
+            "symbol_state": "clear",
+            "table_state": "clear",
+            "text_description_state": "clear"
+          }
+        ],
+        "target_pages": [
+          6
+        ]
+      },
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "AI 辅助标注，待用户本人复核。第 6 页图纸完整，红章与部分尺寸重叠，原文仍可辨；请复核遮挡是否影响使用。",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "spec.md P1 第 2 片",
+      "verdict": "PASS"
+    },
     "DRAWING_CRITICAL_MARKS": {
       "abstain_reason": null,
       "acceptable": null,
@@ -76,6 +110,97 @@
       "spec_basis": "v2-foundation-20",
       "verdict": "PASS"
     },
+    "FULL_DIMENSION_REPORT": {
+      "abstain_reason": "第 6 页技术要求 1.A 要求检测所有标注尺寸，图中标有“拼接缝*0.1”。第 8 页各行均写 OK，但 DIMENSION 列无 0.10 mm 拼接缝记录。公差列的 0.10 不能作为实测尺寸，无法确认该项覆盖。",
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-14T01:30:35.427Z",
+      "defects": [],
+      "evidence": {
+        "report_found": true,
+        "report_page": 8,
+        "report_rows": [
+          {
+            "page_no": 8,
+            "row": 1,
+            "samples": [
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              }
+            ],
+            "spec_readability": "value",
+            "spec_text": "160.45 ±0.10"
+          },
+          {
+            "page_no": 8,
+            "row": 16,
+            "samples": [
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              }
+            ],
+            "spec_readability": "value",
+            "spec_text": "76.73 ±0.10"
+          },
+          {
+            "page_no": 8,
+            "row": 32,
+            "samples": [
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              },
+              {
+                "readability": "value"
+              }
+            ],
+            "spec_readability": "value",
+            "spec_text": "8.00 ±0.10"
+          }
+        ]
+      },
+      "evidence_conflict": true,
+      "mode": "blind",
+      "notes": "AI 辅助标注，待本人复核。第 8 页共 32 行，逐行核对 160 个样本，均在报告所列公差内。3 个 Φ3 孔对应 26-1 至 26-3，4 个 Φ8 孔对应 27-1 至 27-4。第 6 页厚度标为 *0.15，技术要求 3.B 规定公差以原材料规格书为准。第 8 页第 3 行按 ±0.03 测量。",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "spec.md P1 第 2 片",
+      "verdict": "INCONCLUSIVE"
+    },
     "REQUIRED_SEALS": {
       "abstain_reason": null,
       "acceptable": null,
@@ -83,7 +208,40 @@
       "applicable": true,
       "confirmed_at": "2026-12-11T08:14:41.464Z",
       "defects": [],
-      "evidence": null,
+      "evidence": {
+        "pages": [
+          {
+            "page_no": 1,
+            "scope": "page",
+            "seals": [
+              {
+                "ink_class": "colored",
+                "readable": true
+              }
+            ]
+          },
+          {
+            "page_no": 6,
+            "scope": "page",
+            "seals": [
+              {
+                "ink_class": "colored",
+                "readable": true
+              }
+            ]
+          },
+          {
+            "page_no": 17,
+            "scope": "page",
+            "seals": [
+              {
+                "ink_class": "colored",
+                "readable": true
+              }
+            ]
+          }
+        ]
+      },
       "evidence_conflict": false,
       "mode": "blind",
       "notes": "",
