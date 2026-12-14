@@ -39,6 +39,8 @@
 
   function mergeStored(blank, stored) {
     const merged = Object.assign({}, blank, stored || {});
+    // 数据库快照只读。证据答案为扁平字段，编辑时使用自己的副本。
+    if (merged.kind === 'evidence') merged.answers = { ...merged.answers };
     merged.defects = Array.isArray(merged.defects)
       ? merged.defects.map((d) => ({
           object: d.object || '',

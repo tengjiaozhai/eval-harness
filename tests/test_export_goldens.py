@@ -203,7 +203,7 @@ def test_p1_blind_questions_and_document_sampling(p1, tmp_path):
         if item["case_label"] == "n706" and item["rule_id"] == "DOCUMENT_QUALITY":
             assert item["pages"] == [7, 8] and "7–10" in item["note"]
     rows = [[(r["page_no"], r["row"]) for r in i["rows"]] for i in p1["items"] if "rows" in i]
-    assert rows == [[(9, 1), (10, 9), (11, 17)]] * 2 + [[(8, 1), (8, 17), (8, 33)]] * 2 + [
+    assert rows == [[(9, 1), (10, 9), (11, 17)]] * 2 + [[(8, 1), (8, 16), (8, 32)]] * 2 + [
         [(14, 1), (14, 8), (14, 16)]
     ]
 

@@ -7,6 +7,16 @@ const item = { item_id: 'c1__R', rule_id: 'R', mode: 'blind' };
 const caseInfo = { case_id: 'c1' };
 const fresh = (patch = {}) => Object.assign(L.blankAnno(item, caseInfo), patch);
 
+test('重新打开的证据草稿可修改，保存后重读仍是新值', () => {
+  const q = { ...item, kind: 'evidence' };
+  const snapshot = Object.freeze({ answers: Object.freeze({ spec1: '38.40', 'sample1.1': 'value' }) });
+  const reopen = (stored) => L.mergeStored(L.blankAnno(q, caseInfo), stored);
+  const draft = reopen(snapshot);
+  draft.answers.spec1 = '1.40';
+  assert.deepEqual(reopen(JSON.parse(JSON.stringify(draft))).answers, { spec1: '1.40', 'sample1.1': 'value' });
+  assert.equal(snapshot.answers.spec1, '38.40');
+});
+
 test('未选适用性不能确认，选了不适用则不再要求其他字段', () => {
   assert.equal(L.validate(fresh()).length, 1);
   assert.deepEqual(L.validate(fresh({ applicable: false })), []);
