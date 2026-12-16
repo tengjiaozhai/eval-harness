@@ -363,6 +363,30 @@ M109、M715 的图纸均看第 6 页。N706 的 DOCUMENT_QUALITY 仅看目录第
 
 以 slice-05 为基线检查 slice-06，旧黄金门禁通过（退出码 0，`passed=true`，回归 `[]`），新黄金门禁未通过（退出码 1，`passed=false`，回归仅 `["false_alarms"]`）。门禁结果随黄金覆盖范围而变。旧黄金未覆盖图纸质量，该规则不计分。新黄金将其纳入计分后，`m715-1` 的 PASS → FAIL 使生产轨误报从 1 增至 2。P0 判定中的「S7 门禁通过」只在旧黄金下成立。
 
+### 第 3 片结果（2026-12-16）
+
+运行 `.venv/bin/python -B -m harness.p1_evidence` 离线对照。05、06 记录的 letter-auto HEAD / src diff SHA-256 为 `5b7fc990b3b6a77e404a2fe7b5d32547413586a7` / `6f10887696742fea8de4e3033fefff755d05400b547ba1eed3fb4a0760920898`，本次为 `532451663300a69eb6ee270a356faede6d40552d` / `9d6dc1db27e4bb317ccb663d13cb5804f39e270237e03dcc3fe921067e036e5b`。源码有变化。两轮先用原始 Evidence 核验，Top 3 每轮生产轨 12/12、gate_off 3/3 的结论及原因码均复现，才在副本上替换人工已标字段、重新校验模型并回放 Judge。
+
+| 轮次与轨道 | 全尺寸 | 图纸质量 | 印章 | 印章可读性（不计分） |
+| --- | --- | --- | --- | --- |
+| 05 生产 | 74/80 | 41/44 | 45/45 | 15/15 |
+| 06 生产 | 74/80 | 37/44 | 45/45 | 15/15 |
+| 05、06 gate_off 各自 | 20/20 | 9/9 | 9/9 | 3/3 |
+
+分母只含已标字段，系统缺失单列且计入分母，本次均缺 0 项。全尺寸比有无、首页和每份抽 3 行的规格（NFKC 去空白，保留公差）及每行 5 格可读性，不比实测值。每轮规格命中 9/15，差异均在两份 M715，样本可读性 75/75。图纸比目标页覆盖及逐页 7 个状态和问题清单，n706 仅看 7–8 页，每轮范围外 2 页。印章逐页比范围、数量和保留重复的无序墨色。
+
+原始 8 项分歧按轮次计数，除 m109-2 在 gate_off 外均为生产轨。
+
+| 规则与用例 | 轮次 | 原判 → 替换后 | 黄金 | 归因 |
+| --- | --- | --- | --- | --- |
+| DOCUMENT_QUALITY m109-1 | 05 | INCONCLUSIVE → PASS | PASS | 取证层 |
+| DOCUMENT_QUALITY n706 | 05、06 | FAIL → FAIL | PASS | Judge 层 |
+| DOCUMENT_QUALITY m715-1 | 06 | FAIL → FAIL | PASS | Judge 层 |
+| FULL_DIMENSION_REPORT m109-1 | 05、06 | INCONCLUSIVE → INCONCLUSIVE | FAIL | 残缺，不能定责 |
+| FULL_DIMENSION_REPORT m109-2 | 05、06 | INCONCLUSIVE → INCONCLUSIVE | FAIL | 残缺，不能定责 |
+
+遮挡仅在影响使用时计为质量问题。回放保留物理遮挡，现行 Judge 仅凭 `obstruction_state` 即判缺陷。另有 m715 两轮和 m715-1 在 05 原判与黄金均为 PASS，替换后转 FAIL，单列为替换后偏离。两份 M109 全尺寸抽样字段全部命中，但 Judge 读取报告有无和派生的 `issues`。缺全量尺寸和样本值，无法重建映射及问题清单，保留原派生结果的回放不能区分取证与 Judge 责任。
+
 **P2：泛化**：PDF 层变形与缺陷注入（Evidence 层注入已在 P0，D67）；DeepEval GEval 评审核解释（独立依赖组，关闭遥测）；跨版本对比与门禁。
 
 ## 8. 影响推演
