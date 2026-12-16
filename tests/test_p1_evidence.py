@@ -3,6 +3,7 @@
 from copy import deepcopy
 
 import pytest
+from letter_auto.v2.evidence import DocumentQualityEvidence
 
 from harness import p1_evidence as p1
 
@@ -54,7 +55,7 @@ def test_seals_ignore_order_keep_duplicates_and_report_readability_separately():
     assert p1.compare(p1.SEALS, {"pages": [page]}, gold)[1] == [True, True, False]
 
 
-def test_quality_scope_impact_and_physical_state_are_separate():
+def test_quality_scope_and_impact():
     system = {
         "target_pages": [7, 8, 9, 10],
         "pages": [
@@ -68,12 +69,48 @@ def test_quality_scope_impact_and_physical_state_are_separate():
     data, fields, _, extra = p1.compare(p1.QUALITY, system, gold)
     assert fields == [True] * 5 and extra == 2
     assert data["target_pages"] == [7, 8] and [p["page_no"] for p in data["pages"]] == [8, 7]
-    assert all(p["obstruction_state"] == "obstructed" and p["critical_mark_count"] == 1 for p in data["pages"])
+    assert all(p["obstruction_state"] == "none" and p["critical_mark_count"] == 1 for p in data["pages"])
     assert system["pages"][2]["obstruction_state"] == "none"
     system["pages"][2].update(obstruction_state="obstructed", issues=[{"kind": "obstructed", "impact": "none"}])
     assert all(p1.compare(p1.QUALITY, system, gold)[1])
     system["pages"][2]["issues"][0]["impact"] = "affects_content"
     assert p1.compare(p1.QUALITY, system, gold)[1].count(False) == 2
+
+
+@pytest.mark.parametrize(
+    ("has_issue", "original", "cause"), [(False, "PASS", "原判一致"), (True, "FAIL", "取证层")]
+)
+def test_harmless_obstruction_maps_to_none_in_comparison_and_replay(has_issue, original, cause):
+    case = {"template_id": "FM-821", "accepted_at": "2026-10-24"}
+    page = {
+        "page_no": 7, "subject_state": "clear", "dimension_state": "clear", "symbol_state": "clear",
+        "table_state": "clear", "text_description_state": "clear", "extent_state": "complete",
+        "obstruction_state": "obstructed", "issues": [],
+    }
+    gold = {"target_pages": [7], "pages": [page]}
+    snapshot = deepcopy(gold)
+    system = deepcopy(gold)
+    if has_issue:
+        system["pages"][0]["issues"] = [{"kind": "obstructed", "impact": "affects_content"}]
+    else:
+        system["pages"][0]["obstruction_state"] = "none"
+
+    before = p1.evaluate(case, p1.QUALITY, DocumentQualityEvidence.model_validate(system))
+    data, fields, _, _ = p1.compare(p1.QUALITY, system, gold)
+    facts = DocumentQualityEvidence.model_validate(data)
+    after = p1.evaluate(case, p1.QUALITY, facts)
+    assert before.status == original and after.status == "PASS"
+    assert fields.count(True) == (7 if has_issue else 9)
+    assert facts.pages[0].obstruction_state == "none" and facts.pages[0].issues == []
+    complete = p1.sufficient(p1.QUALITY, gold, facts)
+    assert p1.attribution(before.status, "PASS", after.status, data != system, complete) == cause
+    assert gold == snapshot
+
+
+def test_obstruction_affecting_use_is_preserved():
+    page = {"page_no": 7, "obstruction_state": "obstructed", "issues": [{"kind": "obstructed", "description": "合成"}]}
+    data, _, _, _ = p1.compare(p1.QUALITY, {"pages": []}, {"pages": [page]})
+    assert data["pages"] == [page]
 
 
 def test_attribution_requires_sufficient_fields_to_blame_judge():
@@ -112,8 +149,8 @@ def test_real_runs(capsys):
     assert output.count(" 命中 ") == 30
     assert output.count("readable(不计分)") == 10
     assert output.count(p1.INCOMPLETE) == 4
-    assert output.count("Judge 层") == 3 and output.count("取证层") == 1
-    assert output.count("替换后偏离") == 3
+    assert output.count("Judge 层") == 0 and output.count("取证层") == 4
+    assert "替换后偏离" not in output
     assert "s3-slice-05 production m109-1 DOCUMENT_QUALITY 命中 8/9 缺失 0" in output
     assert "s3-slice-06 production n706 DOCUMENT_QUALITY 命中 13/17 缺失 0 范围外页 2" in output
     assert output.count("替换 INCONCLUSIVE/FULL_DIMENSION_UNRESOLVED 残缺/不能定责") == 4

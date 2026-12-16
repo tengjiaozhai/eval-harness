@@ -375,17 +375,19 @@ M109、M715 的图纸均看第 6 页。N706 的 DOCUMENT_QUALITY 仅看目录第
 
 分母只含已标字段，系统缺失单列且计入分母，本次均缺 0 项。全尺寸比有无、首页和每份抽 3 行的规格（NFKC 去空白，保留公差）及每行 5 格可读性，不比实测值。每轮规格命中 9/15，差异均在两份 M715，样本可读性 75/75。图纸比目标页覆盖及逐页 7 个状态和问题清单，n706 仅看 7–8 页，每轮范围外 2 页。印章逐页比范围、数量和保留重复的无序墨色。
 
-原始 8 项分歧按轮次计数，除 m109-2 在 gate_off 外均为生产轨。
+按方案 B，原始 8 项分歧中取证层 4 项、Judge 层 0 项、证据残缺 4 项。按轮次计数，除 m109-2 在 gate_off 外均为生产轨。
 
 | 规则与用例 | 轮次 | 原判 → 替换后 | 黄金 | 归因 |
 | --- | --- | --- | --- | --- |
 | DOCUMENT_QUALITY m109-1 | 05 | INCONCLUSIVE → PASS | PASS | 取证层 |
-| DOCUMENT_QUALITY n706 | 05、06 | FAIL → FAIL | PASS | Judge 层 |
-| DOCUMENT_QUALITY m715-1 | 06 | FAIL → FAIL | PASS | Judge 层 |
+| DOCUMENT_QUALITY n706 | 05、06 | FAIL → PASS | PASS | 取证层 |
+| DOCUMENT_QUALITY m715-1 | 06 | FAIL → PASS | PASS | 取证层 |
 | FULL_DIMENSION_REPORT m109-1 | 05、06 | INCONCLUSIVE → INCONCLUSIVE | FAIL | 残缺，不能定责 |
 | FULL_DIMENSION_REPORT m109-2 | 05、06 | INCONCLUSIVE → INCONCLUSIVE | FAIL | 残缺，不能定责 |
 
-遮挡仅在影响使用时计为质量问题。回放保留物理遮挡，现行 Judge 仅凭 `obstruction_state` 即判缺陷。另有 m715 两轮和 m715-1 在 05 原判与黄金均为 PASS，替换后转 FAIL，单列为替换后偏离。两份 M109 全尺寸抽样字段全部命中，但 Judge 读取报告有无和派生的 `issues`。缺全量尺寸和样本值，无法重建映射及问题清单，保留原派生结果的回放不能区分取证与 Judge 责任。
+现行 `drawing_overview.md:14` 约定印章不算遮挡问题，只有影响使用的非印章遮挡才报 `obstructed`。人工标注分别记录物理遮挡和影响使用的问题。对照和回放副本都将没有遮挡问题的物理遮挡映射为 `none`，保留人工标注原件。m715 两轮和 m715-1 在 05 均维持 PASS，替换后偏离为 0。
+
+两份 M109 全尺寸抽样字段全部命中，但 Judge 读取报告有无和派生的 `issues`。缺全量尺寸和样本值，无法重建映射及问题清单，保留原派生结果的回放不能区分取证与 Judge 责任。
 
 **P2：泛化**：PDF 层变形与缺陷注入（Evidence 层注入已在 P0，D67）；DeepEval GEval 评审核解释（独立依赖组，关闭遥测）；跨版本对比与门禁。
 

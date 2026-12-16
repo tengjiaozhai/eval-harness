@@ -25,7 +25,7 @@ def normalized(text):
 
 
 def quality_fields(page, *, human):
-    # 人工 issues 只列影响使用的问题。物理遮挡保留给 Judge，字段计分只看有效遮挡。
+    # 人工 issues 只列影响使用的问题。字段对照与回放共用归一后的遮挡状态。
     fields = {k: v for k, v in page.items() if k.endswith("_state")}
     if "issues" in page:
         issues = [
@@ -91,7 +91,7 @@ def compare(rule, original, gold):
         if rule == QUALITY:
             expected = quality_fields(target, human=True)
             check(quality_fields(page, human=False), expected, expected)
-            page.update({k: deepcopy(target[k]) for k in expected})
+            page.update({k: deepcopy(target[k]) if k == "issues" else v for k, v in expected.items()})
         else:
             check(page, target, ("scope",))
             if "scope" in target:
@@ -207,7 +207,7 @@ def main():
         verified[name] = records, judged
 
     goldens = load_goldens(ROOT / "goldens")
-    print("命中/已标字段，未标排除，系统缺失计入分母并单列。遮挡仅按使用影响计分，回放保留物理状态。")
+    print("命中/已标字段，未标排除，系统缺失计入分母并单列。按 drawing_overview.md:14，对照与回放副本均将不影响使用的物理遮挡映射为 none，黄金原件未改。")
     for name, (records, judged) in verified.items():
         report(name, records, judged, goldens)
 
