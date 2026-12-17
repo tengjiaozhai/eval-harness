@@ -148,6 +148,7 @@ async def _run_track(
     row: dict, track: str, rule_ids: list[str] | None, pdf_bytes: bytes
 ) -> dict:
     observations: list[RuleObservation] = []
+    probe_calls = []
     start = time.monotonic()
     report = None
     error = None
@@ -161,6 +162,7 @@ async def _run_track(
                 template_params=_template_params(row),
                 pdf_bytes=pdf_bytes,
                 on_rule_complete=observations.append,
+                on_probe_complete=probe_calls.append,
             ),
             timeout=CASE_TIMEOUT_S,
         )
@@ -177,6 +179,7 @@ async def _run_track(
         track=track,
         expected_rule_ids=expected,
         observations=observations,
+        probe_calls=probe_calls,
         report=report,
         error=error,
         elapsed_s=time.monotonic() - start,

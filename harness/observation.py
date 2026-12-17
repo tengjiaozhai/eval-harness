@@ -5,9 +5,11 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from typing import Any
 
 from letter_auto.v2.inspection import RuleObservation
+from letter_auto.v2.probe_observation import ProbeCall
 
 
 def serialize_evidence(evidence: Any) -> dict[str, Any] | None:
@@ -34,6 +36,7 @@ def build_track(
     track: str,
     expected_rule_ids: list[str],
     observations: list[RuleObservation],
+    probe_calls: list[ProbeCall],
     report: Any,
     error: dict[str, Any] | None,
     elapsed_s: float,
@@ -48,6 +51,7 @@ def build_track(
         "track": track,
         "expected_rule_ids": expected_rule_ids,
         "observations": [serialize_observation(o) for o in observations],
+        "probe_calls": [asdict(call) for call in probe_calls],
         "coverage": {
             "missing": sorted(set(expected_rule_ids) - set(seen)),
             "unexpected": sorted(set(seen) - set(expected_rule_ids)),
