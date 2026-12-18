@@ -25,6 +25,8 @@
 - [`harness/golden.py`](harness/golden.py) — 定义黄金标注的 schema 与读取校验，导出和评分共用。
 - [`harness/export_goldens.py`](harness/export_goldens.py) — 校验标注页导出的 JSON 并转成 `goldens/<case_id>.json`，校验失败时不写文件，默认不覆盖已有 golden。
 - [`harness/score.py`](harness/score.py) — 用本地运行记录和黄金标注计分，输出生产轨、关闭 gate 诊断轨、根因与受影响规则，并可与基线比较门禁。
+- [`harness/report.py`](harness/report.py) — 生成单文件交互式 HTML 成绩单（汇总逐用例、逐规则、F16 首答合法率与可选基线对照，不含 Evidence/PDF）。
+- [`harness/report_template.html`](harness/report_template.html) — 单文件成绩单 HTML/CSS/JS 模板，含明暗主题、筛选搜索与三标签视图。
 - [`harness/p1_replay.py`](harness/p1_replay.py) — 复用 S6 的离线 Judge 回放，按轨道报告两轮一致性、翻转证据差异及 Top 3 盲标缺口。
 - [`harness/p1_annotation.py`](harness/p1_annotation.py) — 按原件页码和行数生成 P1 盲标题目（仅限 P0 切片 5 份），校验主人确认的 25 项标注并导出独立候选。
 - [`harness/p1_first_pass.py`](harness/p1_first_pass.py) — 分轨统计 Probe 首次输出合法率与免重开率，单列未采集、未知和传输故障。
@@ -57,6 +59,7 @@
 - [`tests/test_p1_first_pass.py`](tests/test_p1_first_pass.py) — 离线验证 F16 分母、旧记录与跨仓并发轨道采集。
 - [`tests/test_p1_evidence.py`](tests/test_p1_evidence.py) — 验证字段计分、页界、原判核验和替换回放的归因边界。
 - [`tests/test_push_langfuse.py`](tests/test_push_langfuse.py) — 验证 Langfuse 推送载荷、隐私拦截、dry-run 与失败降级。
+- [`tests/test_report.py`](tests/test_report.py) — 验证交互式成绩单生成、隐私隔离、旧记录兼容、基线子集对照与 script 转义。
 - [`tests/test_score.py`](tests/test_score.py) — 验证评分门禁、gate 三种情形、根因与适用性计分，以及输出稳定性。
 - [`tests/test_sync_prod.py`](tests/test_sync_prod.py) — 验证生产同步去重、原文件名恢复优先级、内容族分集与防覆盖碰撞。
 - [`tests/annotation_logic.test.js`](tests/annotation_logic.test.js) — 用 node 验证标注页 `logic.js` 的校验、进度统计和导出格式。

@@ -39,10 +39,11 @@
 
 ## 验证
 
-- Python 测试：`.venv/bin/python -m pytest`，当前 76 个。
+- Python 测试：`.venv/bin/python -m pytest`，当前 79 个。
 - 标注页逻辑：`node --test tests/annotation_logic.test.js`，当前 15 个。
 - 评测运行：`.venv/bin/python -m harness.run --confirmed-only`（或 `--cases <label>`）。
 - 评测评分：`.venv/bin/python -m harness.score records/<run_id>`，用 `--baseline records/<base_run_id>` 检查门禁。
+- 成绩单预览：`.venv/bin/python -m harness.report records/<run_id>`（可选 `--baseline records/<base_run_id>`、`--open`）。
 - 在 letter-auto 里跑全量 v2 单测前先清空 `LETTER_AUTO_DISABLED_RULES`：本机 `.env` 会让 5 个旧测试失败，未改动的 HEAD 上同样失败。
 
 ## 评测进度

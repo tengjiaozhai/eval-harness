@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{TITLE}}</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --card-muted: #f9fafc;
+      --border: #e2e6ef;
+      --text: #182133;
+      --muted: #5d687e;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --ok: #15803d;
+      --ok-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --err: #b91c1c;
+      --err-soft: #fef2f2;
+      --info: #4338ca;
+      --info-soft: #eef2ff;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg: #0f141f;
+      --card: #161d2c;
+      --card-muted: #1b2436;
+      --border: #2a354b;
+      --text: #e6ecf5;
+      --muted: #93a1ba;
+      --primary: #60a5fa;
+      --primary-soft: #172554;
+      --ok: #4ade80;
+      --ok-soft: #052e16;
+      --warn: #fbbf24;
+      --warn-soft: #451a03;
+      --err: #f87171;
+      --err-soft: #450a0a;
+      --info: #a5b4fc;
+      --info-soft: #1e1b4b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .meta-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: var(--mono);
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .search-input {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      min-width: 240px;
+    }
+    .case-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .case-card.has-issue {
+      border-left: 4px solid var(--warn);
+    }
+    .case-header {
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .case-header:hover { background: var(--card-muted); }
+    .case-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .case-label {
+      font-weight: 700;
+      font-size: 15px;
+      font-family: var(--mono);
+    }
+    .case-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .b-ok { background: var(--ok-soft); color: var(--ok); }
+    .b-warn { background: var(--warn-soft); color: var(--warn); }
+    .b-err { background: var(--err-soft); color: var(--err); }
+    .b-info { background: var(--info-soft); color: var(--info); }
+    .b-muted { background: var(--card-muted); color: var(--muted); border: 1px solid var(--border); }
+    .case-body {
+      border-top: 1px solid var(--border);
+      padding: 14px;
+      background: var(--card-muted);
+    }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      background: var(--card-muted);
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    .mono { font-family: var(--mono); font-size: 12px; }
+    .verdict {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .v-PASS { background: var(--ok-soft); color: var(--ok); }
+    .v-FAIL { background: var(--err-soft); color: var(--err); }
+    .v-INCONCLUSIVE { background: var(--warn-soft); color: var(--warn); }
+    .msg-text {
+      font-size: 12px;
+      color: var(--muted);
+      max-width: 420px;
+      word-break: break-word;
+    }
+    .defect-box {
+      margin-top: 4px;
+      padding: 4px 8px;
+      background: var(--err-soft);
+      color: var(--err);
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1 id="pageTitle" class="title">eval-harness 成绩单</h1>
+        <div id="metaStrip" class="meta-strip"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button id="themeBtn" class="btn" type="button">切换深/浅色</button>
+      </div>
+    </div>
+
+    <div id="kpiGrid" class="kpi-grid"></div>
+    <div id="excludedNotice" class="panel hidden" style="font-size:13px;color:var(--muted);"></div>
+
+    <div class="tabs">
+      <button id="tabBtnCases" class="tab-btn active" data-tab="cases">1. 逐用例 &amp; 逐规则明细</button>
+      <button class="tab-btn" data-tab="rules">2. 按规则横向汇总</button>
+      <button class="tab-btn" data-tab="f16">3. F16 模型首答合法率（D/W/L/I）</button>
+    </div>
+
+    <div id="tab-cases">
+      <div class="toolbar">
+        <div class="filter-group" id="caseFilters"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="searchBox" class="search-input" type="search" placeholder="搜索用例 / 文件名 / 规则名…" />
+          <button id="expandAllBtn" class="btn" type="button">展开全部</button>
+          <button id="collapseAllBtn" class="btn" type="button">收起全部</button>
+        </div>
+      </div>
+      <div id="caseList"></div>
+    </div>
+
+    <div id="tab-rules" class="hidden">
+      <div class="panel">
+        <p id="ruleSummaryNote" style="margin:0 0 10px;color:var(--muted);font-size:13px;"></p>
+        <div class="table-wrap" style="margin-bottom:0;">
+          <table id="ruleSummaryTable"></table>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-f16" class="hidden">
+      <div class="panel">
+        <p style="margin:0 0 10px;color:var(--muted);font-size:13px;">F16 统计的是模型第一轮吐出 JSON 时的合法情况（不看业务对错）：<strong>D</strong> 直接合法 · <strong>W</strong> 外层解包后合法 · <strong>L</strong> 局部小修后合法 · <strong>I</strong> 首答非法（即使重试成功也算 I）；<strong>未知/传输故障</strong>单列排除出分母。</p>
+        <div id="f16EmptyNotice" class="hidden" style="color:var(--muted);font-size:13px;">本运行记录未采集 F16 首答明细（旧版记录或参考基线不含 <code>probe_calls</code>）。</div>
+        <div id="f16Content">
+          <div class="table-wrap" style="margin-bottom:14px;">
+            <table id="f16StageTable"></table>
+          </div>
+          <div class="section-title">首次非法（I）样本明细</div>
+          <div class="table-wrap" style="margin-bottom:0;">
+            <table id="f16InvalidTable"></table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script id="report-data" type="application/json">{{DATA_JSON}}</script>
+  <script>
+    const state = {
+      data: null,
+      tab: "cases",
+      filter: "all",
+      query: "",
+      expanded: new Set(),
+    };
+
+    const SOURCE_LABEL = {
+      local: "P0 切片",
+      field_report: "现场回归",
+      prod: "生产同步",
+      prod_history: "历史导入",
+    };
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function pct(count, n) {
+      return n ? ((count / n) * 100).toFixed(1) + "%" : "N/A";
+    }
+
+    function verdictBadge(v) {
+      if (!v) return `<span class="badge b-muted">—</span>`;
+      return `<span class="verdict v-${esc(v)}">${esc(v)}</span>`;
+    }
+
+    function ruleStatusBadge(r) {
+      if (r.correct) return `<span class="badge b-ok">✅ 命中</span>`;
+      if (r.miss) return `<span class="badge b-err">❌ 漏报 (miss)</span>`;
+      if (r.false_alarm) return `<span class="badge b-err">⚠️ 误报 (false_alarm)</span>`;
+      if (r.abstained && !r.reasonable_abstention) {
+        if (r.rule_id === "FULL_DIMENSION_REPORT" || r.rule_id === "DRAWING_CRITICAL_MARKS") {
+          return `<span class="badge b-warn">🟡 诊断项弃判</span>`;
+        }
+        return `<span class="badge b-err">🚫 不合理弃判</span>`;
+      }
+      return `<span class="badge b-warn">偏差</span>`;
+    }
+
+    function fpBadge(fp) {
+      const map = {
+        D: ["b-ok", "D 直接合法"],
+        W: ["b-info", "W 解包合法"],
+        L: ["b-warn", "L 局修合法"],
+        I: ["b-err", "I 首答非法"],
+        unknown: ["b-muted", "unknown 未知"],
+        transport: ["b-err", "transport 传输失败"],
+      };
+      const [cls, txt] = map[fp] || ["b-muted", fp];
+      return `<span class="badge ${cls}">${esc(txt)}</span>`;
+    }
+
+    function renderHeaderAndKpis() {
+      const {
+        meta,
+        production_metrics: pm,
+        gate_off_metrics: gm,
+        f16_collected: f16Collected,
+        f16_summary: f16,
+        baseline_compare: cmp,
+        excluded,
+      } = state.data;
+      const cfg = meta.config || {};
+      const env = cfg.env || {};
+
+      document.getElementById("pageTitle").textContent = `eval-harness 成绩单 · ${meta.run_id}`;
+      document.getElementById("tabBtnCases").textContent = `1. 逐用例 & 逐规则明细（${state.data.cases.length} 份）`;
+      document.getElementById("ruleSummaryNote").textContent =
+        `按规则统计生产轨（production）在 ${state.data.cases.length} 份已评分黄金用例上的表现，按错判/弃判数排序，帮您一眼看出哪条规则拖后腿。`;
+
+      const pills = [`<span class="meta-pill">run_id: ${esc(meta.run_id)}</span>`];
+      if (cfg.letter_auto_sha) {
+        pills.push(`<span class="meta-pill">letter-auto: ${esc(String(cfg.letter_auto_sha).slice(0, 7))}${cfg.letter_auto_dirty ? "-dirty" : " (clean)"}</span>`);
+      }
+      if (cfg.ruleset_version) pills.push(`<span class="meta-pill">ruleset: ${esc(cfg.ruleset_version)}</span>`);
+      if (cfg.vision_model) pills.push(`<span class="meta-pill">vision: ${esc(cfg.vision_model)}</span>`);
+      if (env.MINERU_ENGINE) {
+        pills.push(`<span class="meta-pill">OCR: ${esc(env.MINERU_ENGINE)}/${esc(env.MINERU_OCR_MODE || "—")}/${esc(env.MINERU_CLOUD_MODEL_VERSION || "—")}</span>`);
+      }
+      if (meta.started_at) pills.push(`<span class="meta-pill">时间: ${esc(meta.started_at)}</span>`);
+      document.getElementById("metaStrip").innerHTML = pills.join("");
+
+      const fpProd = f16 ? f16.production : null;
+      const kpis = [
+        {
+          label: "生产轨准确率（主指标）",
+          value: `${pm.accuracy.count}/${pm.accuracy.n} <span style="font-size:15px;color:var(--ok);">(${pct(pm.accuracy.count, pm.accuracy.n)})</span>`,
+          sub: `${pm.documents} 份已评分用例 · 文档失败 ${pm.document_failures}/${pm.documents}`,
+        },
+        {
+          label: "核心门禁三项错判",
+          value: `${pm.misses} 漏 / ${pm.false_alarms} 误 / ${pm.unreasonable_abstentions} 弃`,
+          sub: `召回 ${pm.recall.count}/${pm.recall.n} · 精确 ${pm.precision.count}/${pm.precision.n}`,
+        },
+        {
+          label: "诊断轨 gate_off",
+          value: gm.documents
+            ? `${gm.accuracy.count}/${gm.accuracy.n} <span style="font-size:15px;color:var(--primary);">(${pct(gm.accuracy.count, gm.accuracy.n)})</span>`
+            : `<span style="font-size:16px;color:var(--muted);">0 份被拦</span>`,
+          sub: gm.documents
+            ? `${gm.documents} 份被拦文档 · 漏报 ${gm.misses} · 误报 ${gm.false_alarms}（单列不进门禁）`
+            : `本轮无 COVER_TEMPLATE_IDENTITY 拦截`,
+        },
+        {
+          label: "适用性与规则完成率",
+          value: `适用 ${pm.applicability_accuracy.count}/${pm.applicability_accuracy.n}`,
+          sub: `应执行完成 ${pm.required_completion.count}/${pm.required_completion.n} · 判定覆盖 ${pm.decision_coverage.count}/${pm.decision_coverage.n}`,
+        },
+        {
+          label: "F16 首答合法率（生产轨）",
+          value: (f16Collected && fpProd)
+            ? `${fpProd.D}/${fpProd.denom} <span style="font-size:15px;color:var(--warn);">(${pct(fpProd.D, fpProd.denom)})</span>`
+            : `<span style="font-size:16px;color:var(--muted);">未采集</span>`,
+          sub: (f16Collected && fpProd)
+            ? `免重开 ${fpProd.D + fpProd.W + fpProd.L}/${fpProd.denom} (${pct(fpProd.D + fpProd.W + fpProd.L, fpProd.denom)}) · W=${fpProd.W}, L=${fpProd.L}, I=${fpProd.I}, 未知=${fpProd.unknown}, 传输=${fpProd.transport}`
+            : `旧记录或未启用 on_probe_complete 观测`,
+        },
+      ];
+
+      if (cmp) {
+        const bm = cmp.baseline_metrics;
+        const cm = cmp.candidate_metrics;
+        const gateText = cmp.gate.passed
+          ? "门禁通过"
+          : `门禁告警: ${cmp.gate.regressions.join(", ")}`;
+        kpis.push({
+          label: `对比基线 · ${esc(cmp.baseline_run_id)}`,
+          value: `${cm.accuracy.count}/${cm.accuracy.n} <span style="font-size:13px;color:var(--muted);">(基线 ${bm.accuracy.count}/${bm.accuracy.n})</span>`,
+          sub: `重合 ${cmp.shared_cases} 份 · 漏报 ${bm.misses}→${cm.misses} · 误报 ${bm.false_alarms}→${cm.false_alarms} · ${esc(gateText)}`,
+        });
+      }
+
+      document.getElementById("kpiGrid").innerHTML = kpis.map(k => `
+        <div class="kpi">
+          <div class="kpi-label">${k.label}</div>
+          <div class="kpi-value">${k.value}</div>
+          <div class="kpi-sub">${k.sub}</div>
+        </div>
+      `).join("");
+
+      const excEl = document.getElementById("excludedNotice");
+      if (excluded && excluded.length) {
+        const reasonCounts = {};
+        for (const item of excluded) {
+          reasonCounts[item.reason] = (reasonCounts[item.reason] || 0) + 1;
+        }
+        const summary = Object.entries(reasonCounts).map(([k, v]) => `${k}: ${v}`).join(" · ");
+        excEl.innerHTML = `另有 <strong>${excluded.length}</strong> 份记录未纳入本次黄金计分（${esc(summary)}）。`;
+        excEl.classList.remove("hidden");
+      } else {
+        excEl.classList.add("hidden");
+      }
+    }
+
+    function renderFilters() {
+      const cases = state.data.cases;
+      const issueCount = cases.filter(c => c.prod_score.correct < c.prod_score.n || (c.gate_off_score && c.gate_off_score.correct < c.gate_off_score.n)).length;
+      const gateOffCount = cases.filter(c => Boolean(c.gate_off_score)).length;
+      const chips = [
+        { key: "all", label: `全部 (${cases.length})` },
+        { key: "issues", label: `有扣分 / 异常 (${issueCount})` },
+      ];
+      if (gateOffCount > 0) {
+        chips.push({ key: "gate_off", label: `含 gate_off 双轨 (${gateOffCount})` });
+      }
+      const sourceCounts = new Map();
+      for (const c of cases) {
+        sourceCounts.set(c.source, (sourceCounts.get(c.source) || 0) + 1);
+      }
+      if (sourceCounts.size > 1) {
+        for (const [src, cnt] of sourceCounts.entries()) {
+          chips.push({ key: `source:${src}`, label: `${SOURCE_LABEL[src] || src} (${cnt})` });
+        }
+      }
+      const container = document.getElementById("caseFilters");
+      container.innerHTML = chips.map(ch =>
+        `<button class="chip ${state.filter === ch.key ? "active" : ""}" data-filter="${esc(ch.key)}">${esc(ch.label)}</button>`
+      ).join("");
+      container.querySelectorAll(".chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          state.filter = chip.dataset.filter;
+          renderFilters();
+          renderCases();
+        });
+      });
+    }
+
+    function renderRulesTable(rules) {
+      return `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>规则 (rule_id)</th>
+                <th>黄金预期</th>
+                <th>系统结论</th>
+                <th>原因码</th>
+                <th>批改得分</th>
+                <th>系统说明 / 黄金缺陷</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rules.map(r => {
+                const defs = (r.expected_defects || []).map(d =>
+                  `<div class="defect-box">黄金缺陷：<strong>${esc(d.object)}</strong>${d.detail ? " — " + esc(d.detail) : ""}</div>`
+                ).join("");
+                const noteAvail = r.defects_unavailable ? `<div style="font-size:11px;color:var(--muted);margin-top:2px;">（注：生产 RuleResult.defects 尚未结构化填充）</div>` : "";
+                return `
+                  <tr>
+                    <td class="mono">${esc(r.rule_id)}</td>
+                    <td>${verdictBadge(r.expected)}</td>
+                    <td>${verdictBadge(r.actual)}</td>
+                    <td class="mono">${esc(r.reason || "—")}</td>
+                    <td>${ruleStatusBadge(r)}</td>
+                    <td>
+                      <div class="msg-text">${esc(r.message || "—")}</div>
+                      ${defs}${noteAvail}
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderCases() {
+      const q = state.query.trim().toLowerCase();
+      const filtered = state.data.cases.filter(c => {
+        const hasIssue = c.prod_score.correct < c.prod_score.n || (c.gate_off_score && c.gate_off_score.correct < c.gate_off_score.n);
+        if (state.filter === "issues" && !hasIssue) return false;
+        if (state.filter === "gate_off" && !c.gate_off_score) return false;
+        if (state.filter.startsWith("source:") && c.source !== state.filter.slice(7)) return false;
+        if (!q) return true;
+        const hay = [
+          c.label, c.pdf_filename, c.template_id, c.material_family,
+          ...c.prod_rules.map(r => r.rule_id + " " + (r.reason || "")),
+          ...c.gate_off_rules.map(r => r.rule_id + " " + (r.reason || "")),
+        ].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+
+      const listEl = document.getElementById("caseList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="panel" style="text-align:center;color:var(--muted);">没有符合当前筛选条件的用例</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(c => {
+        const ps = c.prod_score;
+        const gs = c.gate_off_score;
+        const hasProdIssue = ps.correct < ps.n;
+        const hasGateIssue = gs && gs.correct < gs.n;
+        const isOpen = state.expanded.has(c.case_id);
+        const totalElapsed = Object.values(c.elapsed_s || {}).reduce((a, b) => a + b, 0).toFixed(1);
+
+        const issueBadges = [];
+        if (ps.misses) issueBadges.push(`<span class="badge b-err">漏报 ${ps.misses}</span>`);
+        if (ps.false_alarms) issueBadges.push(`<span class="badge b-err">误报 ${ps.false_alarms}</span>`);
+        const diagAbst = c.prod_rules.filter(r => !r.correct && !r.miss && !r.false_alarm).length;
+        if (diagAbst) issueBadges.push(`<span class="badge b-warn">诊断弃判 ${diagAbst}</span>`);
+        if (gs) issueBadges.push(`<span class="badge ${hasGateIssue ? "b-warn" : "b-info"}">gate_off ${gs.correct}/${gs.n}</span>`);
+
+        const srcTag = SOURCE_LABEL[c.source] || c.source;
+        const retiredBadge = c.retired_from_holdout ? `<span class="badge b-muted">退役 Holdout</span>` : "";
+
+        return `
+          <div class="case-card ${(hasProdIssue || hasGateIssue) ? "has-issue" : ""}">
+            <div class="case-header" data-cid="${esc(c.case_id)}">
+              <div>
+                <div class="case-title-row">
+                  <span class="case-label">${esc(c.label)}</span>
+                  <span class="badge ${hasProdIssue ? "b-warn" : "b-ok"}">生产轨 ${ps.correct}/${ps.n} (${pct(ps.correct, ps.n)})</span>
+                  ${issueBadges.join("")}
+                  <span class="badge b-muted">${esc(srcTag)}</span>
+                  ${retiredBadge}
+                </div>
+                <div class="case-meta">
+                  ${esc(c.pdf_filename)} · ${esc(c.template_id)}${c.material_family ? " · " + esc(c.material_family) : ""} · 送检日 ${esc(c.accepted_at || "—")} · ${c.pages ?? "—"} 页 · 耗时 ${totalElapsed}s
+                </div>
+              </div>
+              <span class="mono" style="color:var(--muted);">${isOpen ? "▼ 收起" : "▶ 展开明细"}</span>
+            </div>
+            ${isOpen ? `
+              <div class="case-body">
+                <div class="section-title">生产轨（production）逐规则评分：${ps.correct}/${ps.n}</div>
+                ${renderRulesTable(c.prod_rules)}
+                ${c.gate_off_rules.length ? `
+                  <div class="section-title">关闭 Gate 诊断轨（gate_off）逐规则评分：${gs.correct}/${gs.n}</div>
+                  ${renderRulesTable(c.gate_off_rules)}
+                ` : ""}
+                <div class="section-title">F16 模型调用首答记录（${c.probe_calls.length} 次提取任务）</div>
+                ${!state.data.f16_collected
+                  ? `<div style="color:var(--muted);font-size:12px;">本运行记录未采集 F16 首答明细（旧版记录不含 probe_calls）。</div>`
+                  : (c.probe_calls.length ? `
+                    <div class="table-wrap" style="margin-bottom:0;">
+                      <table>
+                        <thead>
+                          <tr><th>轨道</th><th>触发规则</th><th>Probe / 阶段</th><th>页码</th><th>首答分类</th><th>重试</th><th>SDK拒收</th><th>终态</th></tr>
+                        </thead>
+                        <tbody>
+                          ${c.probe_calls.map(pc => `
+                            <tr>
+                              <td class="mono">${esc(pc.track)}</td>
+                              <td class="mono">${esc(pc.rule_id)}</td>
+                              <td class="mono">${esc(pc.probe)} / ${esc(pc.stage)}</td>
+                              <td class="mono">${pc.page_no ?? "—"}</td>
+                              <td>${fpBadge(pc.first_pass)}</td>
+                              <td class="mono">${pc.retries}</td>
+                              <td class="mono">${pc.sdk_rejected ? "是" : "否"}</td>
+                              <td class="mono">${esc(pc.terminal)}</td>
+                            </tr>
+                          `).join("")}
+                        </tbody>
+                      </table>
+                    </div>
+                  ` : `<div style="color:var(--muted);font-size:12px;">本用例未发起大模型提取任务（例如仅执行了确定性本地规则）。</div>`)}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".case-header").forEach(el => {
+        el.addEventListener("click", () => {
+          const cid = el.dataset.cid;
+          if (state.expanded.has(cid)) state.expanded.delete(cid);
+          else state.expanded.add(cid);
+          renderCases();
+        });
+      });
+    }
+
+    function renderRuleSummary() {
+      const map = new Map();
+      for (const c of state.data.cases) {
+        for (const r of c.prod_rules) {
+          if (!map.has(r.rule_id)) {
+            map.set(r.rule_id, { rule_id: r.rule_id, n: 0, correct: 0, miss: 0, fa: 0, diag: 0, badLabels: [] });
+          }
+          const item = map.get(r.rule_id);
+          item.n += 1;
+          if (r.correct) item.correct += 1;
+          else {
+            if (r.miss) item.miss += 1;
+            else if (r.false_alarm) item.fa += 1;
+            else item.diag += 1;
+            item.badLabels.push(`${c.label}(${r.expected}→${r.actual || r.exit})`);
+          }
+        }
+      }
+      const rows = Array.from(map.values()).sort((a, b) => (b.n - b.correct) - (a.n - a.correct) || b.n - a.n);
+      document.getElementById("ruleSummaryTable").innerHTML = `
+        <thead>
+          <tr><th>规则 (rule_id)</th><th>黄金点位</th><th>答对</th><th>准确率</th><th>漏报</th><th>误报</th><th>诊断弃判</th><th>扣分用例</th></tr>
+        </thead>
+        <tbody>
+          ${rows.length ? rows.map(r => `
+            <tr>
+              <td class="mono">${esc(r.rule_id)}</td>
+              <td class="mono">${r.n}</td>
+              <td class="mono">${r.correct}</td>
+              <td><span class="badge ${r.correct === r.n ? "b-ok" : "b-warn"}">${pct(r.correct, r.n)}</span></td>
+              <td class="mono">${r.miss ? `<span style="color:var(--err);font-weight:700;">${r.miss}</span>` : 0}</td>
+              <td class="mono">${r.fa ? `<span style="color:var(--err);font-weight:700;">${r.fa}</span>` : 0}</td>
+              <td class="mono">${r.diag ? `<span style="color:var(--warn);font-weight:700;">${r.diag}</span>` : 0}</td>
+              <td class="mono">${r.badLabels.length ? esc(r.badLabels.join(", ")) : "—"}</td>
+            </tr>
+          `).join("") : `<tr><td colspan="8" style="text-align:center;color:var(--muted);">暂无可评分规则记录</td></tr>`}
+        </tbody>
+      `;
+    }
+
+    function renderF16() {
+      if (!state.data.f16_collected) {
+        document.getElementById("f16EmptyNotice").classList.remove("hidden");
+        document.getElementById("f16Content").classList.add("hidden");
+        return;
+      }
+      document.getElementById("f16EmptyNotice").classList.add("hidden");
+      document.getElementById("f16Content").classList.remove("hidden");
+
+      const groups = new Map();
+      const invalids = [];
+      for (const c of state.data.cases) {
+        for (const pc of c.probe_calls) {
+          const key = `${pc.track}|${pc.probe}|${pc.stage}`;
+          if (!groups.has(key)) {
+            groups.set(key, { track: pc.track, probe: pc.probe, stage: pc.stage, D: 0, W: 0, L: 0, I: 0, unknown: 0, transport: 0, retries: 0, sdk: 0 });
+          }
+          const g = groups.get(key);
+          g[pc.first_pass] = (g[pc.first_pass] || 0) + 1;
+          g.retries += pc.retries || 0;
+          g.sdk += pc.sdk_rejected ? 1 : 0;
+          if (pc.first_pass === "I") {
+            invalids.push({ label: c.label, ...pc });
+          }
+        }
+      }
+      const rows = Array.from(groups.values()).sort((a, b) => a.track.localeCompare(b.track) || b.I - a.I || a.probe.localeCompare(b.probe));
+      document.getElementById("f16StageTable").innerHTML = `
+        <thead>
+          <tr><th>轨道</th><th>Probe / 阶段</th><th>D</th><th>W</th><th>L</th><th>I</th><th>未知</th><th>传输</th><th>重试</th><th>SDK拒收</th><th>首次合法率</th><th>免重开率</th></tr>
+        </thead>
+        <tbody>
+          ${rows.length ? rows.map(g => {
+            const denom = g.D + g.W + g.L + g.I;
+            return `
+              <tr>
+                <td class="mono">${esc(g.track)}</td>
+                <td class="mono">${esc(g.probe)} / ${esc(g.stage)}</td>
+                <td class="mono">${g.D}</td>
+                <td class="mono">${g.W}</td>
+                <td class="mono">${g.L}</td>
+                <td class="mono">${g.I ? `<span style="color:var(--err);font-weight:700;">${g.I}</span>` : 0}</td>
+                <td class="mono">${g.unknown}</td>
+                <td class="mono">${g.transport}</td>
+                <td class="mono">${g.retries}</td>
+                <td class="mono">${g.sdk}</td>
+                <td class="mono">${pct(g.D, denom)}</td>
+                <td class="mono">${pct(g.D + g.W + g.L, denom)}</td>
+              </tr>
+            `;
+          }).join("") : `<tr><td colspan="12" style="text-align:center;color:var(--muted);">已采集但未发起大模型提取任务</td></tr>`}
+        </tbody>
+      `;
+
+      document.getElementById("f16InvalidTable").innerHTML = `
+        <thead>
+          <tr><th>用例</th><th>轨道</th><th>触发规则</th><th>Probe / 阶段</th><th>页码</th><th>重试</th><th>SDK拒收</th><th>终态</th></tr>
+        </thead>
+        <tbody>
+          ${invalids.length ? invalids.map(pc => `
+            <tr>
+              <td class="mono">${esc(pc.label)}</td>
+              <td class="mono">${esc(pc.track)}</td>
+              <td class="mono">${esc(pc.rule_id)}</td>
+              <td class="mono">${esc(pc.probe)} / ${esc(pc.stage)}</td>
+              <td class="mono">${pc.page_no ?? "—"}</td>
+              <td class="mono">${pc.retries}</td>
+              <td class="mono">${pc.sdk_rejected ? "是" : "否"}</td>
+              <td><span class="badge ${pc.terminal === "success" ? "b-warn" : "b-err"}">${esc(pc.terminal)}</span></td>
+            </tr>
+          `).join("") : `<tr><td colspan="8" style="text-align:center;color:var(--muted);">本轮无首次非法（I）调用</td></tr>`}
+        </tbody>
+      `;
+    }
+
+    function bindEvents() {
+      document.getElementById("themeBtn").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+      });
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.tab = btn.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+          ["cases", "rules", "f16"].forEach(t => {
+            document.getElementById("tab-" + t).classList.toggle("hidden", t !== state.tab);
+          });
+        });
+      });
+      document.getElementById("searchBox").addEventListener("input", e => {
+        state.query = e.target.value;
+        renderCases();
+      });
+      document.getElementById("expandAllBtn").addEventListener("click", () => {
+        state.data.cases.forEach(c => state.expanded.add(c.case_id));
+        renderCases();
+      });
+      document.getElementById("collapseAllBtn").addEventListener("click", () => {
+        state.expanded.clear();
+        renderCases();
+      });
+    }
+
+    function boot() {
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+      const raw = document.getElementById("report-data").textContent;
+      state.data = JSON.parse(raw);
+      for (const c of state.data.cases) {
+        const hasIssue = c.prod_score.correct < c.prod_score.n || (c.gate_off_score && c.gate_off_score.correct < c.gate_off_score.n);
+        if (hasIssue || (c.gate_off_score && state.expanded.size < 5)) {
+          state.expanded.add(c.case_id);
+        }
+      }
+      bindEvents();
+      renderHeaderAndKpis();
+      renderFilters();
+      renderCases();
+      renderRuleSummary();
+      renderF16();
+    }
+
+    try {
+      boot();
+    } catch (err) {
+      document.getElementById("caseList").innerHTML = `<div class="panel" style="color:var(--err);">加载成绩单数据失败：${esc(err)}</div>`;
+    }
+  </script>
+</body>
+</html>
