@@ -220,6 +220,8 @@ async def main(argv: list[str]) -> int:
     parser.add_argument("--manifest", type=Path, default=ROOT / "manifest.jsonl")
     parser.add_argument("--cases", nargs="*", help="按 label 选择用例，默认全部")
     parser.add_argument("--rules", nargs="*", help="规则子集，按模板过滤")
+    parser.add_argument("--confirmed-only", action="store_true", help="仅运行已确认用例")
+    parser.add_argument("--set", choices=("regression", "holdout"), dest="dataset_set", help="按数据集过滤")
     parser.add_argument("--run-id")
     args = parser.parse_args(argv)
 
@@ -233,6 +235,13 @@ async def main(argv: list[str]) -> int:
     rows = load_manifest(args.manifest)
     if args.cases:
         rows = [r for r in rows if r["label"] in set(args.cases)]
+    if args.confirmed_only:
+        rows = [r for r in rows if all(r["confirmed"].values())]
+    if args.dataset_set:
+        rows = [r for r in rows if r.get("set") == args.dataset_set]
+    if not rows:
+        print("拒绝运行：没有匹配的评测用例", file=sys.stderr)
+        return 2
     unconfirmed = [r["label"] for r in rows if not all(r["confirmed"].values())]
     if unconfirmed:
         print(f"拒绝运行：以下用例的模板/日期/内容族未确认 {unconfirmed}", file=sys.stderr)

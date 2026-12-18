@@ -1,0 +1,44 @@
+{
+  "accepted_at": "2026-12-06",
+  "accepted_at_source": "cover_date",
+  "case_id": "case-eaa632a5871a",
+  "content_family_id": "fam-m411-cn5027-010",
+  "file_sha256": "a15442b57203786918491bc982e6825a6f4322bc4876f702b7d9409e6291170d",
+  "filename_synthetic": false,
+  "pdf_filename": "M411-CN5027-010 N280A喇叭支架-承认书.pdf",
+  "revision_of": null,
+  "rules": {
+    "MATERIAL_DECLARATION_BOM": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-14T00:00:00+08:00",
+      "defects": [
+        {
+          "detail": "厂商不一致：第 7 页 BOM 清单「供应商名称」为「广正」，第 21 页产品材料宣告表「供应商」为「中塑」",
+          "object": "第21页 NO.1「PC+ABS（ZS）」",
+          "reason_code": "MATERIAL_BOM_MISMATCH"
+        },
+        {
+          "detail": "厂商不一致：第 7 页 BOM 清单「供应商名称」为「广正」，第 21 页产品材料宣告表「供应商」为「康烨」",
+          "object": "第21页 NO.2「N280A 喇叭支架 后摄固定背胶（卷料）（康烨）」",
+          "reason_code": "MATERIAL_BOM_MISMATCH"
+        }
+      ],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "field-reports/2026-12-14-M411-CN5027-010-MATERIAL_DECLARATION_BOM.md (pages=[7, 21], report_date=2026-12-14)",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [
+        "field-reports/2026-12-14-M411-CN5027-010-MATERIAL_DECLARATION_BOM.md"
+      ],
+      "spec_basis": "EV-048",
+      "verdict": "FAIL"
+    }
+  },
+  "set": "regression",
+  "template_id": "FM-821"
+}

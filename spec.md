@@ -399,6 +399,17 @@ M109、M715 的图纸均看第 6 页。N706 的 DOCUMENT_QUALITY 仅看目录第
 
 运行 `.venv/bin/python -B -m harness.p1_first_pass records/<run_id>`，按文档、轨、Probe、阶段、页和触发规则展示，并按轨汇总。E2 只描述当轮样本，不改变评分门禁。两仓需同时使用带 F16 接缝的代码。
 
+### 现场问题转换与扩展阶段首轮基线（2026-12-18）
+
+已完成现场报告转换（`harness/field_reports.py`）、内容族指纹（`harness/identity.py`，默认容差 `tol=2.5`）、生产只读同步（`harness/sync_prod.py`）、全量清单生成（`harness/build_manifest.py`）、测试方基线导入（`harness/import_history.py`）、Langfuse 脱敏推分（`harness/push_langfuse.py`）与 `letter-auto` 历史表 `git_sha` 列补齐（`cb7c771`）：
+
+- **黄金与清单扩展**：全部 9 份 `field-reports/20*.md` 合并转为 5 份 Regression 用例，加上 2 份同内容族已退役 FM-848 Holdout 样本，新增 7 份黄金标注（共 **12 份用例 / 51 条 confirmed 规则**）。从生产机只读同步 216 份存储 PDF，去重后净增 23 份（11 Regression / 12 Holdout）；全量 `manifest.jsonl` 共 **73 份**（12 份已确认；待确认 Regression 48 份、Holdout 13 份 / 10 族），跨集泄漏检查为 0。
+- **测试方参考基线（D55）**：从生产历史库只读导入 2026-12-10 主批（37 份，含 `batch_31b58b` 模板覆盖）至 `records/run-tester-20261210/`，稳定性复跑（12 份）至 `records/run-tester-20261210-repeat/`，n=2 翻转 **5/173**。
+- **12 份已确认基线实跑（`records/expand-f16-baseline`，42m34s，0 文档执行失败）**：
+  - 评分结果（`E1`）：生产轨准确率 **43/46**（适用性 46/46、判定覆盖 41/46、完成率 46/46；漏报 1 为 `m109-1` `FULL_DIMENSION_REPORT`、误报 1 为 `n706` `DOCUMENT_QUALITY`、诊断项 `m715-1` `DRAWING_CRITICAL_MARKS` 弃判 1、不合理弃判 0）；`gate_off` 诊断轨（3 份被拦文档）准确率 **5/7**。5 份现场报告 Regression 用例与 2 份退役 Holdout 样本在生产轨全部命中黄金结论。
+  - F16 首答实测（`harness.p1_first_pass`）：生产轨首次严格直接合法 **0/54 (0.0%)**、免重开率 **46/54 (85.2%)**（D/W/L/I `0/46/0/8`，未知 `63`，应用重试 `6`，SDK 拒收 `1`，终态 `invalid: 5, success: 112`）；`gate_off` 首次合法 **0/20 (0.0%)**、免重开率 **15/20 (75.0%)**（D/W/L/I `0/15/0/5`，未知 `16`，应用重试 `3`，SDK 拒收 `2`）。外层包装（`W`）是首次合法率为 0% 的主要原因，直连全尺寸曾出现 `output_tokens=8192` 截断导致无 JSON。
+  - Langfuse 推分：已将 `s3-slice-06`（`e0ae4d79...`，23 项分数）与 `expand-f16-baseline`（`13a24042...`，12 项用例元数据 + 46 项分数）推送至 `eval-harness-cases`，零 PDF/Evidence 上传。
+
 **P2：泛化**：PDF 层变形与缺陷注入（Evidence 层注入已在 P0，D67）；DeepEval GEval 评审核解释（独立依赖组，关闭遥测）；跨版本对比与门禁。
 
 ## 8. 影响推演

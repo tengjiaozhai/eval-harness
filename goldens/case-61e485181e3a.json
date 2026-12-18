@@ -1,0 +1,33 @@
+{
+  "accepted_at": "2026-12-07",
+  "accepted_at_source": "cover_date",
+  "case_id": "case-61e485181e3a",
+  "content_family_id": "fam-n205-csa001-000",
+  "file_sha256": "7cd4ca4336d6402acb06b201c1ca0fde55079e97259d32d55e3a9681401afd29",
+  "filename_synthetic": false,
+  "pdf_filename": "N205-CSA001-N280B BB屏蔽罩不锈钢绝缘漆长讯承认书.pdf",
+  "revision_of": null,
+  "rules": {
+    "CTQ_SETTING_ACTUAL_MATCH": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-14T00:00:00+08:00",
+      "defects": [],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "field-reports/2026-12-14-N205-CSA001-CTQ_SETTING_ACTUAL_MATCH.md (pages=[5], report_date=2026-12-14)",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [
+        "field-reports/2026-12-14-N205-CSA001-CTQ_SETTING_ACTUAL_MATCH.md"
+      ],
+      "spec_basis": "D60/field-report",
+      "verdict": "PASS"
+    }
+  },
+  "set": "regression",
+  "template_id": "FM-821"
+}

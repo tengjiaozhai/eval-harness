@@ -1,0 +1,33 @@
+{
+  "accepted_at": "2026-12-02",
+  "accepted_at_source": "cover_date",
+  "case_id": "case-58117353a4a1",
+  "content_family_id": "fam-m111-cn5030-010",
+  "file_sha256": "1f37aa75f83b3645919bdd25354916d47d1bc5f5e61381e4870b6c303d650161",
+  "filename_synthetic": false,
+  "pdf_filename": "M111-CN5030-010 N280A后壳-白色承认书.pdf",
+  "revision_of": null,
+  "rules": {
+    "REQUIRED_SEALS": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-11T00:00:00+08:00",
+      "defects": [],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "field-reports/2026-12-11-M111-CN5030-010-REQUIRED_SEALS.md (pages=[19], report_date=2026-12-11)",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [
+        "field-reports/2026-12-11-M111-CN5030-010-REQUIRED_SEALS.md"
+      ],
+      "spec_basis": "EV-022, EV-046, EV-047",
+      "verdict": "PASS"
+    }
+  },
+  "set": "regression",
+  "template_id": "FM-821"
+}

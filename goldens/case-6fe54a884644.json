@@ -1,0 +1,39 @@
+{
+  "accepted_at": "2026-12-02",
+  "accepted_at_source": "cover_date",
+  "case_id": "case-6fe54a884644",
+  "content_family_id": "fam-m111-cn5030-010",
+  "file_sha256": "479b26c677d5b8abee9006d393f350f0d89dd06681c72a087c7f373664c220fb",
+  "filename_synthetic": false,
+  "pdf_filename": "M111-CN5030-010 N280A后壳-白色承认书.pdf",
+  "revision_of": null,
+  "rules": {
+    "COVER_TEMPLATE_IDENTITY": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-18T10:35:00+08:00",
+      "defects": [
+        {
+          "detail": "封面印FM-848 V1.4，按D50结构外观类应使用FM-821",
+          "object": "第1页表单编号FM-848",
+          "reason_code": "FORM_IDENTITY_MISMATCH"
+        }
+      ],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "已退役 Holdout FM-848 样本（D50/D66）",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [
+        "spec.md#D50"
+      ],
+      "spec_basis": "D50",
+      "verdict": "FAIL"
+    }
+  },
+  "set": "regression",
+  "template_id": "FM-821"
+}

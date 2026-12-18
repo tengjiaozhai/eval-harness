@@ -39,15 +39,15 @@
 
 ## 验证
 
-- Python 测试：`.venv/bin/python -m pytest`，当前 37 个。
-- 标注页逻辑：`node --test tests/annotation_logic.test.js`，当前 10 个。
-- 评测运行：`.venv/bin/python -m harness.run --cases <label>`。
+- Python 测试：`.venv/bin/python -m pytest`，当前 76 个。
+- 标注页逻辑：`node --test tests/annotation_logic.test.js`，当前 15 个。
+- 评测运行：`.venv/bin/python -m harness.run --confirmed-only`（或 `--cases <label>`）。
 - 评测评分：`.venv/bin/python -m harness.score records/<run_id>`，用 `--baseline records/<base_run_id>` 检查门禁。
 - 在 letter-auto 里跑全量 v2 单测前先清空 `LETTER_AUTO_DISABLED_RULES`：本机 `.env` 会让 5 个旧测试失败，未改动的 HEAD 上同样失败。
 
 ## 评测进度
 
-截至 2026-12-17。步骤状态变化时更新本节，详细验收与结果见 `spec.md` §7。
+截至 2026-12-18。步骤状态变化时更新本节，详细验收与结果见 `spec.md` §7。
 
 ### 总体阶段
 
@@ -55,8 +55,8 @@
 | --- | --- | --- |
 | 设计对齐 | 11 轮对齐，F1–F42、D1–D72，外部评审消融 | 已完成 |
 | P0 纵向切片 | 5 份用例 × 6 条规则，先把整条链路在小样本上跑通，达标才扩大规模 | 步骤已完成，8/8，主人 2026-12-12 判定通过 |
-| 扩展阶段（切片达标后按需） | 生产 PDF 只读拷贝与按内容族分集 → 全量 Regression 基线 → Langfuse 推分 → 生产库加 `git_sha` 列 → 导入测试方运行作参考基线 | 未开始 |
-| P1 失败归因 | 补 Top 3 规则的黄金证据字段；对比「真实 Evidence → Judge」与「黄金 Evidence → Judge」，定位故障在取证层还是 Judge 层 | 进行中，第 1–3 片已完成，第 4 片 F16 已离线验证，待下次常规 S3 采数 |
+| 扩展阶段（切片达标后按需） | 生产 PDF 只读拷贝与按内容族分集 → 全量 Regression 基线 → Langfuse 推分 → 生产库加 `git_sha` 列 → 导入测试方运行作参考基线 | 工具链与 12 份已确认基线已完成（清单 73 份：12 已确认 + 61 待确认）；待确认其余清单后全量跑基线 |
+| P1 失败归因 | 补 Top 3 规则的黄金证据字段；对比「真实 Evidence → Judge」与「黄金 Evidence → Judge」，定位故障在取证层还是 Judge 层 | 已完成（第 1–4 片均已合入主干，并已于 `expand-f16-baseline` 采集真实 F16 首答数据） |
 | P2 泛化 | PDF 层变形与缺陷注入、DeepEval GEval 评审核解释、跨版本对比与门禁 | 未开始 |
 
 ### P1 第 1 片结果（2026-12-12）
@@ -73,7 +73,7 @@
 
 ### P1 第 4 片（F16）
 
-下次常规 S3 使用包含 `on_probe_complete` 的 letter-auto 和新版 runner。运行 `.venv/bin/python -B -m harness.p1_first_pass records/<run_id>` 查看分轨指标。旧记录未采集，不能用最终 Evidence 补算首答。
+两仓接缝均已合入主干，并已于 `records/expand-f16-baseline` 采集 12 份已确认用例真实数据（production 首次合法 0/54、免重开 46/54；gate_off 0/20、15/20）。运行 `.venv/bin/python -B -m harness.p1_first_pass records/<run_id>` 查看分轨指标。旧记录未采集，不能用最终 Evidence 补算首答。
 
 ### P0 切片的 8 步
 

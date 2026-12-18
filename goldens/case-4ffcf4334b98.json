@@ -1,0 +1,71 @@
+{
+  "accepted_at": "2026-12-07",
+  "accepted_at_source": "cover_date",
+  "case_id": "case-4ffcf4334b98",
+  "content_family_id": "fam-n205-csa000-000",
+  "file_sha256": "436219d42b70e12bab39744dc1784306777bc1846b7e8f99b0a96ecd83936d51",
+  "filename_synthetic": false,
+  "pdf_filename": "N205-CSA000-N280B_BB屏蔽框洋白铜绝缘漆长讯承认书.pdf",
+  "revision_of": null,
+  "rules": {
+    "MATERIAL_DECLARATION_BOM": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-14T00:00:00+08:00",
+      "defects": [],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "field-reports/2026-12-14-N205-CSA000-000-ROHS_VALIDITY.md (pages=[7, 16], report_date=2026-12-07)",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [
+        "field-reports/2026-12-14-N205-CSA000-000-ROHS_VALIDITY.md"
+      ],
+      "spec_basis": "D60/field-report",
+      "verdict": "PASS"
+    },
+    "MATERIAL_DECLARATION_REQUIRED_FIELDS": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-14T00:00:00+08:00",
+      "defects": [],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "field-reports/2026-12-14-N205-CSA000-000-ROHS_VALIDITY.md (pages=[16], report_date=2026-12-07)",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [
+        "field-reports/2026-12-14-N205-CSA000-000-ROHS_VALIDITY.md"
+      ],
+      "spec_basis": "D60/field-report",
+      "verdict": "PASS"
+    },
+    "ROHS_VALIDITY": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-14T00:00:00+08:00",
+      "defects": [],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "field-reports/2026-12-14-N205-CSA000-000-ROHS_VALIDITY.md (pages=[16], report_date=2026-12-07)",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [
+        "field-reports/2026-12-14-N205-CSA000-000-ROHS_VALIDITY.md"
+      ],
+      "spec_basis": "D60/field-report",
+      "verdict": "PASS"
+    }
+  },
+  "set": "regression",
+  "template_id": "FM-821"
+}

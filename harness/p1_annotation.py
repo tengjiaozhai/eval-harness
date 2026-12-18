@@ -38,6 +38,8 @@ def questions(manifest):
     cases, items = [], []
     for case in manifest:
         label = case["label"]
+        if label not in PAGES:
+            continue
         drawing, declaration, report = PAGES[label]
         quality = [7, 8] if label == "n706" else drawing
         cases.append({k: case[k] for k in ("label", "case_id", "pages", "pdf_filename")})
@@ -170,6 +172,8 @@ def build_p1(export, manifest, items, base):
         raise ExportError("P1 的 25 项必须齐全且不能重复")
     out = {}
     for row in manifest:
+        if row["label"] not in PAGES:
+            continue
         case_id = row["case_id"]
         case = base.get(case_id)
         if not case or not all(row["confirmed"].values()) or any(
