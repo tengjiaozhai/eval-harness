@@ -167,6 +167,155 @@ TESTER_APPENDIX_HINTS: dict[str, tuple[str, str]] = {
 
 _RENAMED_M109_COPY = "Regression Set/泛化能力评测报告.pdf"
 
+# 2026-12-19 用户确认的 14 份扩展基准（第 1 档全 8 模板哨兵 7 份 + 第 2 档 FM-821 历史故障 7 份）。
+# 单独固化覆盖值，重跑 build_manifest 时不会丢失人工核验的封面日期与确认标记。
+CONFIRMED_OVERRIDES: dict[str, dict[str, Any]] = {
+    "Regression Set/M109-CNQ400-000.pdf": {
+        "template_id": "FM-819",
+        "accepted_at": "2026-11-10",
+        "accepted_at_source": "cover_date",
+        "cover_category": "ID外观效果确认类",
+        "material_family": "ID外观",
+        "printed_form": "FM-819 V2.4",
+        "note": "扫描封面目测 FM-819 V2.4、DATE 2026年11月10日；封面印 ID外观效果确认类（原附录标 结构件）",
+    },
+    "Regression Set/M110-CQ3102-010+V557A中框组件青金石蓝黑素喷涂哑光金属漆三涂CD纹无NFC+誉鑫+V1.0.pdf": {
+        "template_id": "FM-819",
+        "accepted_at": "2026-03-12",
+        "accepted_at_source": "cover_date",
+        "cover_category": "ID外观效果类",
+        "material_family": "ID外观",
+        "printed_form": "FM-819 V2.4",
+        "note": "表单蓝框 DATE 2026年3月12日（原纯文本提取漏读）",
+    },
+    "Regression Set/M601-CQ3100-003.pdf": {
+        "template_id": "FM-818",
+        "accepted_at": "2026-08-03",
+        "accepted_at_source": "cover_date",
+        "cover_category": "机模类",
+        "material_family": "机模",
+        "printed_form": "FM-818 V2.0",
+        "note": "扫描封面目测 FM-818 V2.0、DATE 2026年8月3日；封面印 机模类（原附录标 结构件）",
+    },
+    "Regression Set/P237-CQM010-000.pdf": {
+        "template_id": "FM-822",
+        "accepted_at": "2026-05-27",
+        "accepted_at_source": "cover_date",
+        "cover_category": "包材类",
+        "material_family": "包材",
+        "printed_form": "FM-822 V2.3",
+        "note": "表单蓝框 DATE 2026年5月27日（原纯文本提取漏读）",
+    },
+    "Regression Set/N402-CRP000-020承认书(已盖章)4(4).pdf": {
+        "template_id": "FM-823",
+        "accepted_at": "2026-07-01",
+        "accepted_at_source": "cover_date",
+        "cover_category": "机电类",
+        "material_family": "机电",
+        "printed_form": "FM-823 V2.3",
+        "note": "表单蓝框 DATE 20260701（原纯文本提取截断为 202607）",
+    },
+    "Regression Set/P101-CRY020-000 .pdf": {
+        "template_id": "FM-872",
+        "accepted_at": "2026-07-28",
+        "accepted_at_source": "cover_date",
+        "cover_category": "旅行充电器类",
+        "material_family": "充电器",
+        "printed_form": "FM-872 V1.0",
+    },
+    "Regression Set/P104-CQZ000-000.pdf": {
+        "template_id": "FM-920",
+        "accepted_at": "2025-05-18",
+        "accepted_at_source": "cover_date",
+        "cover_category": "锂电池类",
+        "material_family": "锂电池",
+        "printed_form": "FM-920 V1.0",
+        "note": "用户确认按封面正文 DATE 2025-05-18 与 FM-920 判定（同页页脚版权与 PDF creationDate 为 2026-05-18）",
+    },
+    "Regression Set/M109-CS9040-000.pdf": {
+        "template_id": "FM-821",
+        "accepted_at": "2026-08-31",
+        "accepted_at_source": "cover_date",
+        "cover_category": "壳料类",
+        "material_family": "壳料",
+        "printed_form": "FM-821 V2.3",
+    },
+    "Regression Set/M110-CNQ400-000 AE804A 中框组件(1).pdf": {
+        "template_id": "FM-821",
+        "accepted_at": "2026-10-22",
+        "accepted_at_source": "cover_date",
+        "cover_category": "塑胶类",
+        "material_family": "中框",
+        "printed_form": "FM-821 V2.3",
+    },
+    "Regression Set/M411-CPH021-001 桌边支架充电宝仓组件 承认书资料2026512.pdf": {
+        "template_id": "FM-821",
+        "accepted_at": "2026-05-09",
+        "accepted_at_source": "cover_date",
+        "cover_category": "壳料类",
+        "material_family": "壳料",
+        "printed_form": "FM-821 V2.3",
+    },
+    "Regression Set/M411-CS7030-001.pdf": {
+        "template_id": "FM-821",
+        "accepted_at": "2026-12-01",
+        "accepted_at_source": "cover_date",
+        "cover_category": "壳料类",
+        "material_family": "壳料",
+        "printed_form": "FM-821 V2.3",
+        "note": "扫描封面目测 FM-821 V2.3、DATE 2026/12/1；封面印 壳料类（原附录标 辅料）",
+    },
+    "Regression Set/M721-CQ5000-003.pdf": {
+        "template_id": "FM-821",
+        "accepted_at": "2026-08-24",
+        "accepted_at_source": "cover_date",
+        "cover_category": "辅料类",
+        "material_family": "辅料",
+        "printed_form": "FM-821 V2.3",
+        "note": "扫描歪斜封面目测 FM-821 V2.3、DATE 2026/8/24",
+    },
+    "Regression Set/M725-CNM000-002华熠V1.0.pdf": {
+        "template_id": "FM-821",
+        "accepted_at": "2026-07-13",
+        "accepted_at_source": "cover_date",
+        "cover_category": "结构类",
+        "material_family": "结构件",
+        "printed_form": "FM-821 V2.3",
+    },
+    "Regression Set/N102-CQ6A00-000承认书  (1).pdf": {
+        "template_id": "FM-821",
+        "accepted_at": "2026-07-13",
+        "accepted_at_source": "cover_date",
+        "cover_category": "PCB类",
+        "material_family": "PCB",
+        "printed_form": "FM-821 V2.3",
+    },
+}
+
+
+def apply_confirmed_override(row: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
+    """按用户确认值更新 manifest 行，并依 D61 重算 case_id。"""
+    updated = dict(row)
+    updated["template_id"] = override["template_id"]
+    updated["accepted_at"] = override["accepted_at"]
+    updated["accepted_at_source"] = override["accepted_at_source"]
+    updated["cover_category"] = override["cover_category"]
+    updated["material_family"] = override["material_family"]
+    updated["case_id"] = compute_case_id(
+        updated["file_sha256"],
+        updated["pdf_filename"],
+        updated["template_id"],
+        updated["accepted_at"] or "",
+    )
+    hints = dict(updated.get("hints") or {})
+    if override.get("printed_form"):
+        hints["printed_form"] = override["printed_form"]
+    if override.get("note"):
+        hints["note"] = override["note"]
+    updated["hints"] = hints
+    updated["confirmed"] = {"template_id": True, "accepted_at": True, "content_family": True}
+    return updated
+
 
 def _normalize_name(name: str) -> str:
     return re.sub(r"\s+", " ", name.replace("\xa0", " ")).strip()
@@ -375,29 +524,30 @@ def build_all(
         elif retired_holdout:
             hints["note"] = f"文件在 Holdout Set 目录但同族生产检测 {len(hist_rows)} 次或已暴露，按 D29/D66 归入 regression（已退役）"
 
-        extra_rows.append(
-            {
-                "case_id": case_id,
-                "label": _make_label(p.name, sha, used_labels),
-                "file_sha256": sha,
-                "content_family_id": fam,
-                "revision_role": "standalone",
-                "pdf_filename": p.name,
-                "pdf_path": f"承认书智能检测-资料/{rel}",
-                "pages": pages,
-                "template_id": default_tpl,
-                "accepted_at": accepted_at,
-                "accepted_at_source": accepted_at_source,
-                "cover_category": None,
-                "material_family": mat_family,
-                "set": target_set,
-                "source": "prod" if is_prod else "local",
-                "filename_synthetic": filename_synthetic,
-                "retired_from_holdout": retired_holdout,
-                "hints": hints,
-                "confirmed": {"template_id": False, "accepted_at": False, "content_family": False},
-            }
-        )
+        row = {
+            "case_id": case_id,
+            "label": _make_label(p.name, sha, used_labels),
+            "file_sha256": sha,
+            "content_family_id": fam,
+            "revision_role": "standalone",
+            "pdf_filename": p.name,
+            "pdf_path": f"承认书智能检测-资料/{rel}",
+            "pages": pages,
+            "template_id": default_tpl,
+            "accepted_at": accepted_at,
+            "accepted_at_source": accepted_at_source,
+            "cover_category": None,
+            "material_family": mat_family,
+            "set": target_set,
+            "source": "prod" if is_prod else "local",
+            "filename_synthetic": filename_synthetic,
+            "retired_from_holdout": retired_holdout,
+            "hints": hints,
+            "confirmed": {"template_id": False, "accepted_at": False, "content_family": False},
+        }
+        if rel in CONFIRMED_OVERRIDES:
+            row = apply_confirmed_override(row, CONFIRMED_OVERRIDES[rel])
+        extra_rows.append(row)
 
     extra_rows.sort(key=lambda r: (r["set"], r["label"]))
     all_rows = confirmed_rows + extra_rows
@@ -426,7 +576,7 @@ def render_inventory(rows: list[dict[str, Any]]) -> str:
         lines.append("> D48/D66 提示：Holdout 样本不足 10 份，发布评审仅作定性预警。")
         lines.append("")
 
-    lines.extend(["## 已确认用例（12 份，可执行 `--confirmed-only`）", "", "| label | case_id | 模板 | 日期 | 内容族 | 来源 |", "| --- | --- | --- | --- | --- | --- |"])
+    lines.extend([f"## 已确认用例（{len(confirmed)} 份，可执行 `--confirmed-only`）", "", "| label | case_id | 模板 | 日期 | 内容族 | 来源 |", "| --- | --- | --- | --- | --- | --- |"])
     for r in confirmed:
         lines.append(
             f"| {r['label']} | `{r['case_id']}` | {r['template_id']} | {r['accepted_at']} | `{r['content_family_id']}` | {r['source']} |"

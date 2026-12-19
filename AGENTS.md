@@ -39,7 +39,7 @@
 
 ## 验证
 
-- Python 测试：`.venv/bin/python -m pytest`，当前 79 个。
+- Python 测试：`.venv/bin/python -m pytest`，当前 83 个。
 - 标注页逻辑：`node --test tests/annotation_logic.test.js`，当前 15 个。
 - 评测运行：`.venv/bin/python -m harness.run --confirmed-only`（或 `--cases <label>`）。
 - 评测评分：`.venv/bin/python -m harness.score records/<run_id>`，用 `--baseline records/<base_run_id>` 检查门禁。
@@ -48,7 +48,7 @@
 
 ## 评测进度
 
-截至 2026-12-18。步骤状态变化时更新本节，详细验收与结果见 `spec.md` §7。
+截至 2026-12-19。步骤状态变化时更新本节，详细验收与结果见 `spec.md` §7。
 
 ### 总体阶段
 
@@ -56,7 +56,7 @@
 | --- | --- | --- |
 | 设计对齐 | 11 轮对齐，F1–F42、D1–D72，外部评审消融 | 已完成 |
 | P0 纵向切片 | 5 份用例 × 6 条规则，先把整条链路在小样本上跑通，达标才扩大规模 | 步骤已完成，8/8，主人 2026-12-12 判定通过 |
-| 扩展阶段（切片达标后按需） | 生产 PDF 只读拷贝与按内容族分集 → 全量 Regression 基线 → Langfuse 推分 → 生产库加 `git_sha` 列 → 导入测试方运行作参考基线 | 工具链与 12 份已确认基线已完成（清单 73 份：12 已确认 + 61 待确认）；待确认其余清单后全量跑基线 |
+| 扩展阶段（切片达标后按需） | 生产 PDF 只读拷贝与按内容族分集 → 全量 Regression 基线 → Langfuse 推分 → 生产库加 `git_sha` 列 → 导入测试方运行作参考基线 | 工具链与 26 份全 8 模板黄金基线已完成（164 条 confirmed 规则；清单 73 份：26 已确认 + 47 待确认）；其余 34 份 Regression 可按 D40 差分复核按需沉淀 |
 | P1 失败归因 | 补 Top 3 规则的黄金证据字段；对比「真实 Evidence → Judge」与「黄金 Evidence → Judge」，定位故障在取证层还是 Judge 层 | 已完成（第 1–4 片均已合入主干，并已于 `expand-f16-baseline` 采集真实 F16 首答数据） |
 | P2 泛化 | PDF 层变形与缺陷注入、DeepEval GEval 评审核解释、跨版本对比与门禁 | 未开始 |
 

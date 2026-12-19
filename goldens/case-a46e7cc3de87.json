@@ -1,0 +1,191 @@
+{
+  "accepted_at": "2026-10-22",
+  "accepted_at_source": "cover_date",
+  "case_id": "case-a46e7cc3de87",
+  "content_family_id": "fam-m110-cnq400-000",
+  "file_sha256": "a8b11de34060a62236321411d06b1f6b27ec7431cd1ba0e1f0c4e193d0feb852",
+  "filename_synthetic": false,
+  "pdf_filename": "M110-CNQ400-000 AE804A 中框组件(1).pdf",
+  "revision_of": null,
+  "rules": {
+    "COVER_TEMPLATE_IDENTITY": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-19T08:52:10.740Z",
+      "defects": [],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "prefill",
+      "notes": "AI 核查草稿。第 1 页封面印刷「表单编号：FM-821 V2.3」，与 FM-821 V2.3 一致。",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "PASS"
+    },
+    "DOCUMENT_PART_NUMBER_CONSISTENCY": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-19T08:52:11.089Z",
+      "defects": [
+        {
+          "detail": "第 6 页 2D 图纸右下角物料编号清晰写为 M110-CNQ040-001，与文件名料号 M110-CNQ400-000 不一致",
+          "object": "第6页 2D图纸标题栏物料编号",
+          "reason_code": "DOCUMENT_PART_NUMBER_MISMATCH"
+        }
+      ],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "prefill",
+      "notes": "AI 核查草稿，[需重点拍板·与系统不一致]。系统漏识第 6 页扫描图纸而误判 PASS；目视核查第 6 页右下角物料编号栏明确印着 M110-CNQ040-001（其余页面 p1/4/5/9/11/12/49 为 M110-CNQ400-000），属明确料号不一致，判 FAIL。",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "FAIL"
+    },
+    "DOCUMENT_QUALITY": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-19T08:52:11.823Z",
+      "defects": [],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "AI 独立核查草稿。第 6 页 2D 图纸清晰完整、尺寸与技术要求可读、无裁切，红章盖在空白区域无遮挡。",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "PASS"
+    },
+    "DRAWING_CRITICAL_MARKS": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-19T08:52:11.489Z",
+      "defects": [
+        {
+          "detail": "第 6 页标有 *27±0.1、*41±0.1、*32±0.1、*1±0.05、*4.84±0.1、*Ø20.4±0.2、*2.3±0.05、*2-Ø1.2±0.03、*6±0.05、*9.6±0.05 等 10 项 * 重点尺寸，但第 11 页 CPK 报告仅测 3 项未加 * 外形尺寸（120.58/6.98/42.87，Cpk 2.91/1.93/2.99）且序号栏空白",
+          "object": "第6页带*号重点尺寸 / 第11页CPK报告",
+          "reason_code": "CPK_DIMENSION_UNMATCHED"
+        }
+      ],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "AI 独立核查草稿，[需重点拍板]。p6 技术要求 4.A 写「带星号的尺寸为重点检查尺寸，CPK 控制尺寸单独标识 \"CPK\" 且 CPK>1.33」，图上无 \"CPK\" 字样但有 10 项 * 尺寸未出现在 p11 CPK 报告中，暂判 FAIL；若仅按 \"CPK\" 标识判定且认可 p11 三项外形尺寸 Cpk 均 > 1.33，请改判 PASS。",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "FAIL"
+    },
+    "FILE_PART_NUMBER": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-19T08:52:10.906Z",
+      "defects": [],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "prefill",
+      "notes": "AI 核查草稿。文件名包含 Tinno 料号 M110-CNQ400-000。",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "PASS"
+    },
+    "FULL_DIMENSION_REPORT": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-19T08:52:12.973Z",
+      "defects": [
+        {
+          "detail": "p9 DIM 16（2.000±0.050，允许 1.950–2.050）第 2、5 子行 SAMPLE 4 均为 3.032 严重超差；p10 DIM 23（2.500±0.050，允许 2.450–2.550）SAMPLE 5 为 2.332 超下限；另 p9 DIM 1 规格写 7.080±0.050 与 p6 图纸 6.98 不符",
+          "object": "第9页 DIM 16（第2/5子行）、第10页 DIM 23 及第9页 DIM 1",
+          "reason_code": "FULL_DIMENSION_SAMPLE_OUT_OF_RANGE"
+        }
+      ],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "AI 独立核查草稿。第 9–10 页全尺寸报告存在多处明确超差值（3.032、2.332）及首行公称值不符（7.080 vs 6.98），明确判 FAIL。",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "FAIL"
+    },
+    "PROCESS_SECTION_PRESENT": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-19T08:52:13.156Z",
+      "defects": [],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "AI 独立核查草稿。第 2 页目录列「十二、QC工程图」，第 12 页正文即为 QC 工程图（第 13–15 页另附控制计划），章节存在，判 PASS。",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "PASS"
+    },
+    "REQUIRED_SEALS": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-19T08:52:11.639Z",
+      "defects": [],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "AI 独立核查草稿。FM-821 印章目标为封面（p1）、2D 图纸（p6）、产品材料宣告表（p49）：三页均有清晰红色圆章「东莞杰永精密技术有限公司」。",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "PASS"
+    },
+    "ROHS_VALIDITY": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-19T08:52:11.273Z",
+      "defects": [
+        {
+          "detail": "送检日期 2026-10-22：NO.1 第二行（SGS SZXEC24002933616）测定日期 2025.9.18（截止 2026-09-18 已超期 34 天）；NO.12–15（松井 CTI 报告）测定日期 2025.10.16（截止 2026-10-16 已超期 6 天）",
+          "object": "第49页 NO.1 第二行 胶料PEI 1820EV PVD 及 NO.12–15 真空镀",
+          "reason_code": "DATE_EXPIRED"
+        }
+      ],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "AI 独立核查草稿。送检日期 2026-10-22。第 49 页产品材料宣告表共 5 行测定日期已超过 1 年有效期（2025.9.18 与 4 条 2025.10.16），明确判 FAIL。",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "FAIL"
+    }
+  },
+  "set": "regression",
+  "template_id": "FM-821"
+}

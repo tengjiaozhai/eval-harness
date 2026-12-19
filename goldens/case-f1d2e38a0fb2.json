@@ -1,0 +1,168 @@
+{
+  "accepted_at": "2026-08-31",
+  "accepted_at_source": "cover_date",
+  "case_id": "case-f1d2e38a0fb2",
+  "content_family_id": "fam-m109-cs9040-000",
+  "file_sha256": "fad71c5489ee9544bd8833e2b9560933885baa7ad8f604e867f09e8c17f08c78",
+  "filename_synthetic": false,
+  "pdf_filename": "M109-CS9040-000.pdf",
+  "revision_of": null,
+  "rules": {
+    "COVER_TEMPLATE_IDENTITY": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-19T08:52:08.523Z",
+      "defects": [],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "prefill",
+      "notes": "AI 核查草稿。第 1 页封面印刷「表单编号：FM-821 V2.3」，与所选模板 FM-821 V2.3 一致。",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "PASS"
+    },
+    "DOCUMENT_PART_NUMBER_CONSISTENCY": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-19T08:52:08.990Z",
+      "defects": [
+        {
+          "detail": "文件名为 M109-CS9040-000（星际灰），但正文大量非 BOM 页混用其他料号：p4/94/104/105 写 M109-CS9110-000（月晕紫），p5/18/38/86–89 写 M109-CS9041-000，p58/68/103 写 M112-CS9110-000，p78/80/90–91 写 M206-CS9110-000，p82/84/92–93 写 M234-CS9110-000",
+          "object": "第4、5、18、38、58、68、78、80、82、84、86–94、103–105页",
+          "reason_code": "DOCUMENT_PART_NUMBER_MISMATCH"
+        }
+      ],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "AI 独立核查草稿。全文非 BOM 页面（可量产性报告、CTQ、多份全尺寸/CPK、QC 工程图、可靠性、材料宣告表等 22 页）大量混用兄弟配色/子件料号（M109-CS9110-000 等），明确判 FAIL。",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "FAIL"
+    },
+    "DOCUMENT_QUALITY": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-19T08:52:10.356Z",
+      "defects": [],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "AI 独立核查草稿。第 7–14 页 2D 图纸均为高精纯矢量 CAD 图（每页 1400–37500+ 矢量路径），视图、尺寸、公差、技术要求均清晰完整、无裁切，p7 红章位于空白处无遮挡。",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "PASS"
+    },
+    "DRAWING_CRITICAL_MARKS": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-19T08:52:09.973Z",
+      "defects": [],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "AI 独立核查草稿，[需重点拍板]。p7 主组件 2D 图无 CPK 标记（仅 * 重点检查尺寸），子件 2D 图 p8–14 标有 CPK 控制尺寸（如 p13/14 的 CPK*17.24、CPK*3.55、CPK*2.77）；p86–93 共 8 页 CPK 报告覆盖子件（M109-CS9041-000/M206/M234），全部实测 Cpk 为 1.35–5.67 均 > 1.33（p90–93 右侧空模板列显 #DIV/0!）。因 CPK 数值均达标暂判 PASS；若认为缺少主组件 M109-CS9040-000 自身 CPK 报告，请改判 FAIL。",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "PASS"
+    },
+    "FILE_PART_NUMBER": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-19T08:52:08.723Z",
+      "defects": [],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "prefill",
+      "notes": "AI 核查草稿。文件名 M109-CS9040-000.pdf 包含 Tinno 料号 M109-CS9040-000。",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "PASS"
+    },
+    "FULL_DIMENSION_REPORT": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-19T09:15:58.274Z",
+      "defects": [],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "PASS"
+    },
+    "REQUIRED_SEALS": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-19T08:52:10.156Z",
+      "defects": [
+        {
+          "detail": "封面 p1（淡红章）、主组件 2D 图 p7（清晰红章）与材料宣告表 p105（淡红章）均有红章，但第 8–14 页共 7 页子件 2D 图纸均无任何印章",
+          "object": "第8–14页 2D图纸（面壳单体/装饰件等子图）",
+          "reason_code": "SEAL_MISSING"
+        }
+      ],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "blind",
+      "notes": "AI 独立核查草稿，[需重点拍板]。FM-821 印章目标为封面（p1）、2D 图纸（p7–14）、产品材料宣告表（p105）。p1/p7/p105 有红章（p1、p105 偏淡但可辨），但 p8–14 共 7 页 2D 子件图纸完全无章，暂判 FAIL；若仅要求主组件 2D 图 p7 盖章，请改判 PASS。",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "FAIL"
+    },
+    "ROHS_VALIDITY": {
+      "abstain_reason": null,
+      "acceptable": null,
+      "annotation_status": "confirmed",
+      "applicable": true,
+      "confirmed_at": "2026-12-19T08:52:09.806Z",
+      "defects": [
+        {
+          "detail": "报告 SZXEC26000244107 测定日期印刷为「2026/61/20」（月份 61 非法），属明确日期格式错误",
+          "object": "第107页 NO.24 卡针孔密封硅胶C-8A",
+          "reason_code": "DATE_INVALID"
+        }
+      ],
+      "evidence": null,
+      "evidence_conflict": false,
+      "mode": "prefill",
+      "notes": "AI 核查草稿。送检日期 2026-08-31。p105–108 其余材料行测定日期均在 2025/9/19–2026/8/17（未超 1 年），唯独第 107 页 NO.24「卡针孔密封硅胶C-8A」印为「2026/61/20」非法日期，明确判 FAIL。",
+      "readability": "readable",
+      "review_reason": null,
+      "sources": [],
+      "spec_basis": "v2-foundation-20",
+      "verdict": "FAIL"
+    }
+  },
+  "set": "regression",
+  "template_id": "FM-821"
+}

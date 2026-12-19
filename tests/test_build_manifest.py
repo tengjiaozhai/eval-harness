@@ -76,7 +76,7 @@ def test_build_all_preserves_confirmed_and_promotes_exposed_holdout(tmp_path: Pa
         use_db=False,
     )
     by_name = {r["pdf_filename"]: r for r in rows}
-    assert sum(all(r["confirmed"].values()) for r in rows) == 12
+    assert sum(all(r["confirmed"].values()) for r in rows) == 13
     assert by_name["M111-CNQ400-000.pdf"]["set"] == "regression"
     assert by_name["M111-CNQ400-000.pdf"]["retired_from_holdout"] is True
     assert by_name["N999-LOW001-000.pdf"]["set"] == "holdout"
@@ -88,10 +88,11 @@ def test_real_manifest_and_goldens_match_confirmed_cases() -> None:
         pytest.skip("manifest.jsonl 不存在")
     rows = [json.loads(line) for line in build_manifest.MANIFEST.read_text(encoding="utf-8").splitlines() if line]
     confirmed = [r for r in rows if all(r["confirmed"].values())]
+    confirmed_by_id = {r["case_id"]: r for r in confirmed}
     goldens = load_goldens(Path("goldens"))
-    assert {r["case_id"] for r in confirmed} == set(goldens)
-    for row in confirmed:
-        g = goldens[row["case_id"]]
+    assert set(goldens) <= set(confirmed_by_id)
+    for case_id, g in goldens.items():
+        row = confirmed_by_id[case_id]
         assert (row["file_sha256"], row["pdf_filename"], row["template_id"], row["accepted_at"]) == (
             g.file_sha256,
             g.pdf_filename,

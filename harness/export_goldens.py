@@ -38,11 +38,11 @@ def build_goldens(
     problems: list[str] = []
 
     by_case = {row["case_id"]: row for row in manifest}
-    for row in manifest:
-        if not all(row["confirmed"].values()):
-            problems.append(f"manifest {row['label']}: 模板、送检日期或内容族尚未确认")
-
     expected = {item["item_id"]: item for item in items}
+    for item_id in expected:
+        case_id, _, _ = item_id.partition("__")
+        if case_id in by_case and not all(by_case[case_id]["confirmed"].values()):
+            problems.append(f"manifest {by_case[case_id]['label']}: 模板、送检日期或内容族尚未确认")
     annotations = export.get("annotations", [])
     got: dict[str, dict] = {}
     for anno in annotations:

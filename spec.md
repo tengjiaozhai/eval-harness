@@ -410,6 +410,20 @@ M109、M715 的图纸均看第 6 页。N706 的 DOCUMENT_QUALITY 仅看目录第
   - F16 首答实测（`harness.p1_first_pass`）：生产轨首次严格直接合法 **0/54 (0.0%)**、免重开率 **46/54 (85.2%)**（D/W/L/I `0/46/0/8`，未知 `63`，应用重试 `6`，SDK 拒收 `1`，终态 `invalid: 5, success: 112`）；`gate_off` 首次合法 **0/20 (0.0%)**、免重开率 **15/20 (75.0%)**（D/W/L/I `0/15/0/5`，未知 `16`，应用重试 `3`，SDK 拒收 `2`）。外层包装（`W`）是首次合法率为 0% 的主要原因，直连全尺寸曾出现 `output_tokens=8192` 截断导致无 JSON。
   - Langfuse 推分：已将 `s3-slice-06`（`e0ae4d79...`，23 项分数）与 `expand-f16-baseline`（`13a24042...`，12 项用例元数据 + 46 项分数）推送至 `eval-harness-cases`，零 PDF/Evidence 上传。
 
+### 全 8 模板哨兵与历史故障 14 份扩标基线（2026-12-19）
+
+主人选定第 1 档（补齐 6 个空白模板 7 份）+ 第 2 档（剩余 `FM-821` 历史故障料号 7 份）= **14 份**，并采纳方案 A（P0 6 条 + `DOCUMENT_QUALITY`、`FULL_DIMENSION_REPORT`、`DRAWING_COLOR_DESCRIPTION` + 料号命中历史故障的已启用规则）。逐份目视核验封面后纠正了 7 份误用首检日的封面日期，`p104-cqz000-000` 按主人确认取 `FM-920`、`2025-05-18`（同页页脚与 PDF creationDate 为 `2026-05-18`），覆盖固化在 `harness/build_manifest.py:CONFIRMED_OVERRIDES`。同步放开 `export_goldens.py` 仅校验涉及条目，升级 `propose.py` 支持 `--profile scheme-a`、`--skip-goldens` 与按用例整组切批。
+
+- **黄金与清单规模**：`manifest.jsonl` 仍为 73 份（**26 已确认 / 47 待确认**：待确认 Regression 34 + Holdout 13 份 / 10 族）；主人完成 4 批共 **113 条** 规则标注（盲标 64 / 预填 49，`needs_review` 0），全部校验入库。`goldens/` 现共 **26 份用例 / 164 条 confirmed 规则**，**全 8 个业务模板（`FM-818/819/820/821/822/823/872/920`）100% 覆盖**。
+- **第 1 档全模板哨兵（`records/expand-t1-7`，19m22s，0 文档执行失败，0 gate 拦截）**：
+  - 评分结果（`E1`）：准确率 **38/52 (73.1%)**、适用性 52/52、判定覆盖 41/52、完成率 52/52；漏报 2、误报 4、不合理弃判 1（`m110-cq3102-010` `DRAWING_COLOR_DESCRIPTION`）；Recall 4/6、Precision 4/8、`defect_objects_unavailable=8`。诊断项 `DRAWING_CRITICAL_MARKS` 弃判 5/5、`FULL_DIMENSION_REPORT` 弃判 5/5。
+  - F36 首次获 `FM-819` 真实样本：`m109-cnq400-000` 与 `m110-cq3102-010` 的 `DRAWING_COLOR_DESCRIPTION` 均进入 `JUDGED`（0 次 `NOT_APPLICABLE`）。
+  - F16 首答：production 首次直接合法 **0/45 (0.0%)**、免重开 **43/45 (95.6%)**（D/W/L/I `0/43/0/2`，未知 33，传输故障 1，应用重试 3）。
+- **第 2 档 `FM-821` 历史故障（`records/expand-t2-7`，31m25s，0 文档执行失败，0 gate 拦截）**：
+  - 评分结果（`E1`）：准确率 **44/61 (72.1%)**、适用性 61/61、判定覆盖 52/61、完成率 60/61（`m110-cnq400-000` `DRAWING_CRITICAL_MARKS` 走 `NOT_CHECKED/VALIDATION`）；漏报 6、误报 6、不合理弃判 0；Recall 5/11、Precision 5/11、`defect_objects_unavailable=11`。诊断项 `DRAWING_CRITICAL_MARKS` 弃判 2/7（已判 3/4）、`FULL_DIMENSION_REPORT` 弃判 6/7（已判 1/1）。
+  - F16 首答：production 首次直接合法 **0/66 (0.0%)**、免重开 **57/66 (86.4%)**（D/W/L/I `0/57/0/9`，未知 42，传输故障 1，应用重试 6，SDK 拒收 2）。
+- **14 份合计（`E1`，113 点位）**：准确率 **82/113 (72.6%)**，漏报 8、误报 10、不合理弃判 1、文档执行失败 0；Recall 9/17、Precision 9/19。按模板：`FM-819` 12/13、`FM-920` 6/8、`FM-822` 6/8、`FM-821` 44/61、`FM-818` 5/7、`FM-872` 5/8、`FM-823` 4/8。主要集中于：`FULL_DIMENSION_REPORT`（11/12 弃判、3 漏报）、`DRAWING_CRITICAL_MARKS`（7/12 弃判、2 漏报）、`DOCUMENT_PART_NUMBER_CONSISTENCY`（5 误报、1 漏报）、`REQUIRED_SEALS`（2 误报、2 漏报）与 `DOCUMENT_QUALITY`（3 误报）。
+
 **P2：泛化**：PDF 层变形与缺陷注入（Evidence 层注入已在 P0，D67）；DeepEval GEval 评审核解释（独立依赖组，关闭遥测）；跨版本对比与门禁。
 
 ## 8. 影响推演

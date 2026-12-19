@@ -87,6 +87,16 @@ def test_missing_item_extra_item_and_unconfirmed_manifest_are_all_reported():
     assert "__B: 应标注但导出中没有" in text and "__Z: 导出中有" in text and "尚未确认" in text
 
 
+def test_unrelated_unconfirmed_manifest_row_does_not_block_export():
+    export, items = _export(("A", _golden()))
+    manifest = _manifest(confirmed=True)
+    manifest.append(
+        dict(manifest[0], case_id="case-bbbbbbbbbbbb", label="unrelated", confirmed={"template_id": False, "accepted_at": False, "content_family": False})
+    )
+    goldens = build_goldens(export, manifest, items)
+    assert list(goldens) == [CASE]
+
+
 def test_draft_status_rejected():
     export, items = _export(("A", _golden()))
     export["annotations"][0]["status"] = "draft"

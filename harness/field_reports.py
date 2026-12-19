@@ -113,6 +113,21 @@ FIELD_REPORT_CASE_SPECS: tuple[FieldReportCaseSpec, ...] = (
         retired_from_holdout=False,
         printed_form="FM-821 V2.3",
     ),
+    FieldReportCaseSpec(
+        label="n205-csa001-000",
+        rel_path=(
+            "Regression Set/长讯N205-CSA001-000-N280B BB屏蔽罩不锈钢绝缘漆长讯-承认书.pdf"
+        ),
+        template_id="FM-821",
+        accepted_at="2026-12-07",
+        accepted_at_source="cover_date",
+        content_family_id="fam-n205-csa001-000",
+        material_family="五金",
+        cover_category="五金类",
+        revision_role="standalone",
+        retired_from_holdout=False,
+        printed_form="FM-821 V2.3",
+    ),
 )
 
 # Holdout 目录中同内容族旧版 FM-848 文档（按 D50 / D66 退役并归入 Regression）。
