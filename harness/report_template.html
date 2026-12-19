@@ -352,9 +352,22 @@
 
     <div id="tab-f16" class="hidden">
       <div class="panel">
-        <p style="margin:0 0 10px;color:var(--muted);font-size:13px;">F16 统计的是模型第一轮吐出 JSON 时的合法情况（不看业务对错）：<strong>D</strong> 直接合法 · <strong>W</strong> 外层解包后合法 · <strong>L</strong> 局部小修后合法 · <strong>I</strong> 首答非法（即使重试成功也算 I）；<strong>未知/传输故障</strong>单列排除出分母。</p>
+        <p style="margin:0 0 12px;color:var(--muted);font-size:13px;">
+          F16 衡量模型首轮输出格式契约（与业务判对/判错无关）：
+          <strong>D</strong> 裸输出直接合法 ·
+          <strong>W</strong> 仅剥外包装不改字段值（<code>fence</code> 围栏 / <code>prose</code> 杂文 / <code>envelope</code> 单键套壳）·
+          <strong>L</strong> 本地改结构或值后合法（<code>drop_owned</code> 删越界键 / <code>fold_repair</code> 折摊修复 / <code>null_norm</code> 空值归一）·
+          <strong>I</strong> 首答非法（即使重试成功也保留 I）。
+          <strong>免重开率 = (D+W+L)/(D+W+L+I)</strong>，即无需再调模型即可收下的比例；
+          <strong>unknown / transport</strong> 单列并排除出分母。
+        </p>
         <div id="f16EmptyNotice" class="hidden" style="color:var(--muted);font-size:13px;">本运行记录未采集 F16 首答明细（旧版记录或参考基线不含 <code>probe_calls</code>）。</div>
         <div id="f16Content">
+          <div class="section-title" style="margin-top:0;">按执行通道汇总（SDK output_format vs 直连 HTTP prompt JSON）</div>
+          <div class="table-wrap" style="margin-bottom:14px;">
+            <table id="f16ChannelTable"></table>
+          </div>
+          <div class="section-title">按 Probe / 阶段汇总</div>
           <div class="table-wrap" style="margin-bottom:14px;">
             <table id="f16StageTable"></table>
           </div>
@@ -383,6 +396,52 @@
       prod: "生产同步",
       prod_history: "历史导入",
     };
+
+    const CHANNEL_LABEL = {
+      sdk_extract: "SDK Extract (output_format)",
+      sdk_agent: "SDK Agent (output_format)",
+      direct_http: "直连 HTTP (prompt JSON)",
+      unclassified: "未分类通道",
+    };
+
+    const REASON_LABEL = {
+      fence: "fence(围栏)",
+      prose: "prose(杂文)",
+      envelope: "envelope(套壳)",
+      drop_owned: "drop_owned(删越界键)",
+      fold_repair: "fold_repair(折摊修复)",
+      null_norm: "null_norm(空值归一)",
+      so_rejected: "so_rejected(SDK拒收)",
+      so_multi_call: "so_multi_call(多次调用)",
+      ended_without_tool: "ended_without_tool(未调工具)",
+      sdk_errors: "sdk_errors(SDK错误)",
+      unobserved_multi_turn: "unobserved_multi_turn(未见块多轮)",
+    };
+
+    function fmtReasons(reasons) {
+      if (!reasons) return "—";
+      if (Array.isArray(reasons)) {
+        return reasons.length ? reasons.map(r => REASON_LABEL[r] || r).join(", ") : "—";
+      }
+      const entries = Object.entries(reasons);
+      return entries.length ? entries.sort((a, b) => b[1] - a[1]).map(([k, v]) => `${REASON_LABEL[k] || k}:${v}`).join(" · ") : "—";
+    }
+
+    function fmtChannelSplit(fpProd) {
+      const byCh = fpProd && fpProd.by_channel;
+      if (!byCh) return "";
+      const sdkD = ((byCh.sdk_extract && byCh.sdk_extract.D) || 0) + ((byCh.sdk_agent && byCh.sdk_agent.D) || 0);
+      const sdkDenom = ((byCh.sdk_extract && byCh.sdk_extract.denom) || 0) + ((byCh.sdk_agent && byCh.sdk_agent.denom) || 0);
+      const http = byCh.direct_http;
+      const parts = [];
+      if (sdkDenom || (byCh.sdk_extract && byCh.sdk_extract.unknown) || (byCh.sdk_agent && byCh.sdk_agent.unknown)) {
+        parts.push(`SDK D=${sdkD}/${sdkDenom}(${pct(sdkD, sdkDenom)})`);
+      }
+      if (http) {
+        parts.push(`直连HTTP D=${http.D}/${http.denom}(${pct(http.D, http.denom)})`);
+      }
+      return parts.length ? parts.join(" · ") + " · " : "";
+    }
 
     function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
@@ -485,7 +544,7 @@
             ? `${fpProd.D}/${fpProd.denom} <span style="font-size:15px;color:var(--warn);">(${pct(fpProd.D, fpProd.denom)})</span>`
             : `<span style="font-size:16px;color:var(--muted);">未采集</span>`,
           sub: (f16Collected && fpProd)
-            ? `免重开 ${fpProd.D + fpProd.W + fpProd.L}/${fpProd.denom} (${pct(fpProd.D + fpProd.W + fpProd.L, fpProd.denom)}) · W=${fpProd.W}, L=${fpProd.L}, I=${fpProd.I}, 未知=${fpProd.unknown}, 传输=${fpProd.transport}`
+            ? `${fmtChannelSplit(fpProd)}免重开 ${fpProd.D + fpProd.W + fpProd.L}/${fpProd.denom} (${pct(fpProd.D + fpProd.W + fpProd.L, fpProd.denom)}) · 未知=${fpProd.unknown}`
             : `旧记录或未启用 on_probe_complete 观测`,
         },
       ];
@@ -670,16 +729,18 @@
                     <div class="table-wrap" style="margin-bottom:0;">
                       <table>
                         <thead>
-                          <tr><th>轨道</th><th>触发规则</th><th>Probe / 阶段</th><th>页码</th><th>首答分类</th><th>重试</th><th>SDK拒收</th><th>终态</th></tr>
+                          <tr><th>轨道</th><th>通道</th><th>触发规则</th><th>Probe / 阶段</th><th>页码</th><th>首答分类</th><th>首答细因</th><th>重试</th><th>SDK拒收</th><th>终态</th></tr>
                         </thead>
                         <tbody>
                           ${c.probe_calls.map(pc => `
                             <tr>
                               <td class="mono">${esc(pc.track)}</td>
+                              <td class="mono">${esc(pc.channel || "—")}</td>
                               <td class="mono">${esc(pc.rule_id)}</td>
                               <td class="mono">${esc(pc.probe)} / ${esc(pc.stage)}</td>
                               <td class="mono">${pc.page_no ?? "—"}</td>
                               <td>${fpBadge(pc.first_pass)}</td>
+                              <td class="mono">${esc(fmtReasons(pc.first_pass_reasons))}</td>
                               <td class="mono">${pc.retries}</td>
                               <td class="mono">${pc.sdk_rejected ? "是" : "否"}</td>
                               <td class="mono">${esc(pc.terminal)}</td>
@@ -754,18 +815,54 @@
       document.getElementById("f16EmptyNotice").classList.add("hidden");
       document.getElementById("f16Content").classList.remove("hidden");
 
+      const channelRows = [];
+      for (const [trackName, trackSummary] of Object.entries(state.data.f16_summary || {})) {
+        const byCh = trackSummary.by_channel || {};
+        for (const [ch, g] of Object.entries(byCh)) {
+          channelRows.push({ track: trackName, channel: ch, ...g });
+        }
+      }
+      document.getElementById("f16ChannelTable").innerHTML = `
+        <thead>
+          <tr><th>轨道</th><th>执行通道</th><th>D</th><th>W</th><th>L</th><th>I</th><th>未知</th><th>传输</th><th>重试</th><th>SDK拒收</th><th>首次合法率</th><th>免重开率</th><th>细因分布</th></tr>
+        </thead>
+        <tbody>
+          ${channelRows.length ? channelRows.map(g => `
+            <tr>
+              <td class="mono">${esc(g.track)}</td>
+              <td class="mono">${esc(CHANNEL_LABEL[g.channel] || g.channel)}</td>
+              <td class="mono">${g.D}</td>
+              <td class="mono">${g.W}</td>
+              <td class="mono">${g.L}</td>
+              <td class="mono">${g.I ? `<span style="color:var(--err);font-weight:700;">${g.I}</span>` : 0}</td>
+              <td class="mono">${g.unknown}</td>
+              <td class="mono">${g.transport}</td>
+              <td class="mono">${g.retries}</td>
+              <td class="mono">${g.sdk_rejected}</td>
+              <td class="mono">${pct(g.D, g.denom)}</td>
+              <td class="mono">${pct(g.D + g.W + g.L, g.denom)}</td>
+              <td class="mono">${esc(fmtReasons(g.reasons))}</td>
+            </tr>
+          `).join("") : `<tr><td colspan="13" style="text-align:center;color:var(--muted);">已采集但未发起大模型提取任务</td></tr>`}
+        </tbody>
+      `;
+
       const groups = new Map();
       const invalids = [];
       for (const c of state.data.cases) {
         for (const pc of c.probe_calls) {
-          const key = `${pc.track}|${pc.probe}|${pc.stage}`;
+          const ch = pc.channel || "unclassified";
+          const key = `${pc.track}|${ch}|${pc.probe}|${pc.stage}`;
           if (!groups.has(key)) {
-            groups.set(key, { track: pc.track, probe: pc.probe, stage: pc.stage, D: 0, W: 0, L: 0, I: 0, unknown: 0, transport: 0, retries: 0, sdk: 0 });
+            groups.set(key, { track: pc.track, channel: ch, probe: pc.probe, stage: pc.stage, D: 0, W: 0, L: 0, I: 0, unknown: 0, transport: 0, retries: 0, sdk: 0, reasons: {} });
           }
           const g = groups.get(key);
           g[pc.first_pass] = (g[pc.first_pass] || 0) + 1;
           g.retries += pc.retries || 0;
           g.sdk += pc.sdk_rejected ? 1 : 0;
+          for (const r of (pc.first_pass_reasons || [])) {
+            g.reasons[r] = (g.reasons[r] || 0) + 1;
+          }
           if (pc.first_pass === "I") {
             invalids.push({ label: c.label, ...pc });
           }
@@ -774,7 +871,7 @@
       const rows = Array.from(groups.values()).sort((a, b) => a.track.localeCompare(b.track) || b.I - a.I || a.probe.localeCompare(b.probe));
       document.getElementById("f16StageTable").innerHTML = `
         <thead>
-          <tr><th>轨道</th><th>Probe / 阶段</th><th>D</th><th>W</th><th>L</th><th>I</th><th>未知</th><th>传输</th><th>重试</th><th>SDK拒收</th><th>首次合法率</th><th>免重开率</th></tr>
+          <tr><th>轨道</th><th>通道</th><th>Probe / 阶段</th><th>D</th><th>W</th><th>L</th><th>I</th><th>未知</th><th>传输</th><th>重试</th><th>SDK拒收</th><th>首次合法率</th><th>免重开率</th><th>细因分布</th></tr>
         </thead>
         <tbody>
           ${rows.length ? rows.map(g => {
@@ -782,6 +879,7 @@
             return `
               <tr>
                 <td class="mono">${esc(g.track)}</td>
+                <td class="mono">${esc(g.channel === "unclassified" ? "—" : g.channel)}</td>
                 <td class="mono">${esc(g.probe)} / ${esc(g.stage)}</td>
                 <td class="mono">${g.D}</td>
                 <td class="mono">${g.W}</td>
@@ -793,29 +891,32 @@
                 <td class="mono">${g.sdk}</td>
                 <td class="mono">${pct(g.D, denom)}</td>
                 <td class="mono">${pct(g.D + g.W + g.L, denom)}</td>
+                <td class="mono">${esc(fmtReasons(g.reasons))}</td>
               </tr>
             `;
-          }).join("") : `<tr><td colspan="12" style="text-align:center;color:var(--muted);">已采集但未发起大模型提取任务</td></tr>`}
+          }).join("") : `<tr><td colspan="14" style="text-align:center;color:var(--muted);">已采集但未发起大模型提取任务</td></tr>`}
         </tbody>
       `;
 
       document.getElementById("f16InvalidTable").innerHTML = `
         <thead>
-          <tr><th>用例</th><th>轨道</th><th>触发规则</th><th>Probe / 阶段</th><th>页码</th><th>重试</th><th>SDK拒收</th><th>终态</th></tr>
+          <tr><th>用例</th><th>轨道</th><th>通道</th><th>触发规则</th><th>Probe / 阶段</th><th>页码</th><th>首答细因</th><th>重试</th><th>SDK拒收</th><th>终态</th></tr>
         </thead>
         <tbody>
           ${invalids.length ? invalids.map(pc => `
             <tr>
               <td class="mono">${esc(pc.label)}</td>
               <td class="mono">${esc(pc.track)}</td>
+              <td class="mono">${esc(pc.channel || "—")}</td>
               <td class="mono">${esc(pc.rule_id)}</td>
               <td class="mono">${esc(pc.probe)} / ${esc(pc.stage)}</td>
               <td class="mono">${pc.page_no ?? "—"}</td>
+              <td class="mono">${esc(fmtReasons(pc.first_pass_reasons))}</td>
               <td class="mono">${pc.retries}</td>
               <td class="mono">${pc.sdk_rejected ? "是" : "否"}</td>
               <td><span class="badge ${pc.terminal === "success" ? "b-warn" : "b-err"}">${esc(pc.terminal)}</span></td>
             </tr>
-          `).join("") : `<tr><td colspan="8" style="text-align:center;color:var(--muted);">本轮无首次非法（I）调用</td></tr>`}
+          `).join("") : `<tr><td colspan="10" style="text-align:center;color:var(--muted);">本轮无首次非法（I）调用</td></tr>`}
         </tbody>
       `;
     }

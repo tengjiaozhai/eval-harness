@@ -399,6 +399,11 @@ M109、M715 的图纸均看第 6 页。N706 的 DOCUMENT_QUALITY 仅看目录第
 
 运行 `.venv/bin/python -B -m harness.p1_first_pass records/<run_id>`，按文档、轨、Probe、阶段、页和触发规则展示，并按轨汇总。E2 只描述当轮样本，不改变评分门禁。两仓需同时使用带 F16 接缝的代码。
 
+- **〔2026-12-19 修订〕**：保持 `D` 定义严格不变（直连 HTTP 的 Markdown 围栏仍记 `W`）。针对 SDK `output_format` 经合成工具 `StructuredOutput` 导致正常成功会话 `num_turns >= 2` 全部误落 `unknown`、`W` 无法区分围栏与套壳、以及双通道混算的问题：
+  - `ProbeCall` 新增 `channel`（`sdk_extract` / `sdk_agent` / `direct_http`）与闭集 `first_pass_reasons`（`fence`、`prose`、`envelope`、`drop_owned`、`fold_repair`、`null_norm`、`so_rejected`、`so_multi_call`、`ended_without_tool`、`sdk_errors`、`unobserved_multi_turn`）；
+  - `letter-auto` 改为 `_SdkStructuredOutputTracker` 流式追踪 `StructuredOutput` 调用与拒收，不再以 `num_turns > 1` 一刀切打 `ambiguous`；
+  - `eval-harness`（`p1_first_pass.py`、`report.py`、`report_template.html`、`push_langfuse.py`）增加分通道统计、细因分布与口径说明条，旧记录按 `stage` 确定性推导通道，缺失细因显示 `—`。本轮不改直连 HTTP Prompt 与请求体。
+
 ### 现场问题转换与扩展阶段首轮基线（2026-12-18）
 
 已完成现场报告转换（`harness/field_reports.py`）、内容族指纹（`harness/identity.py`，默认容差 `tol=2.5`）、生产只读同步（`harness/sync_prod.py`）、全量清单生成（`harness/build_manifest.py`）、测试方基线导入（`harness/import_history.py`）、Langfuse 脱敏推分（`harness/push_langfuse.py`）与 `letter-auto` 历史表 `git_sha` 列补齐（`cb7c771`）：

@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from harness.golden import load_goldens
+from harness.p1_first_pass import resolve_channel
 from harness.score import _load_run
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -30,6 +31,18 @@ def _ratio(sample: dict[str, int]) -> float | None:
     return round(sample["count"] / n, 6) if n else None
 
 
+def _rates_for(prefix: str, calls: list[dict[str, Any]]) -> dict[str, float]:
+    counts = Counter(c["first_pass"] for c in calls)
+    d, w, local, invalid = (counts[k] for k in "DWLI")
+    denom = d + w + local + invalid
+    if denom == 0:
+        return {}
+    return {
+        f"{prefix}_first_pass_rate": round(d / denom, 6),
+        f"{prefix}_no_reopen_rate": round((d + w + local) / denom, 6),
+    }
+
+
 def _collect_f16_rates(run_dir: Path) -> dict[str, float]:
     calls: list[dict[str, Any]] = []
     for path in sorted(run_dir.glob("case-*.json")):
@@ -39,15 +52,12 @@ def _collect_f16_rates(run_dir: Path) -> dict[str, float]:
                 calls.extend(track["probe_calls"])
     if not calls:
         return {}
-    counts = Counter(c["first_pass"] for c in calls)
-    d, w, local, invalid = (counts[k] for k in "DWLI")
-    denom = d + w + local + invalid
-    if denom == 0:
-        return {}
-    return {
-        "f16_first_pass_rate": round(d / denom, 6),
-        "f16_no_reopen_rate": round((d + w + local) / denom, 6),
-    }
+    rates = _rates_for("f16", calls)
+    sdk_calls = [c for c in calls if resolve_channel(c) in {"sdk_extract", "sdk_agent"}]
+    direct_calls = [c for c in calls if resolve_channel(c) == "direct_http"]
+    rates.update(_rates_for("f16_sdk", sdk_calls))
+    rates.update(_rates_for("f16_direct_http", direct_calls))
+    return rates
 
 
 def assert_privacy_safe(obj: Any, path: str = "root") -> None:

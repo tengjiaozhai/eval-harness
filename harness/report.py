@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from harness.golden import CaseGolden, load_goldens
+from harness.p1_first_pass import CHANNELS, resolve_channel
 from harness.push_langfuse import assert_privacy_safe
 from harness.score import compare_scores, score
 
@@ -39,6 +40,33 @@ def _load_records(run_dir: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     return meta, records
 
 
+def _bucket_f16(calls: list[dict[str, Any]]) -> dict[str, Any]:
+    counts = Counter(c["first_pass"] for c in calls)
+    if counts.keys() - {"D", "W", "L", "I", "unknown", "transport"}:
+        raise ValueError(f"无法识别的 F16 首答状态：{sorted(counts)}")
+    d, w, local, invalid = (counts[k] for k in "DWLI")
+    denom = d + w + local + invalid
+    reasons = Counter(
+        reason
+        for c in calls
+        for reason in (c.get("first_pass_reasons") or ())
+    )
+    return {
+        "D": d,
+        "W": w,
+        "L": local,
+        "I": invalid,
+        "denom": denom,
+        "unknown": counts["unknown"],
+        "transport": counts["transport"],
+        "retries": sum(c.get("retries", 0) for c in calls),
+        "sdk_rejected": sum(1 for c in calls if c.get("sdk_rejected")),
+        "first_pass_rate": round(d / denom, 4) if denom else None,
+        "no_reopen_rate": round((d + w + local) / denom, 4) if denom else None,
+        "reasons": dict(sorted(reasons.items())),
+    }
+
+
 def _summarize_f16(records: list[dict[str, Any]]) -> tuple[bool, dict[str, dict[str, Any]]]:
     collected = False
     by_track: dict[str, list[dict[str, Any]]] = {"production": [], "gate_off": []}
@@ -55,24 +83,18 @@ def _summarize_f16(records: list[dict[str, Any]]) -> tuple[bool, dict[str, dict[
     for track_name, calls in by_track.items():
         if not calls and track_name != "production":
             continue
-        counts = Counter(c["first_pass"] for c in calls)
-        if counts.keys() - {"D", "W", "L", "I", "unknown", "transport"}:
-            raise ValueError(f"无法识别的 F16 首答状态：{sorted(counts)}")
-        d, w, local, invalid = (counts[k] for k in "DWLI")
-        denom = d + w + local + invalid
-        summary[track_name] = {
-            "D": d,
-            "W": w,
-            "L": local,
-            "I": invalid,
-            "denom": denom,
-            "unknown": counts["unknown"],
-            "transport": counts["transport"],
-            "retries": sum(c.get("retries", 0) for c in calls),
-            "sdk_rejected": sum(1 for c in calls if c.get("sdk_rejected")),
-            "first_pass_rate": round(d / denom, 4) if denom else None,
-            "no_reopen_rate": round((d + w + local) / denom, 4) if denom else None,
+        bucket = _bucket_f16(calls)
+        channel_groups: dict[str, list[dict[str, Any]]] = {}
+        for call in calls:
+            ch = resolve_channel(call) or "unclassified"
+            channel_groups.setdefault(ch, []).append(call)
+        ordered_channels = [ch for ch in CHANNELS if ch in channel_groups] + sorted(
+            ch for ch in channel_groups if ch not in CHANNELS
+        )
+        bucket["by_channel"] = {
+            ch: _bucket_f16(channel_groups[ch]) for ch in ordered_channels
         }
+        summary[track_name] = bucket
     return True, summary
 
 
@@ -212,7 +234,14 @@ def build_report_data(
         for t_name in ("production", "gate_off"):
             if t_name in tracks and "probe_calls" in tracks[t_name]:
                 for pc in tracks[t_name]["probe_calls"]:
-                    probe_calls.append({**pc, "track": t_name})
+                    probe_calls.append(
+                        {
+                            **pc,
+                            "track": t_name,
+                            "channel": resolve_channel(pc),
+                            "first_pass_reasons": list(pc.get("first_pass_reasons") or ()),
+                        }
+                    )
 
         cases.append(
             {

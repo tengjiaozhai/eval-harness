@@ -170,11 +170,11 @@ def test_full_run_with_gate_off_f16_and_privacy_guard(tmp_path: Path) -> None:
             }
         ],
         prod_calls=[
-            {"rule_id": "COVER_TEMPLATE_IDENTITY", "probe": "cover_identity", "stage": "extract", "page_no": 1, "first_pass": "D", "retries": 0, "sdk_rejected": False, "terminal": "success"}
+            {"rule_id": "COVER_TEMPLATE_IDENTITY", "probe": "cover_identity", "stage": "extract", "page_no": 1, "first_pass": "D", "retries": 0, "sdk_rejected": False, "terminal": "success", "channel": "sdk_extract", "first_pass_reasons": []}
         ],
         gate_calls=[
-            {"rule_id": "REQUIRED_SEALS", "probe": "seal_region", "stage": "seal_fast", "page_no": 1, "first_pass": "W", "retries": 0, "sdk_rejected": False, "terminal": "success"},
-            {"rule_id": "REQUIRED_SEALS", "probe": "seal_region", "stage": "seal_fast", "page_no": 6, "first_pass": "I", "retries": 1, "sdk_rejected": False, "terminal": "success"},
+            {"rule_id": "REQUIRED_SEALS", "probe": "seal_region", "stage": "seal_fast", "page_no": 1, "first_pass": "W", "retries": 0, "sdk_rejected": False, "terminal": "success", "first_pass_reasons": ["fence"]},
+            {"rule_id": "REQUIRED_SEALS", "probe": "seal_region", "stage": "seal_fast", "page_no": 6, "first_pass": "I", "retries": 1, "sdk_rejected": False, "terminal": "success", "first_pass_reasons": ["fence", "envelope"]},
         ],
     )
     run_dir = tmp_path / "run-full"
@@ -185,8 +185,14 @@ def test_full_run_with_gate_off_f16_and_privacy_guard(tmp_path: Path) -> None:
     assert data["gate_off_metrics"]["accuracy"] == {"count": 1, "n": 1}
     assert data["f16_collected"] is True
     assert data["f16_summary"]["production"]["D"] == 1
+    assert data["f16_summary"]["production"]["by_channel"]["sdk_extract"]["D"] == 1
     assert data["f16_summary"]["gate_off"]["W"] == 1
     assert data["f16_summary"]["gate_off"]["I"] == 1
+    assert data["f16_summary"]["gate_off"]["by_channel"]["direct_http"]["reasons"] == {
+        "envelope": 1,
+        "fence": 2,
+    }
+    assert data["cases"][0]["probe_calls"][1]["channel"] == "direct_http"
     assert data["cases"][0]["prod_rules"][0]["expected_defects"][0]["object"] == "第1页FM-848"
     assert data["cases"][0]["prod_rules"][0]["defects_unavailable"] is True
 

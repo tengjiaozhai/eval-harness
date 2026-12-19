@@ -90,8 +90,8 @@ def _seed_run(tmp_path: Path) -> tuple[Path, Path]:
                             }
                         ],
                         "probe_calls": [
-                            {"first_pass": "D", "retries": 0, "sdk_rejected": 0, "terminal": "valid"},
-                            {"first_pass": "W", "retries": 0, "sdk_rejected": 0, "terminal": "valid"},
+                            {"first_pass": "D", "stage": "extract", "retries": 0, "sdk_rejected": 0, "terminal": "valid"},
+                            {"first_pass": "W", "stage": "seal_fast", "retries": 0, "sdk_rejected": 0, "terminal": "valid"},
                         ],
                         "error": None,
                     }
@@ -135,6 +135,10 @@ def test_privacy_guard_and_push_payload(tmp_path: Path, capsys: pytest.CaptureFi
     assert payload["scores"]["production_accuracy"] == 1.0
     assert payload["scores"]["f16_first_pass_rate"] == 0.5
     assert payload["scores"]["f16_no_reopen_rate"] == 1.0
+    assert payload["scores"]["f16_sdk_first_pass_rate"] == 1.0
+    assert payload["scores"]["f16_sdk_no_reopen_rate"] == 1.0
+    assert payload["scores"]["f16_direct_http_first_pass_rate"] == 0.0
+    assert payload["scores"]["f16_direct_http_no_reopen_rate"] == 1.0
 
     fake = _FakeLangfuse()
     res = push_to_langfuse(payload, client=fake)

@@ -3,7 +3,25 @@
 import argparse
 import json
 from collections import Counter, defaultdict
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
+
+CHANNELS = ("sdk_extract", "sdk_agent", "direct_http")
+
+
+def resolve_channel(call: Mapping[str, Any]) -> str:
+    explicit = call.get("channel")
+    if isinstance(explicit, str) and explicit:
+        return explicit
+    stage = str(call.get("stage") or "")
+    if stage == "extract":
+        return "sdk_extract"
+    if stage == "agent":
+        return "sdk_agent"
+    if stage in {"drawing", "report"} or stage.startswith("seal_"):
+        return "direct_http"
+    return ""
 
 
 def summarize(calls):
@@ -19,10 +37,17 @@ def summarize(calls):
     terminal = Counter(c["terminal"] for c in calls)
     retries = sum(c["retries"] for c in calls)
     rejected = sum(c["sdk_rejected"] for c in calls)
+    reasons = Counter(
+        reason
+        for c in calls
+        for reason in (c.get("first_pass_reasons") or ())
+    )
+    reason_text = f" 细因 {dict(sorted(reasons.items()))}" if reasons else ""
     return (
         f"首次合法 {rate(d)} 免重开 {rate(d + w + local)} "
         f"D/W/L/I {d}/{w}/{local}/{invalid} 未知 {counts['unknown']} 传输故障 {counts['transport']} "
         f"应用重试 {retries} SDK拒收任务 {rejected} 终态 {dict(sorted(terminal.items()))}"
+        f"{reason_text}"
     )
 
 
@@ -30,6 +55,7 @@ def report(directory: Path):
     meta = json.loads((directory / "_run.json").read_text(encoding="utf-8"))
     groups = defaultdict(list)
     tracks = defaultdict(list)
+    by_channel = defaultdict(list)
     print(f"{meta['run_id']} · E2 单次运行，仅限本轮已采集的提取任务")
     for path in sorted(directory.glob("case-*.json")):
         record = json.loads(path.read_text(encoding="utf-8"))
@@ -46,6 +72,8 @@ def report(directory: Path):
             if not calls:
                 print(label, name, "无提取任务", summarize(calls))
             for call in calls:
+                channel = resolve_channel(call)
+                by_channel[(name, channel or "unclassified")].append(call)
                 key = (
                     name,
                     label,
@@ -57,7 +85,10 @@ def report(directory: Path):
                 groups[key].append(call)
     for key, calls in sorted(groups.items()):
         track, label, probe, stage, page, rule = key
-        print(track, label, probe, stage, f"页{page or '-'}", rule, summarize(calls))
+        channel = resolve_channel(calls[0]) or "-"
+        print(track, label, probe, stage, f"页{page or '-'}", rule, f"[{channel}]", summarize(calls))
+    for (track, channel), calls in sorted(by_channel.items()):
+        print("通道", track, channel, summarize(calls))
     for track, calls in sorted(tracks.items()):
         print("合计", track, summarize(calls))
 

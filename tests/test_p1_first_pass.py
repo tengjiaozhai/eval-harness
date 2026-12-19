@@ -17,12 +17,14 @@ def test_rates_and_empty_denominator():
             "retries": int(state == "I"),
             "terminal": "success",
             "sdk_rejected": False,
+            "first_pass_reasons": ["fence"] if state == "W" else [],
         }
         for state in ("D", "W", "L", "I", "unknown", "transport")
     ]
     result = summarize(calls)
     assert "首次合法 1/4 (25.0%) 免重开 3/4 (75.0%)" in result
     assert "未知 1 传输故障 1 应用重试 1" in result
+    assert "细因 {'fence': 1}" in result
     assert summarize(calls[-2:]).count("N/A") == 2
     assert summarize([]).count("N/A") == 2
     with pytest.raises(ValueError):
@@ -100,6 +102,8 @@ async def test_two_tracks_observe_only_their_own_call(tmp_path, monkeypatch, cap
                 "retries": 0,
                 "sdk_rejected": False,
                 "terminal": "success",
+                "channel": "direct_http",
+                "first_pass_reasons": (),
             }
         ]
     (tmp_path / "_run.json").write_text(json.dumps({"run_id": "mock"}))
@@ -108,13 +112,15 @@ async def test_two_tracks_observe_only_their_own_call(tmp_path, monkeypatch, cap
     report(tmp_path)
     output = capsys.readouterr().out
     assert (
-        "production sample drawing_dimensions report 页7 FULL_DIMENSION_REPORT 首次合法 1/1"
+        "production sample drawing_dimensions report 页7 FULL_DIMENSION_REPORT [direct_http] 首次合法 1/1"
         in output
     )
     assert (
-        "gate_off sample drawing_dimensions report 页8 DOCUMENT_QUALITY 首次合法 1/1"
+        "gate_off sample drawing_dimensions report 页8 DOCUMENT_QUALITY [direct_http] 首次合法 1/1"
         in output
     )
+    assert "通道 production direct_http 首次合法 1/1" in output
+    assert "通道 gate_off direct_http 首次合法 1/1" in output
     assert output.count("合计") == 2
     for track in tracks:
         del track["probe_calls"]
