@@ -53,7 +53,7 @@
       "acceptable": null,
       "annotation_status": "confirmed",
       "applicable": true,
-      "confirmed_at": "2026-12-19T09:18:30.192Z",
+      "confirmed_at": "2026-12-20T00:36:00+08:00",
       "defects": [
         {
           "detail": "第 5 页嵌入位图字体严重糊黑粘连，250dpi 放大后左上公差表数值及左下技术要求小字仍模糊难辨（中间图形主体与 5 项标注尺寸本身尚可辨认）",
@@ -64,7 +64,7 @@
       "evidence": null,
       "evidence_conflict": false,
       "mode": "blind",
-      "notes": "AI 独立核查草稿，[需重点拍板]。第 5 页中间图形与 5 个标注尺寸清晰，但原 PDF 嵌入位图的左上未标注公差表和左下技术要求小字糊成黑块难以准确辨认（表与文字描述不清），按 rules.py 口径暂判 FAIL（可读性选「部分可读」）；若业务只看主图与 5 项尺寸即可接受，请改判 PASS。",
+      "notes": "AI 独立核查草稿。第 5 页中间图形与 5 个标注尺寸清晰，但原 PDF 嵌入位图的左上未标注公差表和左下技术要求小字糊成黑块难以准确辨认（表与文字描述不清），按 rules.py 口径暂判 FAIL（可读性选「部分可读」）；若业务只看主图与 5 项尺寸即可接受，请改判 PASS。【复核 2026-12-20】主人确认维持 FAIL。",
       "readability": "partial",
       "review_reason": null,
       "sources": [],
@@ -76,23 +76,17 @@
       "acceptable": null,
       "annotation_status": "confirmed",
       "applicable": true,
-      "confirmed_at": "2026-12-19T09:18:29.808Z",
-      "defects": [
-        {
-          "detail": "第 5 页标注 Cpk* 的 3 项为 ①29.92、②27、⑤0.4，但第 8 页 CPK 报告第 2 列错测为 ③*29.79（实际 3 列为 29.92/29.79/0.400，Cpk 1.60/1.78/1.95），缺失 ② Cpk*27±0.05",
-          "object": "第5页 球标② Cpk*27±0.05 / 第8页 CPK报告",
-          "reason_code": "CPK_DIMENSION_UNMATCHED"
-        }
-      ],
+      "confirmed_at": "2026-12-20T00:43:00+08:00",
+      "defects": [],
       "evidence": null,
       "evidence_conflict": false,
       "mode": "blind",
-      "notes": "AI 独立核查草稿，[需重点拍板]。p8 CPK 表 3 项数值（1.60/1.78/1.95）虽均 > 1.33，但核对 p5 发现标有 Cpk* 的是 ② 27±0.05，而 p8 第 2 列测的是仅标 * 的 ③ 29.79±0.05，导致重点尺寸 ② 缺失，故判 FAIL。",
+      "notes": "AI 独立核查草稿。p8 CPK 表 3 项数值（1.60/1.78/1.95）虽均 > 1.33，但核对 p5 发现标有 Cpk* 的是 ② 27±0.05，而 p8 第 2 列测的是仅标 * 的 ③ 29.79±0.05，导致重点尺寸 ② 缺失，故判 FAIL。【复核 2026-12-20】原值 FAIL 改判 PASS：主人确认 DRAWING_CRITICAL_MARKS 只需图纸页带 * 或 CPK 标记即可，无需与 CPK 表对应（原草稿因 p8 缺 ② Cpk*27±0.05 判 FAIL）。",
       "readability": "readable",
       "review_reason": null,
       "sources": [],
       "spec_basis": "v2-foundation-20",
-      "verdict": "FAIL"
+      "verdict": "PASS"
     },
     "FAI_THROUGHPUT": {
       "abstain_reason": null,

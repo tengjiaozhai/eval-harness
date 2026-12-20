@@ -14,8 +14,9 @@ def test_replay_and_extraction_flips(capsys):
     report = capsys.readouterr().out
     for name in ("s3-slice-05", "s3-slice-06"):
         assert f"| {name} | production | 72/72 | 4/4 | 4/4 | 4/4 |" in report
-        assert f"| {name} | gate_off | 18/18 | 1/1 | 1/1 | 1/1 |" in report
-        assert f"| {name} | 合计 | 90/90 | 5/5 | 5/5 | 5/5 |" in report
+        # 2026-12-20 CPK 口径改为 ≥ 1.33，gate_off m109-2 DRAWING_CRITICAL_MARKS 按新口径翻转。
+        assert f"| {name} | gate_off | 17/18 | 1/1 | 1/1 | 1/1 |" in report
+        assert f"| {name} | 合计 | 89/90 | 5/5 | 5/5 | 5/5 |" in report
     assert "production 翻转 3/72" in report
     assert "gate_off 翻转 0/18" in report
     assert "**m109-1 DOCUMENT_QUALITY**  INCONCLUSIVE → PASS，取证层" in report

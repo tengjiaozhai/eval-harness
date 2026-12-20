@@ -47,17 +47,23 @@
       "acceptable": null,
       "annotation_status": "confirmed",
       "applicable": true,
-      "confirmed_at": "2026-12-19T08:52:15.273Z",
-      "defects": [],
+      "confirmed_at": "2026-12-20T00:43:00+08:00",
+      "defects": [
+        {
+          "detail": "Excel 转 PDF 列宽过窄视觉裁掉末位「1」，呈现为 M411-CS7030-00。",
+          "object": "第9页",
+          "reason_code": "DOCUMENT_PART_NUMBER_MISMATCH"
+        }
+      ],
       "evidence": null,
       "evidence_conflict": false,
       "mode": "prefill",
-      "notes": "AI 核查草稿，[需重点拍板·与系统不一致]。系统报「第 9 页 M411-CS7030-00（OCR）」：经核查 p9 PDF 原生文本层完整为 M411-CS7030-001，但 Excel 转 PDF 列宽过窄在视觉上裁掉了末位「1」导致 OCR 误读。其余页面均一致，属排版截断非填错料号，暂判 PASS（若视觉缺位也视为不合格请改 FAIL）。",
+      "notes": "AI 核查草稿。系统报「第 9 页 M411-CS7030-00（OCR）」：经核查 p9 PDF 原生文本层完整为 M411-CS7030-001，但 Excel 转 PDF 列宽过窄在视觉上裁掉了末位「1」导致 OCR 误读。其余页面均一致，属排版截断非填错料号，暂判 PASS（若视觉缺位也视为不合格请改 FAIL）。【复核 2026-12-20】原值 PASS 改判 FAIL：主人确认视觉缺位（截断为 -00）按 FAIL 判定。",
       "readability": "readable",
       "review_reason": null,
       "sources": [],
       "spec_basis": "v2-foundation-20",
-      "verdict": "PASS"
+      "verdict": "FAIL"
     },
     "DOCUMENT_QUALITY": {
       "abstain_reason": null,
@@ -115,12 +121,12 @@
       "acceptable": null,
       "annotation_status": "confirmed",
       "applicable": true,
-      "confirmed_at": "2026-12-19T08:52:16.223Z",
+      "confirmed_at": "2026-12-20T00:36:00+08:00",
       "defects": [],
       "evidence": null,
       "evidence_conflict": true,
       "mode": "blind",
-      "notes": "AI 独立核查草稿，[需重点拍板]。第 9–16 页全尺寸报告覆盖 2–11、13–193 全部线性/孔径尺寸，所有样本均未超差（max 100%）；但表内跳过球标 ① 与 ⑫（p6 为两处平面度 ≤0.25mm）。参照 m715/n706 黄金口径暂判 INCONCLUSIVE（证据冲突）；若平面度不要求入全尺寸表请改判 PASS，若算漏测请改 FAIL。",
+      "notes": "AI 独立核查草稿。第 9–16 页全尺寸报告覆盖 2–11、13–193 全部线性/孔径尺寸，所有样本均未超差（max 100%）；但表内跳过球标 ① 与 ⑫（p6 为两处平面度 ≤0.25mm）。参照 m715/n706 黄金口径暂判 INCONCLUSIVE（证据冲突）；若平面度不要求入全尺寸表请改判 PASS，若算漏测请改 FAIL。【复核 2026-12-20】主人确认维持 INCONCLUSIVE。",
       "readability": "readable",
       "review_reason": null,
       "sources": [],

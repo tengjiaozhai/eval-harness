@@ -30,17 +30,23 @@
       "acceptable": null,
       "annotation_status": "confirmed",
       "applicable": true,
-      "confirmed_at": "2026-12-19T08:48:25.524Z",
-      "defects": [],
+      "confirmed_at": "2026-12-20T00:43:00+08:00",
+      "defects": [
+        {
+          "detail": "供应商自用 PE 袋图号 3.37R.02129H 与 P101-CRY020-000 不一致。",
+          "object": "第17页 PE袋图纸",
+          "reason_code": "DOCUMENT_PART_NUMBER_MISMATCH"
+        }
+      ],
       "evidence": null,
       "evidence_conflict": false,
       "mode": "prefill",
-      "notes": "AI 核查草稿，[需重点拍板·与系统不一致]。第 1、17（外箱标签）、22 页料号均为 P101-CRY020-000。系统报第 17 页「3.37R.02129H（OCR）」不一致，经目视核查第 17 页上半部是供应商（江苏辰阳电子）自用包材「PE袋」图纸，3.37R.02129H 为供应商 PE 袋内部图号，非天珑成品料号，故暂判 PASS；若业务口径将此类包材图号也视为料号违规，请改判 FAIL。",
+      "notes": "AI 核查草稿。第 1、17（外箱标签）、22 页料号均为 P101-CRY020-000。系统报第 17 页「3.37R.02129H（OCR）」不一致，经目视核查第 17 页上半部是供应商（江苏辰阳电子）自用包材「PE袋」图纸，3.37R.02129H 为供应商 PE 袋内部图号，非天珑成品料号，故暂判 PASS；若业务口径将此类包材图号也视为料号违规，请改判 FAIL。【复核 2026-12-20】原值 PASS 改判 FAIL：主人确认供应商包材图号不一致按 FAIL 判定。",
       "readability": "readable",
       "review_reason": null,
       "sources": [],
       "spec_basis": "v2-foundation-20",
-      "verdict": "PASS"
+      "verdict": "FAIL"
     },
     "DOCUMENT_QUALITY": {
       "abstain_reason": null,

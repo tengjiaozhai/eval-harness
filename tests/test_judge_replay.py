@@ -28,7 +28,15 @@ def replayed_cases():
     if not RUN.is_dir():
         pytest.skip(f"需要本地保存的 {RUN.relative_to(ROOT)}")
     records, judged, mismatches, skipped = replay(RUN)
-    assert not mismatches
+    # 2026-12-20 主人更新 CPK 口径为 ≥ 1.33（且去掉 2–4 步），s3-slice-05 中唯一预期差异为 m109-2。
+    assert {
+        k: ((v[0][0], v[0][1]), (v[1][0].value, v[1][1])) for k, v in mismatches.items()
+    } == {
+        ("gate_off", "m109-2", CPK): (
+            ("FAIL", "CPK_VALUE_BELOW_THRESHOLD"),
+            ("PASS", "DRAWING_CRITICAL_MARKS_VALID"),
+        )
+    }
     assert (len(judged), skipped) == (90, 20)
     return records
 
@@ -91,7 +99,7 @@ def test_cpk_boundary_and_passing_control(
     assert dimension.values == [original_cpk]
     for value, status, reason in (
         (1.34, "PASS", "DRAWING_CRITICAL_MARKS_VALID"),
-        (1.33, "FAIL", "CPK_VALUE_BELOW_THRESHOLD"),
+        (1.33, "PASS", "DRAWING_CRITICAL_MARKS_VALID"),
         (1.32, "FAIL", "CPK_VALUE_BELOW_THRESHOLD"),
     ):
         dimension.values = [value]
@@ -106,16 +114,16 @@ def test_cpk_boundary_and_passing_control(
 
 
 def test_cpk_gate_off_flip_and_failing_control(replayed_cases, goldens):
-    # M109(2) 的生产轨被 gate 拦下。诊断轨只有尺寸 3 的数值未达标。
+    # M109(2) 的生产轨被 gate 拦下。诊断轨尺寸 3 的 Cpk=1.33，按 2026-12-20 新口径 ≥ 1.33 达标。
     record = replayed_cases["m109-2"]
     track = "gate_off"
     facts = restore(_observation(record, track, CPK))
     _assert_score(
         _score_replay(record, goldens, track, CPK, facts),
-        "FAIL",
-        "CPK_VALUE_BELOW_THRESHOLD",
+        "PASS",
+        "DRAWING_CRITICAL_MARKS_VALID",
         correct=True,
-        expected="FAIL",
+        expected="PASS",
     )
     dimension = next(
         fact for fact in facts.matched_dimensions if fact.dimension_id == "3"
@@ -132,10 +140,11 @@ def test_cpk_gate_off_flip_and_failing_control(replayed_cases, goldens):
             point,
             status,
             reason,
-            correct=status == "FAIL",
-            expected="FAIL",
+            correct=status == "PASS",
+            expected="PASS",
+            false_alarm=status == "FAIL",
         )
-        assert point["miss"] is (status == "PASS")
+        assert point["miss"] is False
 
 
 def test_rohs_cutoff_and_valid_control(replayed_cases, goldens):

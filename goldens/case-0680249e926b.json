@@ -30,17 +30,23 @@
       "acceptable": null,
       "annotation_status": "confirmed",
       "applicable": true,
-      "confirmed_at": "2026-12-19T08:38:42.240Z",
-      "defects": [],
+      "confirmed_at": "2026-12-20T00:43:00+08:00",
+      "defects": [
+        {
+          "detail": "同时列出多色共用料号 M109-CNQ400-000、M109-CNQ401-000、M109-CNQ402-000。",
+          "object": "第4页 2D图纸右下角标题栏",
+          "reason_code": "DOCUMENT_PART_NUMBER_MISMATCH"
+        }
+      ],
       "evidence": null,
       "evidence_conflict": false,
       "mode": "prefill",
-      "notes": "AI 预填草稿，[需重点拍板]。第 1、5、6 页料号均为 M109-CNQ400-000（保留你已填的 PASS 草稿）；但第 4 页 2D 图纸右下角标题栏同时列出多色共用料号 M109-CNQ400-000、M109-CNQ401-000、M109-CNQ402-000，请拍板多色共用原图是否按豁免判 PASS，还是严格判 FAIL。",
+      "notes": "AI 预填草稿。第 1、5、6 页料号均为 M109-CNQ400-000（保留你已填的 PASS 草稿）；但第 4 页 2D 图纸右下角标题栏同时列出多色共用料号 M109-CNQ400-000、M109-CNQ401-000、M109-CNQ402-000，请拍板多色共用原图是否按豁免判 PASS，还是严格判 FAIL。【复核 2026-12-20】原值 PASS 改判 FAIL：主人确认多色共用原图并列多个料号按不一致判 FAIL。",
       "readability": "readable",
       "review_reason": null,
       "sources": [],
       "spec_basis": "v2-foundation-20",
-      "verdict": "PASS"
+      "verdict": "FAIL"
     },
     "DOCUMENT_QUALITY": {
       "abstain_reason": null,
@@ -64,7 +70,7 @@
       "acceptable": null,
       "annotation_status": "confirmed",
       "applicable": true,
-      "confirmed_at": "2026-12-19T08:39:13.457Z",
+      "confirmed_at": "2026-12-20T00:36:00+08:00",
       "defects": [
         {
           "detail": "图纸标题为「TN-FR-AE804-光辉版-白-前壳」（白），底部颜色列写「哑光金色前壳 / silk white方向盘真皮」（多出哑光金色，且与封面「浅金色/贴紫皮」亦冲突）；图上仅黄/红工艺示意色块",
@@ -75,7 +81,7 @@
       "evidence": null,
       "evidence_conflict": false,
       "mode": "prefill",
-      "notes": "AI 核查草稿，[需重点拍板]。注意系统报 DRAWING_COLOR_MISSING 有误（第 3 页颜色列实际清晰可读，并非缺失）。按 rules.py 优先比对标题颜色口径：标题仅写「白」，颜色列写「哑光金色前壳 + silk white方向盘真皮」，两者不完全一致（且封面描述为「贴紫皮」）；若业务认可 silk white 对应标题「白-前壳」可改判 PASS。",
+      "notes": "AI 核查草稿。注意系统报 DRAWING_COLOR_MISSING 有误（第 3 页颜色列实际清晰可读，并非缺失）。按 rules.py 优先比对标题颜色口径：标题仅写「白」，颜色列写「哑光金色前壳 + silk white方向盘真皮」，两者不完全一致（且封面描述为「贴紫皮」）；若业务认可 silk white 对应标题「白-前壳」可改判 PASS。【复核 2026-12-20】主人确认维持 FAIL。",
       "readability": "readable",
       "review_reason": null,
       "sources": [],

@@ -30,7 +30,7 @@
       "acceptable": null,
       "annotation_status": "confirmed",
       "applicable": true,
-      "confirmed_at": "2026-12-19T08:52:11.089Z",
+      "confirmed_at": "2026-12-20T00:36:00+08:00",
       "defects": [
         {
           "detail": "第 6 页 2D 图纸右下角物料编号清晰写为 M110-CNQ040-001，与文件名料号 M110-CNQ400-000 不一致",
@@ -41,7 +41,7 @@
       "evidence": null,
       "evidence_conflict": false,
       "mode": "prefill",
-      "notes": "AI 核查草稿，[需重点拍板·与系统不一致]。系统漏识第 6 页扫描图纸而误判 PASS；目视核查第 6 页右下角物料编号栏明确印着 M110-CNQ040-001（其余页面 p1/4/5/9/11/12/49 为 M110-CNQ400-000），属明确料号不一致，判 FAIL。",
+      "notes": "AI 核查草稿。系统漏识第 6 页扫描图纸而误判 PASS；目视核查第 6 页右下角物料编号栏明确印着 M110-CNQ040-001（其余页面 p1/4/5/9/11/12/49 为 M110-CNQ400-000），属明确料号不一致，判 FAIL。【复核 2026-12-20】主人确认维持 FAIL。",
       "readability": "readable",
       "review_reason": null,
       "sources": [],
@@ -70,23 +70,17 @@
       "acceptable": null,
       "annotation_status": "confirmed",
       "applicable": true,
-      "confirmed_at": "2026-12-19T08:52:11.489Z",
-      "defects": [
-        {
-          "detail": "第 6 页标有 *27±0.1、*41±0.1、*32±0.1、*1±0.05、*4.84±0.1、*Ø20.4±0.2、*2.3±0.05、*2-Ø1.2±0.03、*6±0.05、*9.6±0.05 等 10 项 * 重点尺寸，但第 11 页 CPK 报告仅测 3 项未加 * 外形尺寸（120.58/6.98/42.87，Cpk 2.91/1.93/2.99）且序号栏空白",
-          "object": "第6页带*号重点尺寸 / 第11页CPK报告",
-          "reason_code": "CPK_DIMENSION_UNMATCHED"
-        }
-      ],
+      "confirmed_at": "2026-12-20T00:36:00+08:00",
+      "defects": [],
       "evidence": null,
       "evidence_conflict": false,
       "mode": "blind",
-      "notes": "AI 独立核查草稿，[需重点拍板]。p6 技术要求 4.A 写「带星号的尺寸为重点检查尺寸，CPK 控制尺寸单独标识 \"CPK\" 且 CPK>1.33」，图上无 \"CPK\" 字样但有 10 项 * 尺寸未出现在 p11 CPK 报告中，暂判 FAIL；若仅按 \"CPK\" 标识判定且认可 p11 三项外形尺寸 Cpk 均 > 1.33，请改判 PASS。",
+      "notes": "AI 独立核查草稿。p6 技术要求 4.A 写「带星号的尺寸为重点检查尺寸，CPK 控制尺寸单独标识 \"CPK\" 且 CPK>1.33」，图上无 \"CPK\" 字样但有 10 项 * 尺寸未出现在 p11 CPK 报告中，暂判 FAIL；若仅按 \"CPK\" 标识判定且认可 p11 三项外形尺寸 Cpk 均 > 1.33，请改判 PASS。【复核 2026-12-20】原值 FAIL 改判 PASS：主人确认 DRAWING_CRITICAL_MARKS 只需图纸页带 * 或 CPK 标记即可，无需与 CPK 表对应（原草稿因 10 项 * 未入 p11 CPK 表暂判 FAIL）。",
       "readability": "readable",
       "review_reason": null,
       "sources": [],
       "spec_basis": "v2-foundation-20",
-      "verdict": "FAIL"
+      "verdict": "PASS"
     },
     "FILE_PART_NUMBER": {
       "abstain_reason": null,

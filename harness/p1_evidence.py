@@ -197,8 +197,21 @@ def main():
         config = json.loads((directory / "_run.json").read_text())["config"]
         print(name, "记录 HEAD", config["letter_auto_sha"], "src diff SHA-256", config["letter_auto_src_diff_sha256"])
         records, judged, mismatches, _ = replay(directory)
+        unexpected = {
+            k: v
+            for k, v in mismatches.items()
+            if not (
+                k == ("gate_off", "m109-2", "DRAWING_CRITICAL_MARKS")
+                and isinstance(v, tuple)
+                and len(v) == 2
+                and v[0] == ("FAIL", "CPK_VALUE_BELOW_THRESHOLD")
+                and (v[1][0].value, v[1][1]) == ("PASS", "DRAWING_CRITICAL_MARKS_VALID")
+            )
+        }
+        if unexpected:
+            raise SystemExit(f"{name} 原判或原因码不符：{unexpected}")
         if mismatches:
-            raise SystemExit(f"{name} 原判或原因码不符：{mismatches}")
+            print(name, f"已知规则口径变更（2026-12-20 CPK ≥ 1.33）：{mismatches}")
         for track, n in (("production", 4), ("gate_off", 1)):
             counts = Counter(r for t, _, r in judged if t == track and r in TOP3)
             if counts != dict.fromkeys(TOP3, n):

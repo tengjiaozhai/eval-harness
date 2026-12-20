@@ -30,17 +30,23 @@
       "acceptable": null,
       "annotation_status": "confirmed",
       "applicable": true,
-      "confirmed_at": "2026-12-19T09:18:31.659Z",
-      "defects": [],
+      "confirmed_at": "2026-12-20T00:43:00+08:00",
+      "defects": [
+        {
+          "detail": "含 AE817A / AE817A_MB_V0.40-NEW_PCB_20260605 及 SJES0Q0635148D0，与 N102-CQ6A00-000 不一致。",
+          "object": "第28–49页 项目号/供应商编号",
+          "reason_code": "DOCUMENT_PART_NUMBER_MISMATCH"
+        }
+      ],
       "evidence": null,
       "evidence_conflict": false,
       "mode": "prefill",
-      "notes": "AI 核查草稿，[需重点拍板·与系统不一致]。系统将 p28–49 的项目/PCB 型号「AE817A / AE817A_MB_V0.40-NEW_PCB_20260605」及供应商内部编号「SJES0Q0635148D0」误判为料号不一致；经核查全文所有天珑料号（p1/4/20/21/22/27/59/68）均为 N102-CQ6A00-000，应判 PASS。",
+      "notes": "AI 核查草稿。系统将 p28–49 的项目/PCB 型号「AE817A / AE817A_MB_V0.40-NEW_PCB_20260605」及供应商内部编号「SJES0Q0635148D0」误判为料号不一致；经核查全文所有天珑料号（p1/4/20/21/22/27/59/68）均为 N102-CQ6A00-000，应判 PASS。【复核 2026-12-20】原值 PASS 改判 FAIL：主人确认该批非成品料号也按不一致判 FAIL。",
       "readability": "readable",
       "review_reason": null,
       "sources": [],
       "spec_basis": "v2-foundation-20",
-      "verdict": "PASS"
+      "verdict": "FAIL"
     },
     "DOCUMENT_QUALITY": {
       "abstain_reason": null,
@@ -115,12 +121,12 @@
       "acceptable": null,
       "annotation_status": "confirmed",
       "applicable": true,
-      "confirmed_at": "2026-12-19T09:18:32.275Z",
+      "confirmed_at": "2026-12-20T00:36:00+08:00",
       "defects": [],
       "evidence": null,
       "evidence_conflict": false,
       "mode": "blind",
-      "notes": "AI 独立核查草稿，[需重点拍板]。FM-821 印章目标为封面（p1）、2D 图纸、产品材料宣告表（p59）：p1、p12（第八章「产品图纸」拼板图）、p59 三页均有清晰红色圆章「江西科翔电子科技有限公司 品质中心」；p13–19 属于独立的第九章「GBR图纸」（Gerber 层图）均无章。参照仅查正式产品图纸口径暂判 PASS；若要求 GBR 层逐页盖章，请改判 FAIL。",
+      "notes": "AI 独立核查草稿。FM-821 印章目标为封面（p1）、2D 图纸、产品材料宣告表（p59）：p1、p12（第八章「产品图纸」拼板图）、p59 三页均有清晰红色圆章「江西科翔电子科技有限公司 品质中心」；p13–19 属于独立的第九章「GBR图纸」（Gerber 层图）均无章。参照仅查正式产品图纸口径暂判 PASS；若要求 GBR 层逐页盖章，请改判 FAIL。【复核 2026-12-20】主人确认维持 PASS。",
       "readability": "readable",
       "review_reason": null,
       "sources": [],
