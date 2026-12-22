@@ -104,17 +104,28 @@
       "acceptable": null,
       "annotation_status": "confirmed",
       "applicable": true,
-      "confirmed_at": "2026-12-19T09:15:58.274Z",
-      "defects": [],
+      "confirmed_at": "2026-12-22T14:39:21+08:00",
+      "defects": [
+        {
+          "detail": "4 张全尺寸报告表「-TOL.」与「公差百分比(LOWER)」列均填写了负号：p15（-TOL. 24 行，LOWER 12 行，如 -0.20/-66%）、p18（24/17 行）、p38（24/17 行）、p58（22/20 行），违反 CRSZNJC-53 负号新规",
+          "object": "第15、18、38、58页 全尺寸测量报告",
+          "reason_code": "FULL_DIMENSION_TOLERANCE_SIGN_INVALID"
+        },
+        {
+          "detail": "p15–p66 共 52 页有效报告行普遍少于 5 个实测样本（p15–p17 4 穴报告仅填 4 个且 SAMPLE 5 留空，p18–p66 单穴子件报告多仅填 3 个且 SAMPLE 4–5 留空），违反 MIN_SAMPLES = 5 口径",
+          "object": "第15–66页 全尺寸测量报告",
+          "reason_code": "FULL_DIMENSION_SAMPLE_INVALID"
+        }
+      ],
       "evidence": null,
       "evidence_conflict": false,
       "mode": "blind",
-      "notes": "",
+      "notes": "【复核 2026-12-22】按 CRSZNJC-53 负号新规（letter-auto e22a872），原值 PASS 改判 FAIL。实核 p15/p18/p38/p58 四张全尺寸报告表的「-TOL.」与「公差百分比(LOWER)」列均含负号（另 p15 表头重复印出两个 M2-M1）；主人同步确认维持 MIN_SAMPLES = 5 硬口径（p15–p17 仅填 4 个、p18–p66 多填 3 个，已并入缺陷记录）。",
       "readability": "readable",
       "review_reason": null,
       "sources": [],
       "spec_basis": "v2-foundation-20",
-      "verdict": "PASS"
+      "verdict": "FAIL"
     },
     "REQUIRED_SEALS": {
       "abstain_reason": null,

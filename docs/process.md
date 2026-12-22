@@ -148,14 +148,14 @@
   | 准确率 | `2/9 (22.2%)` | **`5/9 (55.6%)`** |
   | Recall / 漏报 | `0/4` / `4` | **`3/4 (75.0%)` / `1`** |
   | 弃判 / `NOT_CHECKED` | `7` / `1` | **`4` / `0`** |
-  | 误报 | `0` | `1` *（`m109-cs9040-000` 新触发 `e22a872` 负号规则，旧黄金待重审）* |
+  | 误报 | `0` | `1` *（`m109-cs9040-000` 新触发 `e22a872` 负号规则，已于 2026-12-22 经主人复核改判 `FAIL` 并确认维持 `MIN_SAMPLES = 5`）* |
   | F16 `drawing_dimensions` (`D/W/L/I`) | `0/37 (0.0%)` · `0/35/0/2` | **`31/34 (91.2%)` · `31/0/0/3`** |
   | `W(fence)` / `transport` | `35` / `4` | **`0`** / **`1`** |
 
   - **3/3 原 `JUDGED` 漏报全部精准恢复**：`m109-1` → `FAIL/FULL_DIMENSION_SPEC_MISMATCH`、`m721-cq5000-003` → `FAIL/FULL_DIMENSION_SAMPLE_INVALID`（精确第 2、5、11、12、13 行）、`m110-cnq400-000` → `FAIL/FULL_DIMENSION_SAMPLE_OUT_OF_RANGE`（p9 行 17/20 `3.032`、p10 行 2 `2.332`、p10 行 29 `31.382`，原生解析行数 `28 → 61`）。
   - **3/3 原报告页超时/截断全部恢复 `JUDGED`**：`m109-cn5040`（62 行）、`m111-cn5030`（100 行）、`m411-cn5027`（47 行），现均按 `e22a872` 新规则报 `FAIL/FULL_DIMENSION_TOLERANCE_SIGN_INVALID`；`p101-cry020-000` 报告行 `0 → 16`。
   - **单测与回放**：`letter-auto` `test_v2_full_dimension_report.py` + `test_v2_vision_client.py` `110/110` 通过（含更新 2 处样本与规格不自洽的旧夹具）；`eval-harness` `83/83` 通过。
-  - **验证边界与残留项**：① 本轮按用户指令固定 `MINERU_ENGINE=local`（`ocr`/`advanced`），与 `baseline-26-v1`（`cloud`/`vlm`）存在 OCR 引擎差异；② `m109-cs9040-000` 的黄金（`PASS`）早于 `e22a872`（`CRSZNJC-53` 负号规则），需确认是否按新口径改判；③ 超密 CAD `drawing` 页仍有 `3 I`（`8192` 截断）+ `1 transport`（`120s` 超时）；④ `p101`/`n102`/`n706` 仍受辅助未编号尺寸或 `±` 误读影响。
+  - **验证边界与残留项**：① 本轮按用户指令固定 `MINERU_ENGINE=local`（`ocr`/`advanced`），与 `baseline-26-v1`（`cloud`/`vlm`）存在 OCR 引擎差异；② `m109-cs9040-000` 的黄金（原 `PASS`）早于 `e22a872`（`CRSZNJC-53` 负号规则），已于 2026-12-22 经主人复核改判 `FAIL` 并确认维持 `MIN_SAMPLES = 5`；③ 超密 CAD `drawing` 页仍有 `3 I`（`8192` 截断）+ `1 transport`（`120s` 超时）；④ `p101`/`n102`/`n706` 仍受辅助未编号尺寸或 `±` 误读影响。
   - **第 2 轮收口（`fdr-fix-v2` + `fdr-fix-v2-m601`）**：
     - **改动**：`dimension_report.py` 支持空格分隔非对称公差（`46.80 +0.50 -0.50`，须带显式符号防误配）、`classify_sample` 单值全匹配（拒 `166.47*7 8.53*10.6 1mm` 复合串）、同规格 `k-to-k` 对称等价组配对（含无公差图纸尺寸同唯一报告范围组）、提取 `_is_footer_sentinel_row` 同时排除 `sample_invalid` 与 `extra_row`，并新增 `not valid_rows` 禁判 `PASS` 安全闸门；`vision_dimension_extract.md` 提示不要输出空白预置行与 `END`、保持单一实测值原样抄录。
     - **结果（Recall `3/4 → 4/4 (100%)`，F16 `direct_http` `16/16 = 100.0%` D）**：
@@ -163,6 +163,14 @@
       - `p101-cry020-000`：`fdr-fix-v1` 回放 **`16/16` 报告行全配对（`extra: 16→0`、`unmatched: 20→4`）**；`m411-cph021-001` 在线 **`unmatched=0 extra=0`**（仅剩 2 个 `M2` 螺纹孔缺失待人工确认）；`n102-cq6a00-000` 在线 `unmatched: 17→11`、`extra: 10→7`。
       - **工程教训（实测抓到的 2 个反例）**：① 首版 Prompt 让模型跳过横向 `Nominal/Upper/Lower Limit` 元信息行后，`m601` 变 `0 dims / 0 rows` 竟然误判 `PASS`——已补 `not valid_rows` 安全闸门并撤回删行提示；② `fdr-fix-v2` 中 `p101` 单次读图把 `1.00±0.1` 误读成 `1±1`，引发 1 次瞬态 `SPEC_MISMATCH` 误报，凸显 E1 单次视觉抽样的抖动风险。
     - **验证**：`letter-auto` `test_v2_full_dimension_report.py` + `test_v2_vision_client.py` `114/114`、`eval-harness` `83/83`。
+  - **第 3 轮收口（`fdr-fix-v3`，已验证到达确定性优化收益边界）**：
+    - **改动**：`dimension_report.py` 新增 `_is_fastener_spec` 排除紧固件规格（`M2*3`/`M2×3`），抽出 `_match_dimension_subset` 并在 `≥5` 个带编号应测尺寸与报告全部常规行 100% 配对时忽略未编号辅助尺寸；`vision_dimension_extract.md` 强化 `drawing` 球标优先、小数点与公差符号核对及 `M2*3` 归 `reference`。
+    - **结果（全 16 份已确认口径汇总：Recall `4/4 = 100%`，`fdr-fix-v3` F16 `direct_http` `7/7 = 100%` D）**：
+      - **`m411-cph021-001`（`PASS`）**：在线 `fdr-fix-v3` **`PASS / FULL_DIMENSION_VALID`（`unmatched=0 extra=0`）**；`m725-cnm000-002`（`PASS`）在线稳定 **`PASS`**。
+      - **`p101-cry020-000`（`PASS`）**：`fdr-fix-v1` 离线回放 **`PASS / FULL_DIMENSION_VALID`（`unmatched=0 extra=0`）**，但在线 `fdr-fix-v2` 与 `fdr-fix-v3` 连续两次把 `1.00±0.1` 稳定误读成 `1±1` 触发 `SPEC_MISMATCH`（且 `fdr-fix-v3` 中 `drawing` 通道把 `p15` 报告页也抽出了 16 条，致 `dims: 21→37`）。
+      - **`n402-crp000-020`（`PASS`）**：在线仍仅抽到 17 个无编号辅助尺寸（漏抽 18 个球标尺寸），维持 `INCONCLUSIVE`。
+      - **全 16 份最新状态估算**（离线回放 + 在线最新，含 2026-12-22 主人按 CRSZNJC-53 负号新规 + 维持 `MIN_SAMPLES = 5` 将 `m109-cs9040-000` 改判 `FAIL` 后的校准口径）：Recall **`5/5 (100%)`**、误报 **`0`**（`fdr-fix-v1` 9 份口径校准后 `6/9`，第 2 轮口径 `7/9`）、稳定命中 **`12/16 (75.0%)`**（`p101` 离线回放口径 **`13/16 = 81.3%`**）。剩余瓶颈（`p101` `1±1`、`n402` 漏抽球标、`p237`、`n102`）已属单页 3200px 视觉读取上限，建议停止继续堆砌规则补丁，转向 Top 3。
+    - **验证**：`letter-auto` `test_v2_full_dimension_report.py` + `test_v2_vision_client.py` `116/116`、`eval-harness` `83/83`、`fdr-fix-v3` 4 份在线 `exit 0`（`direct_http` 跨 `v2+v3` 累计 `23/23 = 100.0%` D）。
 
 ---
 
