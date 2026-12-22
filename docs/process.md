@@ -155,7 +155,14 @@
   - **3/3 原 `JUDGED` 漏报全部精准恢复**：`m109-1` → `FAIL/FULL_DIMENSION_SPEC_MISMATCH`、`m721-cq5000-003` → `FAIL/FULL_DIMENSION_SAMPLE_INVALID`（精确第 2、5、11、12、13 行）、`m110-cnq400-000` → `FAIL/FULL_DIMENSION_SAMPLE_OUT_OF_RANGE`（p9 行 17/20 `3.032`、p10 行 2 `2.332`、p10 行 29 `31.382`，原生解析行数 `28 → 61`）。
   - **3/3 原报告页超时/截断全部恢复 `JUDGED`**：`m109-cn5040`（62 行）、`m111-cn5030`（100 行）、`m411-cn5027`（47 行），现均按 `e22a872` 新规则报 `FAIL/FULL_DIMENSION_TOLERANCE_SIGN_INVALID`；`p101-cry020-000` 报告行 `0 → 16`。
   - **单测与回放**：`letter-auto` `test_v2_full_dimension_report.py` + `test_v2_vision_client.py` `110/110` 通过（含更新 2 处样本与规格不自洽的旧夹具）；`eval-harness` `83/83` 通过。
-  - **验证边界与残留项**：① 本轮按用户指令固定 `MINERU_ENGINE=local`（`ocr`/`advanced`），与 `baseline-26-v1`（`cloud`/`vlm`）存在 OCR 引擎差异；② `m109-cs9040-000` 的黄金（`PASS`）早于 `e22a872`（`CRSZNJC-53` 负号规则），需确认是否按新口径改判；③ 残留 `1` 漏报为 `m601-cq3100-003`（供应商转置表格，将 `Nominal/+Tol/-Tol/Upper/Lower` 作为行且无 `Sample 1–5`）；④ 超密 CAD `drawing` 页仍有 `3 I`（`8192` 截断）+ `1 transport`（`120s` 超时）；⑤ `p101`/`n102`/`n706` 仍因辅助未编号尺寸或 `±` 误读落入 `INCONCLUSIVE`。
+  - **验证边界与残留项**：① 本轮按用户指令固定 `MINERU_ENGINE=local`（`ocr`/`advanced`），与 `baseline-26-v1`（`cloud`/`vlm`）存在 OCR 引擎差异；② `m109-cs9040-000` 的黄金（`PASS`）早于 `e22a872`（`CRSZNJC-53` 负号规则），需确认是否按新口径改判；③ 超密 CAD `drawing` 页仍有 `3 I`（`8192` 截断）+ `1 transport`（`120s` 超时）；④ `p101`/`n102`/`n706` 仍受辅助未编号尺寸或 `±` 误读影响。
+  - **第 2 轮收口（`fdr-fix-v2` + `fdr-fix-v2-m601`）**：
+    - **改动**：`dimension_report.py` 支持空格分隔非对称公差（`46.80 +0.50 -0.50`，须带显式符号防误配）、`classify_sample` 单值全匹配（拒 `166.47*7 8.53*10.6 1mm` 复合串）、同规格 `k-to-k` 对称等价组配对（含无公差图纸尺寸同唯一报告范围组）、提取 `_is_footer_sentinel_row` 同时排除 `sample_invalid` 与 `extra_row`，并新增 `not valid_rows` 禁判 `PASS` 安全闸门；`vision_dimension_extract.md` 提示不要输出空白预置行与 `END`、保持单一实测值原样抄录。
+    - **结果（Recall `3/4 → 4/4 (100%)`，F16 `direct_http` `16/16 = 100.0%` D）**：
+      - 同 9 份计分口径（`fdr-fix-v1` 回放 + `m601` 在线复验）：**准确率 `5/9 → 6/9 (66.7%)`、Recall `3/4 → 4/4 (100.0%)`、漏报 `1 → 0`**（`m601-cq3100-003` 在线复验稳定报 `FAIL/FULL_DIMENSION_SAMPLE_INVALID`）。
+      - `p101-cry020-000`：`fdr-fix-v1` 回放 **`16/16` 报告行全配对（`extra: 16→0`、`unmatched: 20→4`）**；`m411-cph021-001` 在线 **`unmatched=0 extra=0`**（仅剩 2 个 `M2` 螺纹孔缺失待人工确认）；`n102-cq6a00-000` 在线 `unmatched: 17→11`、`extra: 10→7`。
+      - **工程教训（实测抓到的 2 个反例）**：① 首版 Prompt 让模型跳过横向 `Nominal/Upper/Lower Limit` 元信息行后，`m601` 变 `0 dims / 0 rows` 竟然误判 `PASS`——已补 `not valid_rows` 安全闸门并撤回删行提示；② `fdr-fix-v2` 中 `p101` 单次读图把 `1.00±0.1` 误读成 `1±1`，引发 1 次瞬态 `SPEC_MISMATCH` 误报，凸显 E1 单次视觉抽样的抖动风险。
+    - **验证**：`letter-auto` `test_v2_full_dimension_report.py` + `test_v2_vision_client.py` `114/114`、`eval-harness` `83/83`。
 
 ---
 
