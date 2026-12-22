@@ -352,7 +352,7 @@
 
 ---
 
-## Top 6：F16 契约与长尾规则（高 ROI 小手术 — 已完成前 3 项，`reliability_report` 待单开）
+## Top 6：F16 契约与长尾规则（高 ROI 小手术 — 全部 4 项已收口，`reliability_report` 待提交）
 
 - **S / T / C**：
   - `signature_region`（`sdk_extract`）：23 次调用中 **`16 W(envelope) / 6 D / 1 I(so_rejected)`** — **70%** 被 `CoverSignaturesObservation` json-string 套壳。
@@ -363,13 +363,18 @@
   1. `signature_region` 的 `CoverSignaturesObservation` 套壳能否用 Prompt 收紧直接消除（对比 `cover_identity` 13/13 全 `D`）？*（已验证：部分缓解，同 6 份 `D` 由 `1/6` 升至 `3/6`，但仍有 `3/6` 落 `W(envelope)`，说明嵌套数组 `$ref` Schema + 网关仍有 `json-string` 包装偏好。）*
   2. `m110-cq3102-010` 标题已抽出为何 `title_color=null`？*（已查清：`probes.py` 的 `_DRAWING_TITLE_PREFIX` 写死了 `TN-FR-`，不认 `TN-A77-`。）*
   3. `m715`、`n205-csa000` 为何读出 `FM-821` 却漏 `V2.3`？*（已查清：渲染封面原图核实未裁切，两份 `V2.3` 均与 `FM-821` 相隔较远且呈浅灰色细体、`n205` 还叠加了蓝章；旧 Prompt 误写「紧邻」。）*
-  4. `reliability_report` 的 3 次 `so_rejected` 具体是 `json_parse` 还是 `schema_mismatch`？*（仍待后续单开任务加日志核查，并排查 `p104` p44 原生表预填与补黄金。）*
-- **A（Action / 方案 A 最小改动，未提交）**：
+  4. `reliability_report` 的 3 次 `so_rejected` 具体是 `json_parse` 还是 `schema_mismatch`？*（已查清：补本地警告日志后于 `rel-fix-v1` `p101` 直接捕获 `json_parse=1, schema_mismatch=0`——模型写 ~3.8KB 大 JSON 时语法写坏，非 schema 不符；去掉每行无用 `bbox` 后，`rel-fix-v2` 4/4 全 `D`。）*
+- **A（Action / 前 3 项已提交于 `6e4364f`，`reliability_report` 本轮改动未提交）**：
   1. **`DRAWING_COLOR_DESCRIPTION`**（`probes.py`、`color_drawing.md`）：`_DRAWING_TITLE_PREFIX` 放宽为 `r"\bTN\s*-\s*(?:FR|[A-Z]\d+)\s*-\s*[A-Z0-9]+"`（保留后续品名锚点防误匹配）；`color_drawing.md` 禁包壳与代码围栏。
   2. **`COVER_TEMPLATE_IDENTITY`**（`probes.py`、`cover_identity_vision.md`）：视觉裁剪渲染由 `Matrix(2, 2)` 升至 `Matrix(3, 3)`；Prompt 去掉「紧邻」，明确 `FM-xxx` 右侧可能留有较大空白、版本号可能浅灰细体或被印章轻度叠压，并禁包壳/围栏。
   3. **`signature_region`**（`signature_region.md`）：显式禁止包进 `CoverSignaturesObservation`、`_raw`、`arguments` 或 JSON 字符串及代码围栏。
-  4. **`reliability_report`**：按方案 A 本轮未改业务代码，留作单独小任务。
-- **R（Result / `top6-fix-v1` 6 份定向复验 vs `baseline-26-v1`）**：
+  4. **`reliability_report` R1–R4 + 第 2 轮收口**（`rules.py`、`probes.py`、`sections.py`、`reliability_report.md`、`agent_runtime.py`、`test_v2_reliability_report.py`、`test_v2_reliability_prefill.py`）：
+     - **结果词口径（主人拍板）**：`_PASS_TERMS` 新增 `"acc"`（同步保留工作区已有 `测试OK` 改动并纳入 `test_v2_reliability_report.py`），`_FAIL_TERMS` 新增 `"rej"`、`"ongoing"`、`"进行中"`、`"测试中"`；
+     - **防 62 页扫描附页撑爆（`probes.py`）**：`_trim_reliability_prefill_pages` 在长窗口（`>12` 页）遇到汇总总表后的「见附页测试报告」或连续低文本扫描页时截断预填，只保留前导汇总页与附页封面提示（`p104` `65→3` 页，不设 `allowed_pages`）；
+     - **报告别名补齐（`sections.py`）**：`"可靠性测试报告"` 追加 `"表面处理测试结果报告单"` / `"表面处理测试报告"`，直接定位 `m411-cn5027` p17，不再回退目录页盲搜 15 轮；
+     - **Prompt 收紧（`reliability_report.md`）**：判定列（`判定 / Judgement / 结论`）优先于描述列（`结果 / Result`）；同页多表必全抽、连续单项目子报告必全抽、仅前导汇总总表后遇附页封面才停止；逐行如实记录空白严禁借用表尾总评；`bbox` 填 `null` 减载荷且禁外层包壳；
+     - **可观测性（`agent_runtime.py`）**：主循环与重试循环遇 `sdk_tool_errors` 时用 `logger.warning` 输出 `json_parse` / `schema_mismatch` 计数与 200 字符截断原文。
+- **R（Result / `top6-fix-v1` + `rel-fix-v1` + `rel-fix-v2` vs `baseline-26-v1`）**：
 
   | 子项 / 用例 | 基线 (`baseline-26-v1`，`cloud`/`vlm`) | **`top6-fix-v1`（`local`/`ocr`/`advanced`）** | 关键证据 |
   | --- | --- | --- | --- |
@@ -379,5 +384,14 @@
   | `COVER_TEMPLATE_IDENTITY` · `m411-cs7030-001` | `PASS`（`D`） | **`PASS`（`D`）** | 稳定无回归（`FM-821 V2.3`） |
   | `signature_region`（同 6 份 F16） | `1 D / 4 W(envelope) / 1 I(so_rejected)` | **`3 D / 3 W(envelope) / 0 I`** | `m109-1` `I→D`、`m110`/`m411` `W→D`、`0` 重试；残留 `m715`/`n205`/`p101` 键名 `parameters`/`SignatureSlotObservation`/`signature_observations` |
 
-  - **单测验证**：`letter-auto` 6 个相关测试文件 `86/86` 通过；`eval-harness` `83/83` 通过。
-  - **验证边界**：① 本轮 `top6-fix-v1` 使用 `MINERU_ENGINE=local`，与基线 `cloud`/`vlm` 存在 OCR 引擎差异（其中 `n205-csa000` 实际走了视觉分支验证新 Prompt + `3x` 渲染）；② `signature_region` 仅靠 Prompt 无法 100% 根治嵌套数组 schema 的 `json-string` 套壳，靠解包兜底 `100%` 免重开；③ `reliability_report` 尚未处理；④ `m109-cnq400-000` `expected_colors` 解析噪声留作后续观察。
+  **`reliability_report` 10 份定向验收（合并 `rel-fix-v1` 6 份 + `rel-fix-v2` 4 份 vs `baseline-26-v1`）**：
+
+  | 指标（10 份定向验收） | `baseline-26-v1` | **`rel-fix-v1` + `rel-fix-v2`** |
+  | --- | --- | --- |
+  | 预期结果命中 | `4/10 (40.0%)` | **`10/10 (100.0%)`** |
+  | `NOT_CHECKED` / `INCONCLUSIVE` | `1` / `5` | **`0` / `0`** |
+  | F16 首答 `D`（`I(so_rejected)` / `unknown`） | `6/10`（`3 I` / `1 unknown`） | **`10/10 (100.0%)`**（`0 I` / `0 unknown`） |
+
+  - 逐条结果：`p104-cqz000-000` `SDK_ERROR → FAIL`（31.4s，p44–45 共 61 行命中第 25 行 `Ongoing`，`D`）；`m109-cn5040` `INC → PASS`（p16 `判定 / Judgement`，6 行，`D`）；`m411-cn5027` `INC → PASS`（41.5s，p17 `判 定 / Judgement`，6 行，`D`）；`n102-cq6a00-000` `INC → PASS`（p27 全 `ACC`，22 行，`D`）；`n205-csa000` `INC → PASS`（p12–14，6 行，`D`）；`n205-csa001` `INC → PASS`（p12–14，7 行，`D`）；`m725` / `n706` 保持 `PASS`（均 `I→D`）；`p101-cry020-000` 保持 `FAIL / RELIABILITY_RESULT_BLANK`（p18–21 末行空白，`D`）；`m109-cs9040-000` 保持 `FAIL / RELIABILITY_RESULT_FAIL`（p103 上下两表共 13 行，第 12 行 `NG`，`D`）。
+  - **单测验证**：`top6-fix-v1` 前 3 项 `86/86`；本轮 `reliability_report` 6 个相关测试文件 **`101 passed, 2 skipped`**（此前含 `test_v2_extract_observability.py` 亦全过）；`eval-harness` `83/83` 通过。
+  - **验证边界**：① 本轮使用 `MINERU_ENGINE=local`，与基线 `cloud`/`vlm` 存在 OCR 引擎差异；② `RELIABILITY_REPORT` 26 份中目前仅 `m725-cnm000-002` 有确认黄金，其余 9 份复验预期基于本轮原 PDF 核实与用户拍板口径（`ACC/REJ`、`Ongoing→FAIL`）；③ `rel-fix-v1` 中 `p101` 曾偶发 `json_parse=1`（`rel-fix-v2` 变 `D`），后续全量回归需继续观察大表 `deepseek-v4.1-flash-1017` 的 JSON 稳定性；④ `signature_region` 仅靠 Prompt 无法 100% 根治嵌套数组 schema 的 `json-string` 套壳，靠解包兜底 `100%` 免重开。⑤ 原 `field-reports/2026-12-21-N205-CSA001-000-RELIABILITY_REPORT.md` 对应的 `test_v2_reliability_report.py` 已一并纳入验证收口。
