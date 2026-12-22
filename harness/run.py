@@ -8,6 +8,7 @@
 运行配置（D8、D69g）在此显式固定并写入 _run.json：
   - LETTER_AUTO_DISABLED_RULES 绑定为生产的停用清单（F5），必须在导入 letter_auto 之前设置，
     因为停用集合是进程级缓存。
+  - MINERU_ENGINE 固定为 local，不依赖本机 .env。
   - accepted_at 逐份取 manifest（D54）。
   - document_ref 用生产同款的 doc_<uuid>（D37）。
 直接调用 run_inspection，不经过 batch/server，因此不写生产历史库，也不创建 Langfuse 客户端。
@@ -17,9 +18,11 @@ from __future__ import annotations
 
 import os
 
-# 顺序敏感：必须在导入 letter_auto 之前固定停用规则。
+# 顺序敏感：必须在导入 letter_auto 之前固定停用规则与 OCR 引擎。
 PROD_DISABLED_RULES = "PAGE_SEQUENCE,ALL_CAVITIES_COVERED"
 os.environ["LETTER_AUTO_DISABLED_RULES"] = PROD_DISABLED_RULES
+PROD_MINERU_ENGINE = "local"
+os.environ["MINERU_ENGINE"] = PROD_MINERU_ENGINE
 
 import argparse  # noqa: E402
 import asyncio  # noqa: E402

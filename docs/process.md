@@ -125,11 +125,37 @@
     - `m109-1`（漏报，DIM 57/58 公差不符被吞成 `INCONCLUSIVE`）、`m721-cq5000-003`（漏报，p7 有 5 行空样本被吞成 `INCONCLUSIVE`）、`m110-cnq400-000`（漏报，DIM 16/23 超差 3.032/2.332 且首行公称值不符被吞成 `INCONCLUSIVE`）、`m601-cq3100-003`（漏报，`NOT_CHECKED / timeout`）。
     - 系统报错集中于三类：① 公差解析失败（如 `150.00+0.075`、`31.370/-0.06`）；② 可测尺寸误判为“倒角/孔标注不可测”（`2.6`、`7.2`、`0.3`、`8-∅3.8`、`C0.2 max`）；③ 序号重排/主子多图导致整表“找不到对应”。
   - **F16 契约层**：`direct_http` 全部 **5 次 `transport`**（`m111-cn5030` p7/p10、`m411-cs7030-001` p6、`m601-cq3100-003` p3、`m411-cn5027` p9）和 **2 次 `I`**（`m109-cn5040` p7/p10，日志已证实 `output_tokens=8192` 截断无 JSON）全部落在这里；另外 `51/51` 次成功 `W` 全是 **`fence`（Markdown 代码围栏）**。
-- **Q（核心疑问与证据缺口）**：
-  1. 哪些失败应先修确定性匹配/公差解析（成本低、零模型风险），哪些需要拆分输出或调高 `max_tokens`/超时以消除 `8192` 截断？
-  2. 为何部分图纸有明确“报告行缺样本/实测值超差”却因个别辅助尺寸无法匹配而整规则弃判？是否应改为“明确硬缺陷（超差/空样本）优先于未匹配 `INCONCLUSIVE`”？
-  3. *(证据缺口：`m601`、`m111`、`m411` 的 `transport` 具体是网关超时还是 8192 慢响应，需对照 HTTP 耗时与 `output_tokens` 日志。)*
-- **A / R**：*待澄清优化方向后实施并回填。*
+- **Q（核心疑问与证据缺口 — 已查清）**：
+  1. 哪些失败应先修确定性匹配/公差解析，哪些需要拆分输出或调高 `max_tokens`/超时以消除 `8192` 截断？*（已查清：`e22a872` 已让 `m109-cn5040` p10、`m111-cn5030` p10、`m411-cn5027` p9 走原生表解析，报告页超时/截断归 0；残留 `3 I + 1 transport` 均落在超密 CAD `drawing` 页：`m109-cn5040` p7、`m111-cn5030` p7、`m109-cs9040-000` p11/12。）*
+  2. 为何明确“报告行缺样本/实测值超差/公差冲突”被吞成 `INCONCLUSIVE`？*（已查清：Judge 优先级已正确，但 `dimension_report.py` 仅在 1-to-1 唯一配对成功后才调用 `_mapping_issues`；`m721` 5 行空样本、`m109-1` 双候选公差全冲突、`m110` 畸形表头零配对全在配对阶段被跳过。）*
+  3. `m601`/`m111`/`m411` 的 `transport` 与 `tol_parse` 成因？*（已查清：除 `e22a872` 已修复的 3 份报告页外，`n102` `150.00+0.075` 与 `n706` `6.7+0.05` 实为视觉模型把 `±` 误读为 `+`，不可按裸 `+tol/-0` 解析。）*
+- **A（Action / 根因修复方案与代码改动 — 方案 A）**：
+  1. **硬缺陷不再被 `unresolved` 吞没**（`letter-auto/src/letter_auto/v2/dimension_report.py`）：
+     - 报告行级 `sample_invalid`：非空白预置、非螺纹牙规、非纯尾哨兵行（如 `END`）且 `spec_text` 非空时，有效数字 Sample `< 5` 或含无效值一律报 `sample_invalid`（修复 `m721`）。
+     - 候选组级 `spec_mismatch`：图纸带公差尺寸在同名义值报告行有 `≥ 2` 候选且**全部**与图纸范围不符时，报 `spec_mismatch`（修复 `m109-1`）。
+     - 未配对行 `sample_out_of_range`：报告自身有范围时自校越界；报告缺公差时允许借用同名义值且公差唯一一致的图纸公差校验越界（修复 `m110` `2.332` / `3.032`）。
+  2. **确定性解析与畸形表头/续页修复**（`dimension_report.py`、`probes.py`）：
+     - 剥离 `*` / `＊` / `MAX` / `MIN` / 数量前缀 `\d+-`（修复 `2-1.4±0.05` 被误解析为 `-1.4`）；支持显式斜杠单边公差 `31.370/-0.06`；**撤回裸 `+tol`**（防 `n102`/`n706` `±` 误读引发误报）。
+     - `kind in {"reference", "gdt"}` 跳过必测阻塞。
+     - `_infer_numeric_tol_cols`：当 `+TOL./-TOL.` 仅在 `ACCEPTABLE VARIANCE` 尾列命中且主表 `DIMENSION/LSL/+TOL/-TOL/USL/SAMPLE1` 满足算术自洽时推断公差列（修复 `m110` p9）。
+     - `_is_measured_dim_sub_header`：识别父行 `MEASURED DIMENSION` / `实测尺寸` 下的穴号子表头（如 `m109-cs9040-000` p15 `M1-M1..M2-M1`）。
+     - `_report_continuation_pages` / `parse_headless_continuation_rows`：支持与首页同列数的无表头连续报告页（`m110` p10、`m109-cs9040` p16–66）及 `FM-872` 合页章节 `native_document` 页眉回查（`p101` p15）。
+  3. **直连通道禁围栏**（`letter-auto/src/letter_auto/assets/prompts/vision_dimension_extract.md`）：显式禁止 Markdown 代码围栏与前后杂文。
+- **R（Result / `fdr-fix-v1` vs `baseline-26-v1` 实测对比）**：
+
+  | 指标（同 9 份计分 / 12 份 F16） | `baseline-26-v1`（`cloud`/`vlm` · `9fb57aa`） | **`fdr-fix-v1`（`local`/`ocr`/`advanced` · 含 `e22a872`+`acb21d1`+Top 2）** |
+  | --- | --- | --- |
+  | 准确率 | `2/9 (22.2%)` | **`5/9 (55.6%)`** |
+  | Recall / 漏报 | `0/4` / `4` | **`3/4 (75.0%)` / `1`** |
+  | 弃判 / `NOT_CHECKED` | `7` / `1` | **`4` / `0`** |
+  | 误报 | `0` | `1` *（`m109-cs9040-000` 新触发 `e22a872` 负号规则，旧黄金待重审）* |
+  | F16 `drawing_dimensions` (`D/W/L/I`) | `0/37 (0.0%)` · `0/35/0/2` | **`31/34 (91.2%)` · `31/0/0/3`** |
+  | `W(fence)` / `transport` | `35` / `4` | **`0`** / **`1`** |
+
+  - **3/3 原 `JUDGED` 漏报全部精准恢复**：`m109-1` → `FAIL/FULL_DIMENSION_SPEC_MISMATCH`、`m721-cq5000-003` → `FAIL/FULL_DIMENSION_SAMPLE_INVALID`（精确第 2、5、11、12、13 行）、`m110-cnq400-000` → `FAIL/FULL_DIMENSION_SAMPLE_OUT_OF_RANGE`（p9 行 17/20 `3.032`、p10 行 2 `2.332`、p10 行 29 `31.382`，原生解析行数 `28 → 61`）。
+  - **3/3 原报告页超时/截断全部恢复 `JUDGED`**：`m109-cn5040`（62 行）、`m111-cn5030`（100 行）、`m411-cn5027`（47 行），现均按 `e22a872` 新规则报 `FAIL/FULL_DIMENSION_TOLERANCE_SIGN_INVALID`；`p101-cry020-000` 报告行 `0 → 16`。
+  - **单测与回放**：`letter-auto` `test_v2_full_dimension_report.py` + `test_v2_vision_client.py` `110/110` 通过（含更新 2 处样本与规格不自洽的旧夹具）；`eval-harness` `83/83` 通过。
+  - **验证边界与残留项**：① 本轮按用户指令固定 `MINERU_ENGINE=local`（`ocr`/`advanced`），与 `baseline-26-v1`（`cloud`/`vlm`）存在 OCR 引擎差异；② `m109-cs9040-000` 的黄金（`PASS`）早于 `e22a872`（`CRSZNJC-53` 负号规则），需确认是否按新口径改判；③ 残留 `1` 漏报为 `m601-cq3100-003`（供应商转置表格，将 `Nominal/+Tol/-Tol/Upper/Lower` 作为行且无 `Sample 1–5`）；④ 超密 CAD `drawing` 页仍有 `3 I`（`8192` 截断）+ `1 transport`（`120s` 超时）；⑤ `p101`/`n102`/`n706` 仍因辅助未编号尺寸或 `±` 误读落入 `INCONCLUSIVE`。
 
 ---
 

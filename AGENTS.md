@@ -28,7 +28,7 @@
 1. 根据任务路由读取文件，不为了解整个仓库而加载全部文档。
 2. `CODEMAP.md` 只负责导航；与文件内容冲突时，以实际文件为准。文件新增、删除、移动或核心职责变化时，同步检查 `CODEMAP.md`。
 3. 环境只用 `./setup_env.sh` 建，严格按 `../letter-auto/uv.lock`；不要运行 `uv sync` 或 `uv add`（D71）。`run.py` 开跑前会比对已安装版本与锁文件，不一致即拒绝运行。
-4. 评测运行固定 `LETTER_AUTO_DISABLED_RULES=PAGE_SEQUENCE,ALL_CAVITIES_COVERED`，不依赖本机 `.env`（D8）。每份文档的 `accepted_at` 取 `manifest.jsonl`，不用运行当天日期（D54、D72）。
+4. 评测运行固定 `LETTER_AUTO_DISABLED_RULES=PAGE_SEQUENCE,ALL_CAVITIES_COVERED` 与 `MINERU_ENGINE=local`，不依赖本机 `.env`（D8）。每份文档的 `accepted_at` 取 `manifest.jsonl`，不用运行当天日期（D54、D72）。
 5. 黄金标注只来自用户本人确认，不得把系统输出当作黄金。盲标条目的系统结论不得写入 `annotation/prefill.json`。已有 golden 不被重新导出覆盖；复核后改结论，直接改 golden 并把原值和原因写进该条 `notes`。
 6. 生产库只读：不写、不删、不重启、不做 DDL。凭据不写入本仓库任何文件。
 7. PDF 和 Evidence 不上传任何第三方评测平台。
