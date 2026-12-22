@@ -117,73 +117,109 @@
 
 ---
 
-## Top 2：`FULL_DIMENSION_REPORT` + `drawing_dimensions` — 弃判黑洞 + 超时重灾区
+## Top 2：`FULL_DIMENSION_REPORT` + `drawing_dimensions` — 弃判黑洞 + 超时重灾区（STAR 面试复盘版）
 
-- **S（正常机制）**：`drawing_dimensions` 走 `direct_http`（`/v1/messages`，`qwen3.8-max`，`thinking: disabled`，`max_tokens=8192`）分别提取图纸尺寸（`drawing`）和报告测量行（`report`），再由确定性代码完成公差解析、尺寸匹配与实测值越界判断。
-- **T/C（异常与影响）**：
-  - **业务层**：16 份仅 **6/16** 命中，**14/16 弃判（5 合理 / 9 不合理，诊断项单列）、4 漏报、1 未完成**：
-    - `m109-1`（漏报，DIM 57/58 公差不符被吞成 `INCONCLUSIVE`）、`m721-cq5000-003`（漏报，p7 有 5 行空样本被吞成 `INCONCLUSIVE`）、`m110-cnq400-000`（漏报，DIM 16/23 超差 3.032/2.332 且首行公称值不符被吞成 `INCONCLUSIVE`）、`m601-cq3100-003`（漏报，`NOT_CHECKED / timeout`）。
-    - 系统报错集中于三类：① 公差解析失败（如 `150.00+0.075`、`31.370/-0.06`）；② 可测尺寸误判为“倒角/孔标注不可测”（`2.6`、`7.2`、`0.3`、`8-∅3.8`、`C0.2 max`）；③ 序号重排/主子多图导致整表“找不到对应”。
-  - **F16 契约层**：`direct_http` 全部 **5 次 `transport`**（`m111-cn5030` p7/p10、`m411-cs7030-001` p6、`m601-cq3100-003` p3、`m411-cn5027` p9）和 **2 次 `I`**（`m109-cn5040` p7/p10，日志已证实 `output_tokens=8192` 截断无 JSON）全部落在这里；另外 `51/51` 次成功 `W` 全是 **`fence`（Markdown 代码围栏）**。
-- **Q（核心疑问与证据缺口 — 已查清）**：
-  1. 哪些失败应先修确定性匹配/公差解析，哪些需要拆分输出或调高 `max_tokens`/超时以消除 `8192` 截断？*（已查清：`e22a872` 已让 `m109-cn5040` p10、`m111-cn5030` p10、`m411-cn5027` p9 走原生表解析，报告页超时/截断归 0；残留 `3 I + 1 transport` 均落在超密 CAD `drawing` 页：`m109-cn5040` p7、`m111-cn5030` p7、`m109-cs9040-000` p11/12。）*
-  2. 为何明确“报告行缺样本/实测值超差/公差冲突”被吞成 `INCONCLUSIVE`？*（已查清：Judge 优先级已正确，但 `dimension_report.py` 仅在 1-to-1 唯一配对成功后才调用 `_mapping_issues`；`m721` 5 行空样本、`m109-1` 双候选公差全冲突、`m110` 畸形表头零配对全在配对阶段被跳过。）*
-  3. `m601`/`m111`/`m411` 的 `transport` 与 `tol_parse` 成因？*（已查清：除 `e22a872` 已修复的 3 份报告页外，`n102` `150.00+0.075` 与 `n706` `6.7+0.05` 实为视觉模型把 `±` 误读为 `+`，不可按裸 `+tol/-0` 解析。）*
-- **A（Action / 根因修复方案与代码改动 — 方案 A）**：
-  1. **硬缺陷不再被 `unresolved` 吞没**（`letter-auto/src/letter_auto/v2/dimension_report.py`）：
-     - 报告行级 `sample_invalid`：非空白预置、非螺纹牙规、非纯尾哨兵行（如 `END`）且 `spec_text` 非空时，有效数字 Sample `< 5` 或含无效值一律报 `sample_invalid`（修复 `m721`）。
-     - 候选组级 `spec_mismatch`：图纸带公差尺寸在同名义值报告行有 `≥ 2` 候选且**全部**与图纸范围不符时，报 `spec_mismatch`（修复 `m109-1`）。
-     - 未配对行 `sample_out_of_range`：报告自身有范围时自校越界；报告缺公差时允许借用同名义值且公差唯一一致的图纸公差校验越界（修复 `m110` `2.332` / `3.032`）。
-  2. **确定性解析与畸形表头/续页修复**（`dimension_report.py`、`probes.py`）：
-     - 剥离 `*` / `＊` / `MAX` / `MIN` / 数量前缀 `\d+-`（修复 `2-1.4±0.05` 被误解析为 `-1.4`）；支持显式斜杠单边公差 `31.370/-0.06`；**撤回裸 `+tol`**（防 `n102`/`n706` `±` 误读引发误报）。
-     - `kind in {"reference", "gdt"}` 跳过必测阻塞。
-     - `_infer_numeric_tol_cols`：当 `+TOL./-TOL.` 仅在 `ACCEPTABLE VARIANCE` 尾列命中且主表 `DIMENSION/LSL/+TOL/-TOL/USL/SAMPLE1` 满足算术自洽时推断公差列（修复 `m110` p9）。
-     - `_is_measured_dim_sub_header`：识别父行 `MEASURED DIMENSION` / `实测尺寸` 下的穴号子表头（如 `m109-cs9040-000` p15 `M1-M1..M2-M1`）。
-     - `_report_continuation_pages` / `parse_headless_continuation_rows`：支持与首页同列数的无表头连续报告页（`m110` p10、`m109-cs9040` p16–66）及 `FM-872` 合页章节 `native_document` 页眉回查（`p101` p15）。
-  3. **直连通道禁围栏**（`letter-auto/src/letter_auto/assets/prompts/vision_dimension_extract.md`）：显式禁止 Markdown 代码围栏与前后杂文。
-- **R（Result / `fdr-fix-v1` vs `baseline-26-v1` 实测对比）**：
+### S（背景）：一张老“拿不准”、老超时、还老漏错的对账单
 
-  | 指标（同 9 份计分 / 12 份 F16） | `baseline-26-v1`（`cloud`/`vlm` · `9fb57aa`） | **`fdr-fix-v1`（`local`/`ocr`/`advanced` · 含 `e22a872`+`acb21d1`+Top 2）** |
-  | --- | --- | --- |
-  | 准确率 | `2/9 (22.2%)` | **`5/9 (55.6%)`** |
-  | Recall / 漏报 | `0/4` / `4` | **`3/4 (75.0%)` / `1`** |
-  | 弃判 / `NOT_CHECKED` | `7` / `1` | **`4` / `0`** |
-  | 误报 | `0` | `1` *（`m109-cs9040-000` 新触发 `e22a872` 负号规则，已于 2026-12-22 经主人复核改判 `FAIL` 并确认维持 `MIN_SAMPLES = 5`）* |
-  | F16 `drawing_dimensions` (`D/W/L/I`) | `0/37 (0.0%)` · `0/35/0/2` | **`31/34 (91.2%)` · `31/0/0/3`** |
-  | `W(fence)` / `transport` | `35` / `4` | **`0`** / **`1`** |
+这套审图系统里最难缠的一关，就是 **“全尺寸报告检查”（`FULL_DIMENSION_REPORT`）**——说白了就是拿 2D 图纸和《全尺寸测量报告》对账：看看**有没有漏测、公差抄对没有、5 个实测样本填够没有、实测值超没超标**。（核心分工：**报告表格优先用代码读 PDF 原生表格，读不出才降级给视觉模型；2D 图纸由视觉模型看图提取尺寸；匹配与校验 100% 由代码统一完成**，且全程只看“数值、单位和允许范围”，不依赖易被重排的序号。）
 
-  - **3/3 原 `JUDGED` 漏报全部精准恢复**：`m109-1` → `FAIL/FULL_DIMENSION_SPEC_MISMATCH`、`m721-cq5000-003` → `FAIL/FULL_DIMENSION_SAMPLE_INVALID`（精确第 2、5、11、12、13 行）、`m110-cnq400-000` → `FAIL/FULL_DIMENSION_SAMPLE_OUT_OF_RANGE`（p9 行 17/20 `3.032`、p10 行 2 `2.332`、p10 行 29 `31.382`，原生解析行数 `28 → 61`）。
-  - **3/3 原报告页超时/截断全部恢复 `JUDGED`**：`m109-cn5040`（62 行）、`m111-cn5030`（100 行）、`m411-cn5027`（47 行），现均按 `e22a872` 新规则报 `FAIL/FULL_DIMENSION_TOLERANCE_SIGN_INVALID`；`p101-cry020-000` 报告行 `0 → 16`。
-  - **单测与回放**：`letter-auto` `test_v2_full_dimension_report.py` + `test_v2_vision_client.py` `110/110` 通过（含更新 2 处样本与规格不自洽的旧夹具）；`eval-harness` `83/83` 通过。
-  - **验证边界与残留项**：① 本轮按用户指令固定 `MINERU_ENGINE=local`（`ocr`/`advanced`），与 `baseline-26-v1`（`cloud`/`vlm`）存在 OCR 引擎差异；② `m109-cs9040-000` 的黄金（原 `PASS`）早于 `e22a872`（`CRSZNJC-53` 负号规则），已于 2026-12-22 经主人复核改判 `FAIL` 并确认维持 `MIN_SAMPLES = 5`；③ 超密 CAD `drawing` 页仍有 `3 I`（`8192` 截断）+ `1 transport`（`120s` 超时）；④ `p101`/`n102`/`n706` 仍受辅助未编号尺寸或 `±` 误读影响。
-  - **第 2 轮收口（`fdr-fix-v2` + `fdr-fix-v2-m601`）**：
-    - **改动**：`dimension_report.py` 支持空格分隔非对称公差（`46.80 +0.50 -0.50`，须带显式符号防误配）、`classify_sample` 单值全匹配（拒 `166.47*7 8.53*10.6 1mm` 复合串）、同规格 `k-to-k` 对称等价组配对（含无公差图纸尺寸同唯一报告范围组）、提取 `_is_footer_sentinel_row` 同时排除 `sample_invalid` 与 `extra_row`，并新增 `not valid_rows` 禁判 `PASS` 安全闸门；`vision_dimension_extract.md` 提示不要输出空白预置行与 `END`、保持单一实测值原样抄录。
-    - **结果（Recall `3/4 → 4/4 (100%)`，F16 `direct_http` `16/16 = 100.0%` D）**：
-      - 同 9 份计分口径（`fdr-fix-v1` 回放 + `m601` 在线复验）：**准确率 `5/9 → 6/9 (66.7%)`、Recall `3/4 → 4/4 (100.0%)`、漏报 `1 → 0`**（`m601-cq3100-003` 在线复验稳定报 `FAIL/FULL_DIMENSION_SAMPLE_INVALID`）。
-      - `p101-cry020-000`：`fdr-fix-v1` 回放 **`16/16` 报告行全配对（`extra: 16→0`、`unmatched: 20→4`）**；`m411-cph021-001` 在线 **`unmatched=0 extra=0`**（仅剩 2 个 `M2` 螺纹孔缺失待人工确认）；`n102-cq6a00-000` 在线 `unmatched: 17→11`、`extra: 10→7`。
-      - **工程教训（实测抓到的 2 个反例）**：① 首版 Prompt 让模型跳过横向 `Nominal/Upper/Lower Limit` 元信息行后，`m601` 变 `0 dims / 0 rows` 竟然误判 `PASS`——已补 `not valid_rows` 安全闸门并撤回删行提示；② `fdr-fix-v2` 中 `p101` 单次读图把 `1.00±0.1` 误读成 `1±1`，引发 1 次瞬态 `SPEC_MISMATCH` 误报，凸显 E1 单次视觉抽样的抖动风险。
-    - **验证**：`letter-auto` `test_v2_full_dimension_report.py` + `test_v2_vision_client.py` `114/114`、`eval-harness` `83/83`。
-  - **第 3 轮收口（`fdr-fix-v3`，已验证到达确定性优化收益边界）**：
-    - **改动**：`dimension_report.py` 新增 `_is_fastener_spec` 排除紧固件规格（`M2*3`/`M2×3`），抽出 `_match_dimension_subset` 并在 `≥5` 个带编号应测尺寸与报告全部常规行 100% 配对时忽略未编号辅助尺寸；`vision_dimension_extract.md` 强化 `drawing` 球标优先、小数点与公差符号核对及 `M2*3` 归 `reference`。
-    - **结果（全 16 份已确认口径汇总：Recall `4/4 = 100%`，`fdr-fix-v3` F16 `direct_http` `7/7 = 100%` D）**：
-      - **`m411-cph021-001`（`PASS`）**：在线 `fdr-fix-v3` **`PASS / FULL_DIMENSION_VALID`（`unmatched=0 extra=0`）**；`m725-cnm000-002`（`PASS`）在线稳定 **`PASS`**。
-      - **`p101-cry020-000`（`PASS`）**：`fdr-fix-v1` 离线回放 **`PASS / FULL_DIMENSION_VALID`（`unmatched=0 extra=0`）**，但在线 `fdr-fix-v2` 与 `fdr-fix-v3` 连续两次把 `1.00±0.1` 稳定误读成 `1±1` 触发 `SPEC_MISMATCH`（且 `fdr-fix-v3` 中 `drawing` 通道把 `p15` 报告页也抽出了 16 条，致 `dims: 21→37`）。
-      - **`n402-crp000-020`（`PASS`）**：在线仍仅抽到 17 个无编号辅助尺寸（漏抽 18 个球标尺寸），维持 `INCONCLUSIVE`。
-      - **全 16 份最新状态估算**（离线回放 + 在线最新，含 2026-12-22 主人按 CRSZNJC-53 负号新规 + 维持 `MIN_SAMPLES = 5` 将 `m109-cs9040-000` 改判 `FAIL` 后的校准口径）：Recall **`5/5 (100%)`**、误报 **`0`**（`fdr-fix-v1` 9 份口径校准后 `6/9`，第 2 轮口径 `7/9`）、稳定命中 **`12/16 (75.0%)`**（`p101` 离线回放口径 **`13/16 = 81.3%`**）。剩余瓶颈（`p101` `1±1`、`n402` 漏抽球标、`p237`、`n102`）已属单页 3200px 视觉读取上限，建议停止继续堆砌规则补丁，转向 Top 3。
-    - **验证**：`letter-auto` `test_v2_full_dimension_report.py` + `test_v2_vision_client.py` `116/116`、`eval-harness` `83/83`、`fdr-fix-v3` 4 份在线 `exit 0`（`direct_http` 跨 `v2+v3` 累计 `23/23 = 100.0%` D）。
+摸底测下来，这关惨不忍睹：
+
+- **16 份文档只判对了 6 份**，动不动就两手一摊说“拿不准”（`INCONCLUSIVE`）；
+- **4 份明明有问题的不合格品全漏掉了**（召回率 `0%`）；
+- **大表老超时、老写一半截断**（`5` 次 `transport` 超时 + `2` 次 `8192` token 截断）；
+- 模型交回来的结果，**37 次里有 35 次都套着多余的代码框（`W(fence)`）**，干净一次交对的比例是 **`0%`**。
+
+### T（任务）：抓回真错、清掉乱格式，而且不能瞎判冤案
+
+目标很朴素：
+
+1. 把漏掉的 4 份真问题（`m109-1`、`m721-cq5000-003`、`m110-cnq400-000`、`m601-cq3100-003`）全部抓出来；
+2. 解决交卷套代码框和大表超时 / 截断；
+3. 把能靠逻辑判清的好图尽量判成合格，实在判不了再坦白说“拿不准”，**绝不能乱改规则冤枉好图**。
+
+### A（行动）：连改三轮，中间抓到一次“0 行数据却判合格”的惊险大坑
+
+#### 第 1 轮（`6525426` / `fdr-fix-v1`）：先治大病（超时、套框、硬伤被吞）
+
+- **先让程序自己读电子表**：接上前一笔改动（`e22a872`），教会程序认中文表头和双行合并表头。原来动辄五六十行甚至一百行的大表（`m109-cn5040` 62 行、`m111-cn5030` 100 行、`m411-cn5027` 47 行）不用再甩给模型看图抄了，**报告页超时和截断直接归零**（还顺带多了条“下公差不准填负号”的新规矩 `CRSZNJC-53`）。
+- **一句话清掉代码框**：在提示词（`vision_dimension_extract.md`）里加了句大白话——“只给纯结果，别套代码框，开头必须是 `{`，结尾必须是 `}`”。结果**一次交对率直接从 `0%` 飙到 `91.2%`**。
+- **把铁证提前判死刑**（`dimension_report.py`）：以前非得等图纸和报告严丝合缝配成一对一，才去查错；现在改成“只要看到**少于 5 个样本**（`m721`）、**同名候选行全都跟图纸公差对不上**（`m109-1`）、或者**实测值明显超差**（`m110-cnq400`）”，不等配对直接判不合格。这 3 份漏网之鱼当场全抓回来。
+- **修怪表 + 主动踩刹车**：顺手修好了歪表头（绕开尾部 `ACCEPTABLE VARIANCE`）、穴号子表头（`MEASURED DIMENSION` 下 `M1-M1..M2-M1`）和没表头的续页（`m110` 解析行数 `28 → 61`，`p101` 报告行 `0 → 16`）；回放检查时还抓到模型容易把 `±` 看成 `+`（如 `n102` `150.00+0.075`、`n706` `6.7+0.05`），果断撤回了一条本来想加的裸 `+tol` 解析规则，**宁可留着“拿不准”，也不造冤案**。
+- *（小插曲：这轮冒出唯一 1 个“误报” `m109-cs9040-000`，复核原件后发现它第 15/18/38/58 页真填了负号、且 p15–66 普遍样本少于 5 个，是以前的旧黄金过期了，2026-12-22 经主人复核按新规改判 `FAIL` 并确认维持 `MIN_SAMPLES = 5`。）*
+
+#### 第 2 轮（`96a5305` / `fdr-fix-v2` + `fdr-fix-v2-m601`）：去抓最后 1 条漏网 `m601`，结果撞出个吓人的大乌龙
+
+第 1 轮完事后只剩 **`m601-cq3100-003`** 一份真不合格还漏着——供应商把表横竖倒过来画，而且没填够 5 个样本。
+
+- **补了几招**：认出用空格隔开的上下公差（`46.80 +0.50 -0.50`）、拒收一格里硬塞好几个数字的脏样本（如 `166.47*7 8.53*10.6 1mm`）、允许同规格的一堆尺寸成组对齐（`k-to-k`）、跳过表尾那个 `END` 结束字样不乱报错。
+- **惊险翻车**：刚改完跑测试，因为我们在提示词里顺嘴劝了模型一句“别把表头说明行也抄下来”，结果模型把 `m601` 整张表全跳过了，读出来 **0 个尺寸、0 行数据**——而旧代码一看“0 个错误”，居然判了个 **`PASS`（合格）**！
+- **立马焊死安全门**：马上加上硬规矩——**有效数据一行都没有（`not valid_rows`），绝对不准判合格**，同时撤掉那句劝模型跳过说明行的提示。重跑一遍，`m601` 稳稳抓成 `FAIL / FULL_DIMENSION_SAMPLE_INVALID`。
+- **这一轮直接起飞**：**真不合格抓获率（`Recall`）拉到 `100%`**，格式一次交对率更是直接干到了 **`100.0%`（`16/16`，加上第 3 轮 `7/7` 累计 `23/23` 全一次过）**！
+
+#### 第 3 轮（`f025d37` / `fdr-fix-v3`）：清理剩下的好图，看清天花板后主动停手
+
+剩下几份明明合格的图还老卡在“拿不准”，我们再做了最后一次小收口：把 `M2*3` 这种紧固件/螺丝规格排除掉，并且只要带编号的主尺寸（`≥ 5` 个）与报告全部常规行 `100%` 对齐，就忽略图纸边角没编号的辅助小字。
+
+- **收口成果**：`m411-cph021-001` 干干净净转成 `PASS`，`m725-cnm000-002` 稳稳 `PASS`。
+- **撞见天花板，果断停手**：
+  - `p101-cry020-000` 在第 2 轮和第 3 轮里，视觉模型**连续两次**把 `1.00±0.1` 稳定看成了 `1±1`（而且第 3 轮 `drawing` 通道还把 p15 报告页也抽了 16 条，致 `dims: 21→37`），导致冤枉报错；
+  - `n402-crp000-020` 模型还是漏看了一半球标编号尺寸，继续卡在“拿不准”。
+- **想通了就收手**：剩下的 `p101`、`n402`、`n102`、`p237` 已经不是改代码逻辑能救的了，纯粹是**把一整页大图压进单次视觉调用（`3200px`）的“看图眼力上限”**。再继续堆补丁收益越来越小、还容易误伤，于是果断停在这，转去修 Top 3。
+
+### R（结果）：三轮演进对比
+
+| 阶段 | 真不合格抓获率（`Recall`） | 一次交对格式率（`First-Pass Legal Rate / D`） | 整体判对 / 关键变化 |
+| --- | --- | --- | --- |
+| 修改前（基线 `baseline-26-v1`，9 份计分 / 12 份 F16） | `0/4 (0.0%)` | `0/37 (0.0%)`（35 次套代码框） | 只对 `2/9`，漏掉 4 份真错，4 份报告/图纸超时或截断 |
+| 第 1 轮（`fdr-fix-v1`，9 份计分 / 12 份 F16） | `3/4 (75.0%)` *(校准后 `4/5`)* | `31/34 (91.2%)`（0 次代码框） | 抓回 3 份漏报、报告页 0 超时；校准后 `6/9` |
+| 第 2 轮（`fdr-fix-v2` + `m601` 复验） | **`4/4 (100%)`** *(校准后 `5/5`)* | **`16/16 (100.0%)`** | 拦截“0 行误判合格”乌龙，校准后 `7/9` |
+| 第 3 轮（`fdr-fix-v3`，4 份定向） | 累计 **`5/5 (100%)`** | **`7/7 (100.0%)`** *(累计 `23/23`)* | `m411-cph021` 转合格；`p101` 暴露视觉看错小数点上限 |
+
+- **全 16 份已确认文档最新口径估算**（离线回放 + 最新在线，含 `m109-cs9040-000` 按新规改判 `FAIL`）：**`Recall 5/5 (100%)`、误报估算 `0`（注：`p101` 在线因看错小数点仍偶有误报，离线回放口径为 `13/16 = 81.3%`），稳定命中 `12/16 (75.0%)`**。
+- **单测验证**：`letter-auto` `test_v2_full_dimension_report.py` + `test_v2_vision_client.py` `116/116` 通过；`eval-harness` `83/83` 通过。
+- **验证边界与残留项**：① 第 1 轮改用了 `MINERU_ENGINE=local`（`ocr`/`advanced`），与基线 `cloud`/`vlm` 不完全是单变量对比；② 第 2、3 轮只对重点 4 份做了在线复验，全 26 份全规则大回归尚未统一重跑；③ 超密 CAD `drawing` 图纸页本身仍有 `3` 次 `8192` 截断 + `1` 次 `120s` 超时；④ `score.py` 因 `FULL_DIMENSION_REPORT` 属 `DIAGNOSTIC_RULES` 单列，硬门禁 `unreasonable_abstentions` 不计该规则。
+
+### 面试 30 秒口语版
+
+> 我们做全尺寸报告对账时，基线几乎废了：4 份真不合格全漏、37 次结果 35 次都套着代码框、大表还老超时。
+> 我前后推了三轮：第一轮把报告页拉回程序读原生表格消掉超时、提示词加一句话让干净格式率从 `0%` 干到 `91%`，再把“缺样本、全冲突、明显超差”三种铁证提到配对前面，抓回 3 份漏报；第二轮攻最后 1 份横转表格时，撞见个大乌龙——模型跳过表头返回 0 行数据，旧代码竟然判合格，我立马补了“0 行禁判合格”闸门，把漏报彻底清零、干净格式率冲到 `100%`（累计 `23/23`）；第三轮清掉螺丝规格干扰后，发现剩下的 `p101`、`n402` 是视觉模型本身把 `1.00±0.1` 看成 `1±1` 的眼力上限问题，再打补丁就不划算了，于是果断收口。最终真不合格抓获率从 `0%` 做到 `5/5 (100%)`，16 份文档稳定命中约 `75%`（回放口径 `81%`）。
 
 ---
 
-## Top 3：`DRAWING_CRITICAL_MARKS` — 弃判与 Agent 不稳定（口径已更新，取证层待修）
+## Top 3：`DRAWING_CRITICAL_MARKS` + `cpk_validation` — 上游漏标短路与确定性快路径（已达标待提交）
 
-- **S（正常机制）**：`cpk_validation` 走 `sdk_agent` 多轮 MCP PDF 工具循环（`max_turns=15`）查找重点尺寸标记与 CPK 表。2026-12-20 已按新口径修改 `rules.py`（去掉第 2–4 步，仅校验：无标记 → `INCONCLUSIVE`；有可读 CPK 值时 `< 1.33` 才 `FAIL`，`= 1.33` 与无可读数值均 `PASS`）。
-- **T/C（异常与影响）**：
-  - `baseline-26-v1`（旧规则 `9fb57aa`）16 份中 **10/16** 命中、**5/16 弃判**（`p104`、`p237`、`n402`、`m109-cs9040`、`m601`，全报 `DRAWING_MARKS_UNVERIFIED`）、**2 未完成**（`p101-cry020-000` `SDK_ERROR` 实为 `max_turns=15`；`m725-cnm000-002` `VALIDATION` 结构校验失败）。
-  - **已证实的口径收益**：离线回放 `baseline-26-v1` 落盘 Evidence 后，`gate_off m109-2`（`Cpk=1.33`）、`m111-cn5030`（`1.33`）、`m411-cn5027`（`1.33`）全部 `FAIL → PASS`。
-- **Q（核心疑问与证据缺口）**：
-  1. 既然新口径不再强求与 CPK 表对应，是否应同步精简 `cpk_validation.md` / `max_turns` 工具预算，避免 Agent 把 15 轮耗光在查表匹配上（如 `p101`）？
-  2. `p104`、`p237`、`n402`、`m109-cs9040` 图纸明明有 `*` / 球标重点尺寸，为什么 Agent 仍返回 `marks_found=false`？*(证据缺口：待查 `cpk_validation` 的导航页与读图分辨率。)*
-- **A / R**：*Judge 口径调整（选项 A）已落地并经离线回放验证；Agent 取证层优化待澄清后实施。*
+- **S（正常机制）**：`DOCUMENT_QUALITY`（`drawing_overview`）产出每页 `critical_marks_found` 并写入文档缓存，下游 `DRAWING_CRITICAL_MARKS`（`cpk_validation`）据此短路或提取 CPK 数值。2026-12-20（`f4edf47`）已将 Judge 简化为两步：无标记 → `INCONCLUSIVE`；有可读 CPK 数值时 `< 1.33` 才 `FAIL`，`= 1.33` 与无可读数值均 `PASS`。
+- **T/C（异常与根因）**：
+  - `baseline-26-v1`（旧规则 `9fb57aa`）16 份计分中 **10/16** 命中、**5/16 弃判**（`m601` 弃判与黄金一致）、**2 未完成**（`p101` `SDK_ERROR`、`m725` `VALIDATION`），另有 `gate_off m109-cn5040-fm848` 报 `VALIDATION`。
+  - 逐条核查证实故障分为两层（并非单一 Agent 问题）：① **上游 `drawing_page_quality` 短路 4 份**（`p104`/`m109-cs9040` 已被 Top 1 选页修复连带解决；`p237` 因 `drawing_overview.md` 写死「不包括球标」漏掉技术要求指定的重点球标；`n402` 45k 路径纯矢量 CAD 单张 3200px 漏看 `*`/`CPK`）；② **下游 `cpk_validation` 无确定性快路径且 `FM-872` 漏定位**（`m725` p8 本有原生表却扔给 Agent 触发 `VALIDATION`；`p101` `FM-872` 无独立 `Cpk报告` 章节致盲搜 35 页扫描 PDF 失败）。
+  - 另在 `dcm-fix-v1` 定向复验中顺带发现 **1 处子集运行一致性缺陷**：`p237` p5 图框标签为转曲矢量路径（`drawing_count=673`），全量运行时由 `DOCUMENT_PART_NUMBER_CONSISTENCY` 顺带 OCR 后识别，但子集运行时 `_garbled_inferred_pages` 仅补 OCR 乱码页导致误报 `INCONCLUSIVE`。
+- **A（`A1 + A2-a + B` 改动，未提交）**：
+  1. **A1（`drawing_overview.md` + `probes.py`）**：允许技术要求/注意事项明确指定的重点管控球标（类型 `"balloon"`），并新增 `_apply_native_critical_mark_signal` 用原生文本兜底（`p237` 命中，`FM-027` 管控表与 `m601` 不命中）。
+  2. **A2-a（`probes.py`）**：在 `_run_drawing_overview` 中，仅当全页均未检出重点标记时，对超密纯矢量 CAD 页（最多 3 页）复用 `_render_drawing_hd_tiles` 做 **2-tile 3200px** 复核，`_merge_marks_only_evidence` 仅合并 `critical_mark*` 字段（不改 `DOCUMENT_QUALITY` 7 项状态或 `issues`），首片命中即短路。
+  3. **B1 + B2（`probes.py` + `cpk_validation.md`）**：新增 `_cpk_validation_pages`（优先独立章节连续页，缺失时如 FM-872 按去空白标题/表格回退定位并排除封面/目录/变更履历）与 `_extract_cpk_facts_from_tables`（支持行向/列向，严格忽略 `CP`/`CPK1`/`cpk2` 与 `#DIV/0!`）；`_run_cpk_validation` 优先解析原生/OCR overlay 表格，缺表页按需调 `document_ocr_session.get_pages`，拿到完整 Cpk 数值或发现 `< 1.33` 直接返回 `producer="python"`；兜底 `CPK_VALIDATION.max_turns` 由 `15` 缩至 `6` 并收紧 Prompt 只读已定位页。
+  4. **转曲图框按需 OCR（`probes.py`）**：`_garbled_inferred_pages` 新增 `_INFERRED_VECTOR_OCR_MIN_DRAWINGS = 200`，使目录推断区间内原生文本非乱码但含转曲矢量图框的图纸页（如 `p237` p5）在子集运行下同样补 OCR（不放宽 `_is_drawing_shaped_page` 自身门槛，M501 p6 仍被拦截）。
+- **R（Result / 7 份定向复验 `dcm-fix-v1` + `dcm-fix-v1-p237` vs `baseline-26-v1`）**：
+
+  | 指标（7 份定向复验） | `baseline-26-v1`（`cloud`/`vlm` · `9fb57aa`） | **`dcm-fix-v1` + `dcm-fix-v1-p237`（`local`/`ocr`/`advanced`）** |
+  | --- | --- | --- |
+  | `DRAWING_CRITICAL_MARKS` 命中 | `1/7 (14.3%)` | **`7/7 (100.0%)`** |
+  | `DOCUMENT_QUALITY` 命中 | `3/7 (42.9%)` | **`7/7 (100.0%)`** |
+  | `cpk_validation` LLM 调用（出错） | `2` 次（`1 SDK_ERROR` + `1 VALIDATION`） | **`0` 次** |
+  | 确定性 `producer="python"` 提取 | `0/6` 有标用例 | **`6/6` 有标用例（100%）** |
+
+  | 用例（模板） | 黄金 | `baseline-26-v1` (`DQ` / `DCM`) | **`dcm-fix-v1` (+ `p237`)** | 确定性提取摘要（`producer=python`） |
+  | --- | --- | --- | --- | --- |
+  | `p104-cqz000-000` (FM-920) | `PASS` / `PASS` | `PASS` / `INCONCLUSIVE` | **`PASS` / `PASS`** | p39 `['*']`；p111 按需 OCR **5 项**（`min=1.43`） |
+  | `p101-cry020-000` (FM-872) | `PASS` / `PASS` | `FAIL` / `SDK_ERROR` | **`PASS` / `PASS`** | p14 `['*']`；合页定位 p15 按需 OCR **16 项**（`min=1.38`） |
+  | `m725-cnm000-002` (FM-821) | `FAIL` / `PASS` | `FAIL` / `VALIDATION` | **`FAIL` / `PASS`** | p5 `['CPK']`；p8 原生表 **3 项**（`min=1.60`） |
+  | `n402-crp000-020` (FM-823) | `PASS` / `PASS` | `FAIL` / `INCONCLUSIVE` | **`PASS` / `PASS`** | p23 `['CPK']`（2-tile 3200px 首片命中短路）；p27 原生表 **18 项**（`min=1.41`） |
+  | `m109-cs9040-000` (FM-821) | `PASS` / `PASS` | `FAIL` / `INCONCLUSIVE` | **`PASS` / `PASS`** | p7–14 全 `True`；p86–93 原生表 **44 项**（`min=1.35`） |
+  | `p237-cqm010-000` (FM-822) | `PASS` / `PASS` | `PASS` / `INCONCLUSIVE` | **`PASS` / `PASS`** | p5 `['balloon']`（`② 159.07mm`，首答 `D`）；p8 原生表 **2 项**（`1.40 / 1.40`） |
+  | `m601-cq3100-003` (FM-818) | `PASS` / `INCONCLUSIVE` | `PASS` / `INCONCLUSIVE` | **`PASS` / `INCONCLUSIVE`** | 负对照精确保持（p4/p5 均 `False`） |
+
+  - **单测与 F16**：`letter-auto` 受影响 6 个单测文件 `164/164`（此前含 `test_v2_agent_probe_contract.py` 亦全过）、`eval-harness` `83/83`；`dcm-fix-v1` + `dcm-fix-v1-p237` 的 `drawing_page_quality` F16 为 `15 D / 1 W(envelope) / 1 I(retry ok)`（`m109-cs9040` p7 `W(envelope)`、`p101` p14 `I→retry ok`）。
+  - **验证边界**：① 本轮固定 `MINERU_ENGINE=local`（`ocr`/`advanced`），与 `baseline-26-v1`（`cloud`/`vlm`）存在 OCR 引擎差异；② 其余 10 份在 `baseline-26-v1` 已为 `PASS` 的 `DRAWING_CRITICAL_MARKS` 用例（以及 `gate_off m109-cn5040-fm848`）未本轮重跑，留待最终全量回归验证；③ `harness.score --baseline` 因 26 份 vs 7 份范围不一致未走门禁，已逐条与 `baseline-26-v1` 对照。
 
 ---
 
