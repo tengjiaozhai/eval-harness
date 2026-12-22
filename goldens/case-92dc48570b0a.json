@@ -47,23 +47,17 @@
       "acceptable": null,
       "annotation_status": "confirmed",
       "applicable": true,
-      "confirmed_at": "2026-12-19T08:42:16.572Z",
-      "defects": [
-        {
-          "detail": "左上角和左下角 文字不清晰",
-          "object": "文本描述不清晰",
-          "reason_code": null
-        }
-      ],
+      "confirmed_at": "2026-12-20T15:00:00+08:00",
+      "defects": [],
       "evidence": null,
       "evidence_conflict": false,
       "mode": "blind",
-      "notes": "AI 独立核查草稿。第 4–7 页 2D 图纸均为纯矢量 CAD 图（每页 3000–6200+ 矢量路径），放大至 300dpi 核查左下角「技术要求」及密集尺寸/球标均锐利清晰、无裁切，红章均盖于空白处无遮挡（110dpi 预览略密属预览分辨率所致）。",
+      "notes": "AI 独立核查草稿。第 4–7 页 2D 图纸均为纯矢量 CAD 图（每页 3000–6200+ 矢量路径），放大至 300dpi 核查左下角「技术要求」及密集尺寸/球标均锐利清晰、无裁切，红章均盖于空白处无遮挡（110dpi 预览略密属预览分辨率所致）。【复核 2026-12-20】原值 FAIL（标注页 110dpi 预览分辨率偏低所致）改判 PASS：主人确认纯矢量 CAD 图原件清晰。",
       "readability": "readable",
       "review_reason": null,
       "sources": [],
       "spec_basis": "v2-foundation-20",
-      "verdict": "FAIL"
+      "verdict": "PASS"
     },
     "DRAWING_COLOR_DESCRIPTION": {
       "abstain_reason": null,

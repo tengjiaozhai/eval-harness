@@ -28,14 +28,19 @@ def replayed_cases():
     if not RUN.is_dir():
         pytest.skip(f"需要本地保存的 {RUN.relative_to(ROOT)}")
     records, judged, mismatches, skipped = replay(RUN)
-    # 2026-12-20 主人更新 CPK 口径为 ≥ 1.33（且去掉 2–4 步），s3-slice-05 中唯一预期差异为 m109-2。
+    # 2026-12-20 CPK 口径改为 ≥ 1.33，且 DOCUMENT_QUALITY 落实印章豁免；
+    # s3-slice-05 中仅此两条预期差异（m109-2 CPK、n706 蓝色受控章）。
     assert {
         k: ((v[0][0], v[0][1]), (v[1][0].value, v[1][1])) for k, v in mismatches.items()
     } == {
         ("gate_off", "m109-2", CPK): (
             ("FAIL", "CPK_VALUE_BELOW_THRESHOLD"),
             ("PASS", "DRAWING_CRITICAL_MARKS_VALID"),
-        )
+        ),
+        ("production", "n706", "DOCUMENT_QUALITY"): (
+            ("FAIL", "DOCUMENT_QUALITY_DEFECT"),
+            ("PASS", "DOCUMENT_QUALITY_ACCEPTABLE"),
+        ),
     }
     assert (len(judged), skipped) == (90, 20)
     return records

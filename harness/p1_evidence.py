@@ -197,21 +197,46 @@ def main():
         config = json.loads((directory / "_run.json").read_text())["config"]
         print(name, "记录 HEAD", config["letter_auto_sha"], "src diff SHA-256", config["letter_auto_src_diff_sha256"])
         records, judged, mismatches, _ = replay(directory)
+        expected_diffs = {
+            ("gate_off", "m109-2", "DRAWING_CRITICAL_MARKS"): (
+                ("FAIL", "CPK_VALUE_BELOW_THRESHOLD"),
+                ("PASS", "DRAWING_CRITICAL_MARKS_VALID"),
+            ),
+            **(
+                {
+                    ("production", "n706", "DOCUMENT_QUALITY"): (
+                        ("FAIL", "DOCUMENT_QUALITY_DEFECT"),
+                        ("PASS", "DOCUMENT_QUALITY_ACCEPTABLE"),
+                    )
+                }
+                if name == "s3-slice-05"
+                else {}
+            ),
+            **(
+                {
+                    ("production", "m715-1", "DOCUMENT_QUALITY"): (
+                        ("FAIL", "DOCUMENT_QUALITY_DEFECT"),
+                        ("INCONCLUSIVE", "DOCUMENT_QUALITY_UNVERIFIABLE"),
+                    )
+                }
+                if name == "s3-slice-06"
+                else {}
+            ),
+        }
         unexpected = {
             k: v
             for k, v in mismatches.items()
             if not (
-                k == ("gate_off", "m109-2", "DRAWING_CRITICAL_MARKS")
+                k in expected_diffs
                 and isinstance(v, tuple)
                 and len(v) == 2
-                and v[0] == ("FAIL", "CPK_VALUE_BELOW_THRESHOLD")
-                and (v[1][0].value, v[1][1]) == ("PASS", "DRAWING_CRITICAL_MARKS_VALID")
+                and (v[0], (v[1][0].value, v[1][1])) == expected_diffs[k]
             )
         }
         if unexpected:
             raise SystemExit(f"{name} 原判或原因码不符：{unexpected}")
         if mismatches:
-            print(name, f"已知规则口径变更（2026-12-20 CPK ≥ 1.33）：{mismatches}")
+            print(name, f"已知规则口径变更（CPK ≥ 1.33 / 印章豁免）：{mismatches}")
         for track, n in (("production", 4), ("gate_off", 1)):
             counts = Counter(r for t, _, r in judged if t == track and r in TOP3)
             if counts != dict.fromkeys(TOP3, n):
