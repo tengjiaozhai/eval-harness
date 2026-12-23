@@ -395,3 +395,74 @@
   - 逐条结果：`p104-cqz000-000` `SDK_ERROR → FAIL`（31.4s，p44–45 共 61 行命中第 25 行 `Ongoing`，`D`）；`m109-cn5040` `INC → PASS`（p16 `判定 / Judgement`，6 行，`D`）；`m411-cn5027` `INC → PASS`（41.5s，p17 `判 定 / Judgement`，6 行，`D`）；`n102-cq6a00-000` `INC → PASS`（p27 全 `ACC`，22 行，`D`）；`n205-csa000` `INC → PASS`（p12–14，6 行，`D`）；`n205-csa001` `INC → PASS`（p12–14，7 行，`D`）；`m725` / `n706` 保持 `PASS`（均 `I→D`）；`p101-cry020-000` 保持 `FAIL / RELIABILITY_RESULT_BLANK`（p18–21 末行空白，`D`）；`m109-cs9040-000` 保持 `FAIL / RELIABILITY_RESULT_FAIL`（p103 上下两表共 13 行，第 12 行 `NG`，`D`）。
   - **单测验证**：`top6-fix-v1` 前 3 项 `86/86`；本轮 `reliability_report` 6 个相关测试文件 **`101 passed, 2 skipped`**（此前含 `test_v2_extract_observability.py` 亦全过）；`eval-harness` `83/83` 通过。
   - **验证边界**：① 本轮使用 `MINERU_ENGINE=local`，与基线 `cloud`/`vlm` 存在 OCR 引擎差异；② `RELIABILITY_REPORT` 26 份中目前仅 `m725-cnm000-002` 有确认黄金，其余 9 份复验预期基于本轮原 PDF 核实与用户拍板口径（`ACC/REJ`、`Ongoing→FAIL`）；③ `rel-fix-v1` 中 `p101` 曾偶发 `json_parse=1`（`rel-fix-v2` 变 `D`），后续全量回归需继续观察大表 `deepseek-v4.1-flash-1017` 的 JSON 稳定性；④ `signature_region` 仅靠 Prompt 无法 100% 根治嵌套数组 schema 的 `json-string` 套壳，靠解包兜底 `100%` 免重开。⑤ 原 `field-reports/2026-12-21-N205-CSA001-000-RELIABILITY_REPORT.md` 对应的 `test_v2_reliability_report.py` 已一并纳入验证收口。
+
+---
+
+## 终态验收：`baseline-26-v2` 全 26 份全规则大回归（2026-12-22）
+
+- **运行配置与门禁**（证据等级 `E1`，两批 `manifest_sha256`、`uv_lock_sha256`、`ruleset_version=v2-foundation-20`、`vision_model=qwen3.8-max`、`LETTER_AUTO_DISABLED_RULES=PAGE_SEQUENCE,ALL_CAVITIES_COVERED` 一致）：
+  - 基线 `baseline-26-v1`：`9fb57aa`（`letter_auto_dirty: false`），`MINERU_ENGINE=cloud` / `vlm`，`2026-12-20T00:38:16` 启动，总跨度约 `5637s`（`1h33m57s`，按末个 `case-*.json` 修改时间减 `started_at`）。
+  - 终态 `baseline-26-v2`：`084746c`（`letter_auto_dirty: false`，含 `e22a872` CRSZNJC-53 及 Top 1–6 全部提交），`MINERU_ENGINE=local` / `ocr` / `advanced`，`2026-12-22T17:04:53` 启动，总跨度约 `5117s`（`1h25m17s`）。
+  - 官方门禁（`harness.score --baseline records/baseline-26-v1`，按当前 `goldens/` 重评）：**`passed: true`，`regressions: []`**，`excluded: []`，`needs_review: []`。
+  - **指定 `records/baseline-26-v2` 为新的 `local` 引擎回归基线**。
+
+### 核心指标对比（按当前 `goldens/` 同口径重评）
+
+| 指标 | `baseline-26-v1`（`9fb57aa`，`cloud`/`vlm`） | **`baseline-26-v2`（`084746c`，`local`/`ocr`）** | 变化 |
+| --- | --- | --- | --- |
+| `production` 准确率 | `124/159 (78.0%)` | **`150/159 (94.3%)`** | `+16.4 pp` |
+| `gate_off` 准确率（3 份） | `5/7 (71.4%)` | **`7/7 (100.0%)`** | `+28.6 pp` |
+| `Precision` | `16/29 (55.2%)` | **`24/28 (85.7%)`** | `+30.5 pp` |
+| `Recall` | `16/25 (64.0%)` | **`24/25 (96.0%)`** | `+32.0 pp` |
+| 误报 `FA` / 漏报 `MISS` | `13` / `9` | **`4` / `1`** | `-9` / `-8` |
+| 决策覆盖率 `Decision Coverage` | `135/159 (84.9%)` | **`148/159 (93.1%)`** | `+8.2 pp` |
+| 必填完成率 `Required Completion` | `156/159 (98.1%)` | **`158/159 (99.4%)`** | `+1.3 pp` |
+| 适用性准确率 `Applicability` | `159/159 (100.0%)` | **`159/159 (100.0%)`** | 持平 |
+| 不合理弃判 / 合理弃判 | `2` / `6/21` | **`1` / `6/10`** | `-1` / 弃判总量减半 |
+| 文档级失败 `document_failures` | `0` | **`0`** | 持平 |
+
+### 分规则 `production` 准确率
+
+| 规则 | `baseline-26-v1` | **`baseline-26-v2`** | 残余说明 |
+| --- | --- | --- | --- |
+| `COVER_TEMPLATE_IDENTITY` | `20/21`（`I=1`） | **`21/21`** | — |
+| `CTQ_SETTING_ACTUAL_MATCH` | `3/3` | `2/3`（`FA=1`） | `m109-cn5040` p5：`e22a872` 新规报射嘴温度第 3 组 `305±10℃` ≠ 第 1–2 组 `310±10℃`（待主人确认是否改判黄金） |
+| `DOCUMENT_PART_NUMBER_CONSISTENCY` | `16/20`（`FA=2, M=2`） | **`20/20`** | — |
+| `DOCUMENT_QUALITY` | `9/18`（`FA=9`） | **`17/18`**（`FA=1`） | `m109-cnq400-000` p4 剖视图 A-A 密集小字 |
+| `DRAWING_COLOR_DESCRIPTION` | `1/2`（`I=1`） | **`2/2`** | — |
+| `DRAWING_CRITICAL_MARKS` | `10/16`（`I=5, NC=2`） | **`16/16`**（`I=1`） | `m601-cq3100-003` 黄金同为 `INCONCLUSIVE`；`cpk_validation` 零模型调用 |
+| `FULL_DIMENSION_REPORT` | `6/16`（`M=5, I=14, NC=1`） | **`11/16`**（`FA=1, M=1, I=8, NC=1`） | `m109-1` 超时（唯一 `MISS`）、`p101` `1±1`、`n102/n402/p237` `UNRESOLVED` |
+| `RELIABILITY_REPORT` | `1/1` | **`1/1`** | 全 26 份：`15 PASS / 5 FAIL / 0 I / 0 NC / 3 SKIPPED` |
+| `REQUIRED_SEALS` | `16/20`（`FA=2, M=2`） | **`19/20`**（`FA=1`） | `p104-cqz000-000` p40（`8.5 电池爆炸图`）未盖章 |
+| `ROHS_VALIDITY` | `16/16` | `15/16`（`I=1`） | `m411-cs7030-001` p23 `SECTION_UNRESOLVED`（`local` OCR 差异） |
+| 其余 6 条规则 | `26/26` | **`26/26`** | `FAI_THROUGHPUT 1/1`、`FILE_PART_NUMBER 19/19`、`MATERIAL_DECLARATION_BOM 2/2`、`MATERIAL_DECLARATION_REQUIRED_FIELDS 2/2`、`PROCESS_SECTION_PRESENT 1/1`、`TEMPLATE_SHEET_PAGE_PARITY 1/1` |
+
+### F16 首答合法性对比（`production`）
+
+| Probe（通道） | `baseline-26-v1` | **`baseline-26-v2`** |
+| --- | --- | --- |
+| `seal_region`（`direct_http`） | `0/96` D（`96 W(fence)`） | **`100/100 (100.0%)` D** |
+| `drawing_dimensions`（`direct_http`） | `0/53` D（`51 W(fence), 2 I, 5 tr, 2 r`） | **`41/44 (93.2%)` D**（`3 I, 1 tr, 3 r`） |
+| `document_part_numbers`（`direct_http`） | — | **`4/4 (100.0%)` D** |
+| `drawing_page_quality`（`sdk_extract`） | `25/43 (58.1%)` D（`4 W(env), 3 L(fold), 11 I, 11 r`） | **`40/49 (81.6%)` D**（`6 W(env), 1 L(env+fold), 2 I, 2 r`） |
+| `material_table`（`sdk_extract`） | `19/20` D（`1 I(so_rejected)`） | **`20/20 (100.0%)` D** |
+| `cpk_validation`（`sdk_agent`） | `12/16` D（`2 W(env), 1 I, 1 unk`） | **`0` 次调用**（纯 Python 确定性路径） |
+| `reliability_report`（`sdk_agent`） | `16/20` D（`3 I(so_rejected), 1 unk`） | **`19/20 (95.0%)` D**（`1 I(so_rejected), 0 unk`） |
+| `signature_region`（`sdk_extract`） | `6/23` D（`16 W(env), 1 I(so_rejected)`） | `7/23 (30.4%)` D（`16 W(env), 0 I`） |
+| `cover_identity` / `package_note` / `report_table` | `13/13` / `1/1` / `19/20` D（`1 so_rejected`） | `12/12` / `1/1` / `19/20` D（`1 so_rejected`） |
+| `color_drawing`（`sdk_extract`） | `0/1` D（`1 W(env)`） | **`0` 次调用**（确定性/OCR 处理） |
+
+*注：`drawing_dimensions` 的 `transport` 调用不计入首次合法率分母（`v1`: `51+2=53`；`v2`: `41+3=44`）。*
+
+### 残余 9 项差异与验证边界
+
+1. `CTQ_SETTING_ACTUAL_MATCH` / `m109-cn5040`（`FM-821`）：`PASS → FAIL / CTQ_SETTING_INCONSISTENT`（p5 射嘴温度第 1–2 组 `310±10℃`、第 3 组 `305±10℃`；原 PDF 确有该差异，属 `e22a872` 新规触发，待确认黄金口径）。
+2. `REQUIRED_SEALS` / `p104-cqz000-000`（`FM-920`）：`PASS → FAIL / SEAL_MISSING`（p40 `8.5 电池爆炸图` 未盖章；单规则 `seal-fix-v1` 未运行 `DOCUMENT_PART_NUMBER_CONSISTENCY`，`ctx.ocr_facts[40]` 为空故未过形态门，全量跑填充后过门重入）。
+3. `ROHS_VALIDITY` / `m411-cs7030-001`（`FM-821`）：`PASS → INCONCLUSIVE / SECTION_UNRESOLVED`（`local` OCR 未恢复 p23 产品材料宣告表结构）。
+4. `DOCUMENT_QUALITY` / `m109-cnq400-000`（`FM-819`）：`PASS → FAIL / DOCUMENT_QUALITY_DEFECT`（p4 剖视图 A-A 密集小字）。
+5. `FULL_DIMENSION_REPORT` / `m109-1`（`FM-821`）：`FAIL → NOT_CHECKED / VISION_CALL_FAILED: timeout: `（唯一 `MISS`，瞬态超时）。
+6. `FULL_DIMENSION_REPORT` / `p101-cry020-000`（`FM-872`）：`PASS → FAIL / FULL_DIMENSION_SPEC_MISMATCH`（p14 `1±1` 稳定误读）。
+7. `FULL_DIMENSION_REPORT` / `n102-cq6a00-000`、`p237-cqm010-000`、`n402-crp000-020`：`PASS → INCONCLUSIVE / FULL_DIMENSION_UNRESOLVED`（高密度大图视觉解析上限）。
+
+- **非黄金波动提示（`E1` 单次运行）**：`n205-csa001` 的 `RELIABILITY_REPORT` 在 `rel-fix-v2` 为 `PASS`，在 `baseline-26-v2` 波动为 `FAIL / RELIABILITY_RESULT_BLANK`（`可靠性报告结果列第 3、4、5 行空白。`），因该用例尚未建确认黄金，不计入正式得分。
+- **跨基线差异**：`baseline-26-v1` 使用 `cloud`/`vlm`，`baseline-26-v2` 使用 `local`/`ocr`/`advanced`，两批差异同时包含代码改进与 OCR 引擎切换（如 `m411-cs7030-001` `ROHS_VALIDITY`）。
