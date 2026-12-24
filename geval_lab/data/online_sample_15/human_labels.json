@@ -1,0 +1,324 @@
+{
+  "meta": {
+    "annotator": "owner",
+    "rubric_version": "v1",
+    "updated_at": "2026-12-23T10:49:10+08:00"
+  },
+  "labels": {
+    "on-1031-DOCUMENT_QUALITY": {
+      "actionability": {
+        "score": 2,
+        "note": ""
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": "末尾双句号微瑕，不影响阅读"
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": 2,
+        "note": ""
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-23T10:48:08+08:00"
+    },
+    "on-1070-FULL_DIMENSION_REPORT": {
+      "actionability": {
+        "score": 2,
+        "note": ""
+      },
+      "clarity_redline": {
+        "score": 1,
+        "note": "机械重复5次相同句式"
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": 1,
+        "note": "摘要截断且混入无关fai_throughput"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-23T10:48:37+08:00"
+    },
+    "on-1057-FULL_DIMENSION_REPORT": {
+      "actionability": {
+        "score": 0,
+        "note": "仅复述规则，缺页码与具体行号"
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": "方向基本一致但缺具体事实"
+      },
+      "faithfulness": {
+        "score": 1,
+        "note": "摘要截断无法核实样本数"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-23T10:48:48+08:00"
+    },
+    "on-1044-FULL_DIMENSION_REPORT": {
+      "actionability": {
+        "score": 2,
+        "note": ""
+      },
+      "clarity_redline": {
+        "score": 1,
+        "note": "重复5遍长句式，超200字"
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": 1,
+        "note": "仅第1个尺寸可见，其余被截断"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-23T10:48:50+08:00"
+    },
+    "on-1020-RELIABILITY_REPORT": {
+      "actionability": {
+        "score": 1,
+        "note": "有行号但缺第17页"
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 1,
+        "note": "词表未识别却建议重扫，宜人工复核"
+      },
+      "faithfulness": {
+        "score": 0,
+        "note": "摘要第1行可读为试验后无异常，与不可读矛盾"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-23T10:48:55+08:00"
+    },
+    "on-1051-DOCUMENT_QUALITY": {
+      "actionability": {
+        "score": 1,
+        "note": "有页码但清晰图要求重扫令人困惑"
+      },
+      "clarity_redline": {
+        "score": 1,
+        "note": "前后语义矛盾且双句号"
+      },
+      "consistency": {
+        "score": 0,
+        "note": "清晰完整却判无法确认并建议重扫"
+      },
+      "faithfulness": {
+        "score": 0,
+        "note": "摘要明确clear/complete/no_issue"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-23T10:49:00+08:00"
+    },
+    "on-1060-DRAWING_CRITICAL_MARKS": {
+      "actionability": {
+        "score": 1,
+        "note": "有尺寸19但缺图纸页和CPK页码"
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": 1,
+        "note": "matched_dimensions被截断无法全核"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-23T10:49:00+08:00"
+    },
+    "on-1019-DOCUMENT_PART_NUMBER_CONSISTENCY": {
+      "actionability": {
+        "score": 2,
+        "note": ""
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": "unknown",
+        "note": "无Langfuse证据(CTX门控)"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-23T10:49:01+08:00"
+    },
+    "on-1021-MATERIAL_DECLARATION_BOM": {
+      "actionability": {
+        "score": 1,
+        "note": "缺BOM页码与材料宣告表页码"
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": "unknown",
+        "note": "无Langfuse证据(CTX门控)"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-23T10:49:04+08:00"
+    },
+    "on-1072-DRAWING_CRITICAL_MARKS": {
+      "actionability": {
+        "score": 1,
+        "note": "未指明图纸页码"
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": "unknown",
+        "note": "无Langfuse证据(CTX门控)"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-23T10:49:05+08:00"
+    },
+    "on-1025-MATERIAL_DECLARATION_BOM": {
+      "actionability": {
+        "score": 2,
+        "note": ""
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": "unknown",
+        "note": "无Langfuse证据(CTX门控)"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-23T10:49:05+08:00"
+    },
+    "on-1075-TEMPLATE_SHEET_PAGE_PARITY": {
+      "actionability": {
+        "score": 2,
+        "note": "doc_level不要求页码"
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": "unknown",
+        "note": "无Langfuse证据(CTX门控)"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-23T10:49:06+08:00"
+    },
+    "on-1076-CPK_REPORT_INTEGRITY": {
+      "actionability": {
+        "score": 2,
+        "note": ""
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": "unknown",
+        "note": "无Langfuse证据(CTX门控)"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-23T10:49:06+08:00"
+    },
+    "on-1042-DOCUMENT_PART_NUMBER_CONSISTENCY": {
+      "actionability": {
+        "score": 2,
+        "note": ""
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": "unknown",
+        "note": "无Langfuse证据(CTX门控)"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-23T10:49:06+08:00"
+    },
+    "on-1082-DOCUMENT_PART_NUMBER_CONSISTENCY": {
+      "actionability": {
+        "score": 2,
+        "note": ""
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": "unknown",
+        "note": "无Langfuse证据(CTX门控)"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-23T10:49:10+08:00"
+    }
+  }
+}

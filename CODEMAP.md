@@ -64,3 +64,27 @@
 - [`tests/test_score.py`](tests/test_score.py) — 验证评分门禁、gate 三种情形、根因与适用性计分，以及输出稳定性。
 - [`tests/test_sync_prod.py`](tests/test_sync_prod.py) — 验证生产同步去重、原文件名恢复优先级、内容族分集与防覆盖碰撞。
 - [`tests/annotation_logic.test.js`](tests/annotation_logic.test.js) — 用 node 验证标注页 `logic.js` 的校验、进度统计和导出格式。
+
+## geval_lab（P2 DeepEval + G-Eval 独立实验实验室）
+
+- [`setup_geval_env.sh`](setup_geval_env.sh) — 创建独立虚拟环境 `.venv-geval/`（安装 `deepeval`、`httpx`、`pyyaml`、`pytest`，不触碰主 `.venv/`）。
+- [`docs/p2-geval-calibration-design.md`](docs/p2-geval-calibration-design.md) — 四幕 G-Eval 校准、人机一致率、`DAGMetric` 与偏差体检的设计文档。
+- [`geval_lab/__init__.py`](geval_lab/__init__.py) — 包入口，强制设置 `DEEPEVAL_TELEMETRY_OPT_OUT=1`。
+- [`geval_lab/llm_adapter.py`](geval_lab/llm_adapter.py) — `DeepEvalBaseLLM` 网关适配器（兼容 OpenAI/Anthropic 协议、显式 `trust_env=False`、记录首答合法率/延迟/token）。
+- [`geval_lab/smoke_models.py`](geval_lab/smoke_models.py) — 第 0 幕：探测 `newapi.tinno.com` 候选 Judge 模型的可用协议、`logprobs` 与 `GEval` 冒烟表现。
+- [`geval_lab/sanitize.py`](geval_lab/sanitize.py) — 确定性脱敏器、16 种 `evidence.type` 精简摘要提取器与 `find_pii_leaks` 静态隐私检查。
+- [`geval_lab/build_dataset.py`](geval_lab/build_dataset.py) — 第 1 幕：从 `baseline-26-v2` 分层抽取 40 条真实 + 8 条合成坏例（Dev 30 / Test 18），生成 Dev 预标与封存 Test 预标。
+- [`geval_lab/annotate_server.py`](geval_lab/annotate_server.py) — 本地网页标注服务（`127.0.0.1:8765`，服务端强制过滤 Test 预标、校验输入并原子落盘）。
+- [`geval_lab/annotate_ui.html`](geval_lab/annotate_ui.html) — 单文件零 CDN 标注台（明暗双主题、Dev 折叠预标防锚定、Test 纯盲标）。
+- [`geval_lab/online/collect.py`](geval_lab/online/collect.py) — 路线 A 第 1 步：只读采集生产 `letter_inspections` 与自托管 Langfuse trace，执行子树拆分、保守对齐、四层清洗与脱敏。
+- [`geval_lab/online/dashboard.py`](geval_lab/online/dashboard.py) — 路线 A 第 1 步：生成单文件零 CDN 确定性在线质量仪表盘（按日/版本趋势、准入率、证据缺口清单）。
+- [`geval_lab/online/rubrics_online.yaml`](geval_lab/online/rubrics_online.yaml) — 路线 A 第 2 步在线评测 Rubric（`online-v1`，CTX 门控 4 维度）。
+- [`geval_lab/online/score_online.py`](geval_lab/online/score_online.py) — 路线 A 第 2 步：对真实线上非 `PASS` 说明运行 DeepEval `GEval` 并抽取 15 条盲标复核包。
+- [`geval_lab/online/report_geval.py`](geval_lab/online/report_geval.py) — 路线 A 第 2 步：生成单文件零 CDN 在线 `GEval` 评分与 CoT 理由交互式报告。
+- [`geval_lab/calibrate.py`](geval_lab/calibrate.py) — 纯 Python 透明人机一致率引擎（$P_o$、Cohen's $\kappa$、QWK、Spearman $\rho$、差评 P/R/F1、3×3 混淆矩阵与分歧清单）。
+- [`geval_lab/metrics_dag.py`](geval_lab/metrics_dag.py) — `online-v3` 对照：基于 DeepEval `DAGMetric` 的四维二元判断树裁判。
+- [`geval_lab/bias_audit.py`](geval_lab/bias_audit.py) — LLM Judge 三项偏差体检（自一致率 n=3、长度偏差、A/B 位置翻转率，D44）。
+- [`geval_lab/online/rubrics_online_v2.yaml`](geval_lab/online/rubrics_online_v2.yaml) — 修复数据层污染并补齐截断/口径边界的在线 Rubric v2。
+- [`geval_lab/online/run_calibration_lab.py`](geval_lab/online/run_calibration_lab.py) — 路线 A 第 4 步编排：`v1 → v2 → v3(DAG)`、3 模型跨裁判矩阵与三项偏差体检。
+- [`geval_lab/online/report_calibration.py`](geval_lab/online/report_calibration.py) — 生成单文件零 CDN 人机一致率校准总看板 HTML。
+- [`geval_lab/tests/`](geval_lab/tests/test_sanitize.py) — 独立离线单测（由 `.venv-geval/bin/python -m pytest geval_lab/tests` 执行）。

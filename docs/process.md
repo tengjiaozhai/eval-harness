@@ -466,3 +466,11 @@
 
 - **非黄金波动提示（`E1` 单次运行）**：`n205-csa001` 的 `RELIABILITY_REPORT` 在 `rel-fix-v2` 为 `PASS`，在 `baseline-26-v2` 波动为 `FAIL / RELIABILITY_RESULT_BLANK`（`可靠性报告结果列第 3、4、5 行空白。`），因该用例尚未建确认黄金，不计入正式得分。
 - **跨基线差异**：`baseline-26-v1` 使用 `cloud`/`vlm`，`baseline-26-v2` 使用 `local`/`ocr`/`advanced`，两批差异同时包含代码改进与 OCR 引擎切换（如 `m411-cs7030-001` `ROHS_VALIDITY`）。
+
+### 2026-12-23 收口跟进（黄金改判与 `p104` p40 选页修复）
+
+- **`m109-cn5040` `CTQ_SETTING_ACTUAL_MATCH` 黄金改判**：按 `CRSZNJC-53` 跨组设定一致性新规（`letter-auto e22a872`），[goldens/case-96afa7360192.json](../goldens/case-96afa7360192.json) 已由 `PASS` 改判 `FAIL`（保留原值与原因于 `notes`）。以修订后黄金重评现有记录（`baseline-26-v1` → `baseline-26-v2`）：
+  - `production` 准确率：`123/159 (77.4%)` → **`151/159 (95.0%)`**（`+17.6 pp`）
+  - `Precision`：`16/29 (55.2%)` → **`25/28 (89.3%)`**｜`Recall`：`16/26 (61.5%)` → **`25/26 (96.2%)`**
+  - `FA` / `MISS`：`13` / `10` → **`3`** / **`1`**｜`CTQ_SETTING_ACTUAL_MATCH`：`2/3 (M=1)` → **`3/3`**
+- **`p104` p40 选页修复（未重跑全量）**：`letter-auto/src/letter_auto/v2/probes.py` 的 `_DRAWING_QUALITY_EXCLUDED_HEADINGS` 补入 `"爆炸图"`、`"Exploded View"`（与 `FM-821.yaml` 既有说明一致），并补回归单测 `test_resolve_seal_targets_p104_excludes_exploded_view_even_with_ocr_title_block`；单测（`153 passed` / `83 passed`）与 `p104` 原件（空 OCR 与模拟 p40 标题栏 OCR 双场景）均已验证稳定输出 `[(1, '封面'), (39, '2D图纸'), (117, '产品材料宣告表')]` 与 `((34..39), ())`。扫描 26 份已确认 PDF，其余含该词的 13 份文档均仅出现在第 2 页目录。

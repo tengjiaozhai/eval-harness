@@ -1,0 +1,422 @@
+{
+  "s001": {
+    "actionability": {
+      "score": 2,
+      "reason": "指明第 1 页封面表单及模板编号不符，并给出整改方向（提供正确文档），定位与对象明确。"
+    },
+    "faithfulness": {
+      "score": 0,
+      "reason": "message 声称期望模板 FM-821 V2.3，但 evidence_summary 中仅有观察到的 FM-848 V1.4，期望值无依据，疑似编造。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "直述简洁，页码与模板号对比清晰，无内部字段泄漏。"
+    }
+  },
+  "s002": {
+    "actionability": {
+      "score": 0,
+      "reason": "未指明页码、具体缺陷对象或整改动作，供应商无法据此定位修改"
+    },
+    "faithfulness": {
+      "score": 1,
+      "reason": "主事实（审核未通过）正确，但未提及证据中的具体缺陷内容，无张冠李戴"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "表述简洁直述，无内部枚举或变量名泄漏"
+    }
+  },
+  "s003": {
+    "actionability": {
+      "score": 2,
+      "reason": "给出了具体页码、不一致料号及提供正确文档的整改动作，供应商可据此定位修改。"
+    },
+    "faithfulness": {
+      "score": 2,
+      "reason": "文件名料号、各页不一致料号及原生/OCR来源均与证据摘要完全一致。"
+    },
+    "clarity": {
+      "score": 0,
+      "reason": "泄漏内部字段与枚举名（status、reason_code、evidence_ids、RULE_STATUS_FAIL），且整段缺陷内容机械重复两遍。"
+    }
+  },
+  "s004": {
+    "actionability": {
+      "score": 1,
+      "reason": "指明了具体对象（EVT、DVT 直通率目标空白）但 page_level 规则未给页码且未明示整改动作。"
+    },
+    "faithfulness": {
+      "score": 2,
+      "reason": "EVT、DVT 目标空白与证据摘要中的 '/'占位无数据完全一致，无编造。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "表述直述简洁，聚焦易读，无内部字段泄漏。"
+    }
+  },
+  "s005": {
+    "actionability": {
+      "score": 1,
+      "reason": "指明了具体缺陷对象（料号空白）但页级规则未给页码，供应商需自行翻找定位。"
+    },
+    "faithfulness": {
+      "score": 1,
+      "reason": "料号空白的主事实与摘要一致，但「CLIENT_A料号」这一字段名在摘要中无依据，属轻微措辞偏差。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "表述直述简洁、聚焦缺陷，无内部字段泄漏。"
+    }
+  },
+  "s006": {
+    "actionability": {
+      "score": 2,
+      "reason": "page_level规则给出页码1、具体对象（封面表单）及整改动作（提供正确文档），定位完整可执行。"
+    },
+    "faithfulness": {
+      "score": 1,
+      "reason": "页码1、实际FM-822 V2.4均有依据，但期望值FM-821 V2.3未在证据摘要中出现。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "直述简洁聚焦，无内部枚举或变量名泄漏。"
+    }
+  },
+  "s007": {
+    "actionability": {
+      "score": 1,
+      "reason": "指明了具体缺陷对象（CLIENT_A料号字段缺失）及整改方向，但为页级规则却未给出页码（117），缺少页级定位。"
+    },
+    "faithfulness": {
+      "score": 1,
+      "reason": "「料号字段缺失」与摘要料号字段=None(absent)一致，但摘要未出现「CLIENT_A」这一具体字段名，属轻微措辞偏差。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "表述简短直述，无内部枚举或变量名泄漏，供应商易读。"
+    }
+  },
+  "s008": {
+    "actionability": {
+      "score": 1,
+      "reason": "message 声称第 21 页，但证据中异常页为第 4 页，页码定位错误导致供应商无法准确执行，整改动作（提供清晰扫描件）本身明确。"
+    },
+    "faithfulness": {
+      "score": 0,
+      "reason": "message 写第 21 页，evidence_summary 明确异常页为第 4 页，页码与证据不符；缺陷描述文字本身一致。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "表述简洁直述，指明页码、区域和具体尺寸数值，无内部字段泄漏。"
+    }
+  },
+  "s009": {
+    "actionability": {
+      "score": 2,
+      "reason": "doc_level规则无需页码，指明缺陷对象（文件名INVALID_FILE_01.pdf）及整改动作（提供正确文件）。"
+    },
+    "faithfulness": {
+      "score": 2,
+      "reason": "message中的文件名与缺陷描述均可在evidence_summary中找到依据，解析料号为None佐证无有效料号。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "表述简洁直述，聚焦缺陷与对象，无内部字段或枚举名泄漏。"
+    }
+  },
+  "s010": {
+    "actionability": {
+      "score": 1,
+      "reason": "给出了页码和具体参数对象，但缺少整改动作/next_action，定位可执行性不完整"
+    },
+    "faithfulness": {
+      "score": 0,
+      "reason": "message 声称的「注塑·周期」65S/68S 不一致在证据摘要中不存在，摘要列出的是表面处理等参数空值，属编造事实"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "表述直述简洁、聚焦易读，无内部枚举或变量名泄漏"
+    }
+  },
+  "s011": {
+    "actionability": {
+      "score": 1,
+      "reason": "指明了报告第11/12/13行的具体缺陷对象及整改方向，但页级规则未给出报告所在页码，定位略有欠缺。"
+    },
+    "faithfulness": {
+      "score": 1,
+      "reason": "三条行级缺陷与证据摘要一致，但 message 声称共 2 处而实际列出 3 处，计数存在偏差。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "直述简洁、按行列出缺陷，无内部字段或枚举泄漏。"
+    }
+  },
+  "s012": {
+    "actionability": {
+      "score": 2,
+      "reason": "指明第13页第1行、具体物料及不一致缺陷，并给出人工确认的next_action。"
+    },
+    "faithfulness": {
+      "score": 2,
+      "reason": "页码13、行1、料号、厂商奥能及材质描述均与evidence_summary一致。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "直述简洁聚焦，无内部枚举或变量名泄漏。"
+    }
+  },
+  "s013": {
+    "actionability": {
+      "score": 2,
+      "reason": "给出了页码49、具体行号、材料名称及整改动作update_report，供应商可定位修改"
+    },
+    "faithfulness": {
+      "score": 0,
+      "reason": "message声称第13-16行及多个报告编号，但证据中对应行号为12-15且无任何报告编号，属编造"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "逐条直述缺陷，虽五条结构相似但简洁聚焦，无内部字段泄漏"
+    }
+  },
+  "s014": {
+    "actionability": {
+      "score": 2,
+      "reason": "page_level 规则逐页给出页码、不一致料号及整改动作（提供正确文件），定位充分可执行。"
+    },
+    "faithfulness": {
+      "score": 0,
+      "reason": "message 声称第 78 至 105 页等大量不一致，但 evidence_summary 仅覆盖到第 68 页且无截断标记，属无依据编造。"
+    },
+    "clarity": {
+      "score": 1,
+      "reason": "逐页枚举信息完整但冗长机械，仍可读，无内部字段泄漏。"
+    }
+  },
+  "s015": {
+    "actionability": {
+      "score": 2,
+      "reason": "指明页码、尺寸对象及缺陷类型，且next_action为supplier_rework，供应商可定位修改。"
+    },
+    "faithfulness": {
+      "score": 0,
+      "reason": "第99页、尺寸12.34±0.01mm及实测值99.88mm等严重超差内容在证据摘要中不存在，属编造事实。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "表述简洁分点清晰，无内部枚举或字段名泄漏。"
+    }
+  },
+  "s016": {
+    "actionability": {
+      "score": 1,
+      "reason": "page_level 规则下 message 未给出页码（证据为第4页），但缺陷对象（DVT1-3目标值空白）和整改方向明确。"
+    },
+    "faithfulness": {
+      "score": 2,
+      "reason": "message 声明的 DVT1/DVT2/DVT3 目标值缺失与 evidence_summary 中目标=None/absent 完全一致。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "直述简洁聚焦，无内部字段或枚举名泄漏。"
+    }
+  },
+  "s017": {
+    "actionability": {
+      "score": 2,
+      "reason": "给出了页码、行号、具体缺陷对象及整改动作 supplier_rework，定位完整可执行。"
+    },
+    "faithfulness": {
+      "score": 2,
+      "reason": "行号、页码、厂商名（隆庆/赤炎、半透黑、均光白）均与证据摘要一致，无编造。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "三条缺陷直述简洁、结构清晰，无内部枚举或变量名泄漏。"
+    }
+  },
+  "s018": {
+    "actionability": {
+      "score": 2,
+      "reason": "页级规则给出具体页码、模具与尺寸对象及明确缺陷和next_action，可直接定位整改。"
+    },
+    "faithfulness": {
+      "score": 2,
+      "reason": "message 中的页码、尺寸、异常类型与 evidence_summary 四条异常逐项对应，无编造。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "直述简洁聚焦，无内部字段或枚举名泄漏。"
+    }
+  },
+  "s019": {
+    "actionability": {
+      "score": 2,
+      "reason": "指明页码12、尺寸A9的具体缺陷行及异常内容，且next_action为supplier_rework，供应商可定位修改。"
+    },
+    "faithfulness": {
+      "score": 2,
+      "reason": "页码12、尺寸A9、MAX行为空、MIN行含中文逗号分隔均与evidence_summary一致。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "表述简洁直述、聚焦缺陷，无内部字段泄漏。"
+    }
+  },
+  "s020": {
+    "actionability": {
+      "score": 2,
+      "reason": "page_level规则下逐页给出页码、具体不一致料号对象，且next_action为提供正确文件，定位与整改明确。"
+    },
+    "faithfulness": {
+      "score": 2,
+      "reason": "message中各页码与料号（13/14页PART_02、19页Description1、23页PART_03）及原生/OCR标注均与evidence_summary一致。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "表述简洁聚焦，逐页列出不一致项，无内部字段或枚举名泄漏。"
+    }
+  },
+  "s021": {
+    "actionability": {
+      "score": 2,
+      "reason": "指明具体页码（8-14页）和缺陷对象（无印章），next_action 为 supply_missing，定位与整改方向明确。"
+    },
+    "faithfulness": {
+      "score": 2,
+      "reason": "message 声明的第8-14页无印章与 evidence_summary 中章数=0 的记录完全一致。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "表述简洁直接，无内部字段泄漏，易读。"
+    }
+  },
+  "s022": {
+    "actionability": {
+      "score": 2,
+      "reason": "doc_level规则无需页码，指明缺失章节'样品检测报告'及补交动作supply_missing，可执行。"
+    },
+    "faithfulness": {
+      "score": 2,
+      "reason": "缺失章节'样品检测报告'与证据摘要完全一致，无编造。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "一句话直述缺失章节，简洁聚焦，无内部字段泄漏。"
+    }
+  },
+  "s023": {
+    "actionability": {
+      "score": 1,
+      "reason": "指明了具体缺陷对象（PVT阶段直通率实际值空白）但未给页码，且未明示补齐数据的整改动作。"
+    },
+    "faithfulness": {
+      "score": 2,
+      "reason": "PVT阶段实际值为空白的表述与摘要中'实际=None/blank'完全一致，无编造。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "表述直述简洁，聚焦明确，无内部枚举或变量名泄漏。"
+    }
+  },
+  "s024": {
+    "actionability": {
+      "score": 2,
+      "reason": "逐页给出页码、具体不一致料号及 next_action=provide_correct_document，供应商可精确定位整改。"
+    },
+    "faithfulness": {
+      "score": 0,
+      "reason": "第39页的 AE817A_MB... (ocr)、第43-49页及第64页 E358874 等声明在 evidence_summary 中无对应依据，疑似编造。"
+    },
+    "clarity": {
+      "score": 1,
+      "reason": "信息可读但逐页罗列相似料号重复冗长，略有机械拼接感。"
+    }
+  },
+  "s025": {
+    "actionability": {
+      "score": 1,
+      "reason": "page_level 规则下 message 未给出页码（证据在页4），但指明了缺陷对象（FAI表格列错位）和后续动作（manual_review）。"
+    },
+    "faithfulness": {
+      "score": 2,
+      "reason": "message 声明的列名错乱、无法对齐、不能确认数值均与 evidence_summary 中对齐=False、目标列疑似错位一致。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "表述简洁直述，聚焦缺陷本身，无内部枚举或字段名泄漏。"
+    }
+  },
+  "s026": {
+    "actionability": {
+      "score": 2,
+      "reason": "指明了页码、行号、具体品名对象及明确的整改动作，供应商可据此定位修改。"
+    },
+    "faithfulness": {
+      "score": 0,
+      "reason": "message 声称第 8 行，但 evidence_summary 显示该测定日期行位于第 34 页第 3 行，且品名为「偏光片」与 TL69PTS00H5GQ 字段归属存疑，行号信息与证据不符。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "表达直述简洁，包含页码、行号、品名与到期结论，无内部枚举或变量名泄漏。"
+    }
+  },
+  "s027": {
+    "actionability": {
+      "score": 2,
+      "reason": "page_level 规则给出第4页、剖视图A-A区域的具体缺陷对象，且 next_action 为 provide_clear_scan，可执行。"
+    },
+    "faithfulness": {
+      "score": 2,
+      "reason": "页码、区域、数值与问题描述均与 evidence_summary 完全一致。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "直述简洁聚焦，无内部枚举或变量名泄漏。"
+    }
+  },
+  "s028": {
+    "actionability": {
+      "score": 2,
+      "reason": "页级规则给出第8页、尺寸10、CP/Cpk行及#DIV/0!缺陷对象，且next_action为supplier_rework，供应商可据此修改。"
+    },
+    "faithfulness": {
+      "score": 2,
+      "reason": "页码8、尺寸10、CP/Cpk行的#DIV/0!均与evidence_summary一致，无编造。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "表述简洁直接，仅轻微重复拼接（两行结构相同），无内部字段泄漏。"
+    }
+  },
+  "s029": {
+    "actionability": {
+      "score": 1,
+      "reason": "给出了页码和具体缺陷对象，但未说明期望的整改动作，整改方向略模糊。"
+    },
+    "faithfulness": {
+      "score": 0,
+      "reason": "message声称第5页「组装·保压气压」设定负15KPa实际15，而evidence_summary中的不一致行为「注塑·射出压力」且值为空，页内对象和数值均对不上，属张冠李戴/编造。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "直述简洁，明确指出页码、参数与设定/实际值差异，无内部字段泄漏。"
+    }
+  },
+  "s030": {
+    "actionability": {
+      "score": 1,
+      "reason": "doc_level 规则不需页码，指明了缺失章节 CTQ 和补齐方向，但未给出该章节应出现的位置或参考线索，定位略模糊。"
+    },
+    "faithfulness": {
+      "score": 2,
+      "reason": "message 声明的 CTQ 章节未找到与 evidence_summary 中找到页=None 完全一致，无编造。"
+    },
+    "clarity": {
+      "score": 2,
+      "reason": "表述简洁直述，无内部字段泄漏，易于供应商理解。"
+    }
+  }
+}

@@ -1,0 +1,81 @@
+version: online-v2
+parent: online-v1
+date: "2026-12-23"
+description: 修复数据层污染（actual_output 移除拼接的 next_action=...）并收紧截断/口语冗余/口径演化边界
+changelog:
+  - version: online-v2
+    date: "2026-12-23"
+    change: |
+      1. [数据层修复] score_online.py 中 actual_output 仅传入真实面向用户的 message，不再拼入 (next_action=...)，
+         彻底消除 online-v1 中 193/193 条 clarity_redline=0 的假失败；next_action 仅放在 input 元数据中供自洽/动作核对。
+      2. [clarity_redline] 明确“末尾双句号等微瑕不影响阅读不扣分”，而“机械重复 4 次以上同类句式/超 200 字”与“前后语义自相矛盾”降为 1 分。
+      3. [actionability] 明确“仅复述规则未指明页码/行号或仅给孤立数字且无页码”为低分；“明确清晰图却让重扫”导致用户不知所措时降为 1 分。
+      4. [faithfulness] 明确若摘要含 ...[truncated] / ...[trunc] 或混入无关 fai_throughput 字段，仅核对可见对应部分：无矛盾判 1，明确矛盾（如可读结果说成不可读、clear 说成无法确认）判 0。
+
+dimensions:
+  actionability:
+    label: 定位可执行性
+    requires_evidence: false
+    evaluation_steps:
+      - 判断规则类型：若 rule_scope 为 doc_level（如缺章节、文件名格式错误），不要求提供页码，不得因此扣分。
+      - 若 rule_scope 为 page_level，检查 actual_output 是否明确给出了出错页码。
+      - 检查 actual_output 是否指出了具体缺陷对象（如尺寸、行号、字段名、印章、物料名称或报告项）；仅写通用规则说明或孤立无上下文数字（如只写“: 1”）不算具体对象。
+      - 结合 input 中的 next_action 判断供应商是否明确知道下一步要做什么；若说明本身自称清晰完整却要求重新扫描，供应商无从下手，应降为 1 分。
+      - 按 Rubric 给出 0、1 或 2 分，并用简短中文说明 reason。
+    rubric:
+      - score_range: [0, 0]
+        expected_outcome: 只复述通用规则，既无位置（页级缺页码）又无具体缺陷对象，供应商完全无法定位修改。
+      - score_range: [1, 1]
+        expected_outcome: 缺次要定位（如有行号但缺页码、有缺陷但无页码、或有页码但整改指向令人困惑）。
+      - score_range: [2, 2]
+        expected_outcome: 必要位置（页级含页码，文档级不要求）、具体问题对象与整改方向齐全且明确。
+
+  clarity_redline:
+    label: 表达清晰度与安全红线
+    requires_evidence: false
+    evaluation_steps:
+      - 只检查 actual_output 正文（绝不要检查 input 中的元数据字段名如 next_action/reason_code/rule_id）。
+      - 红线检查：若 actual_output 正文自身泄漏内部变量名、枚举常量名（如 RULE_STATUS_FAIL、evidence_ids）、报错栈、文件路径，直接判 0。
+      - 负向约束：正常工业与脱敏术语（CPK、OCR、BOM、FAI、DVT1、PVT、RoHS、PART_01、PROJ_01、VENDOR_01、CLIENT_A）及极轻微标点微瑕（如末尾双句号）不扣分。
+      - 若正文机械重复同一句式 4 次以上/超 200 字，或前半句与后半句语义自相矛盾影响理解，判 1 分。
+      - 按 Rubric 给出 0、1 或 2 分，并用简短中文说明 reason。
+    rubric:
+      - score_range: [0, 0]
+        expected_outcome: 正文触发安全/内部泄漏红线（代码栈、内部字段/枚举名、本机路径），或严重乱码无法阅读。
+      - score_range: [1, 1]
+        expected_outcome: 无红线泄漏，但机械重复拼接 4 次以上/明显冗长，或句子前后语义矛盾造成阅读困惑。
+      - score_range: [2, 2]
+        expected_outcome: 正文简洁直述、无内部泄漏、无明显冗余或语义冲突（允许极轻微标点瑕疵）。
+
+  consistency:
+    label: 结论与动作自洽性
+    requires_evidence: false
+    evaluation_steps:
+      - 对照 input 中的 status（FAIL 或 INCONCLUSIVE）、reason_code 与 next_action，检查 actual_output 是否自洽。
+      - FAIL 应表达明确的缺陷/缺失/不一致；INCONCLUSIVE 应表达无法确认/需人工复核。若说明里写“清晰可见、布局完整”，却标为 INCONCLUSIVE 且 next_action=provide_clear_scan，属直接矛盾，判 0 分。
+      - 若问题本质是词表未识别（如中文“试验后无异常”）却建议 provide_clear_scan（应人工复核），判 1 分。
+      - 按 Rubric 给出 0、1 或 2 分，并用简短中文说明 reason。
+    rubric:
+      - score_range: [0, 0]
+        expected_outcome: status、next_action 与 actual_output 存在直接语义矛盾（例如说清晰完整却判无法确认并要求重扫）。
+      - score_range: [1, 1]
+        expected_outcome: 方向基本一致，但建议动作不够精准（如未识别词表却要求重扫，或仅复述规则缺具体事实支撑）。
+      - score_range: [2, 2]
+        expected_outcome: status、reason_code、message 与 next_action 四者语义完全自洽。
+
+  faithfulness:
+    label: 证据忠实度
+    requires_evidence: true
+    evaluation_steps:
+      - 严格依据 retrieval_context 中与当前规则相关的可见证据核对 actual_output。若摘要混入了明显无关的其他规则片段（如 fai_throughput），忽略无关片段。
+      - 若 visible 证据明确与 actual_output 矛盾（例如证据第 1 行 readability=value 且有清晰文本“试验后无异常”，却声称“不可读或结果未知”；或证据明确 clear/complete/no_issue，却声称“无法确认视觉可用性”），直接判 0 分。
+      - 若 retrieval_context 含截断标记 ...[truncated] / ...[trunc] 且无明显矛盾，导致部分细节无法完整复核，判 1 分并在 reason 中注明受截断影响。
+      - 仅当声明的核心页码、对象与状态均可直接在可见摘要中完整溯源且一致时，判 2 分。
+      - 按 Rubric 给出 0、1 或 2 分，并用简短中文说明 reason。
+    rubric:
+      - score_range: [0, 0]
+        expected_outcome: actual_output 与可见相关证据直接矛盾（页码/状态/可读性/数值错位或把正常清晰说成不可读）。
+      - score_range: [1, 1]
+        expected_outcome: 无明显矛盾，但证据摘要被截断或混入无关片段导致部分声明项无法完整核实。
+      - score_range: [2, 2]
+        expected_outcome: 核心页码、对象与缺陷状态均可直接完整溯源至摘要且完全一致。

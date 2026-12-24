@@ -13,3 +13,7 @@ annotation/
 
 # setup_env.sh 每次从 ../letter-auto/uv.lock 重新生成，不进 git（D71）
 requirements.lock.txt
+
+# P2 DeepEval / G-Eval 独立实验环境与运行产物
+.venv-geval/
+geval_lab/runs/

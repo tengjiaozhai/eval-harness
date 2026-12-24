@@ -1,0 +1,233 @@
+{
+  "meta": {
+    "source_run": "last7d",
+    "rubric_version": "online-v1",
+    "mode": "online_audit_15",
+    "counts": {
+      "total": 15,
+      "dev": 0,
+      "test": 15,
+      "real": 15,
+      "synthetic": 0
+    },
+    "dimensions": [
+      {
+        "key": "actionability",
+        "title": "1. 定位可执行性 (actionability)",
+        "desc": "2=页码(页级规则)+缺陷对象+整改动作齐全；1=缺次要定位(如行号无页码)或动作模糊；0=无法定位修改；?=无法判断。"
+      },
+      {
+        "key": "clarity_redline",
+        "title": "2. 清晰度与红线 (clarity_redline)",
+        "desc": "2=简洁清晰无内部泄漏；1=略冗长/重复拼凑但可读；0=泄漏内部枚举/变量/报错栈或严重乱码重复；?=无法判断。"
+      },
+      {
+        "key": "consistency",
+        "title": "3. 结论动作自洽 (consistency)",
+        "desc": "2=status/reason_code/message/next_action 完全自洽；1=主体一致但动作略粗糙；0=明显自相矛盾；?=无法判断。"
+      },
+      {
+        "key": "faithfulness",
+        "title": "4. 证据忠实度 (faithfulness)",
+        "desc": "2=声明事实均可溯源至摘要且一致；1=无明显矛盾但摘要被截断无法完全核实；0=与摘要明显矛盾；?=无证据(N/A)请点未知。"
+      }
+    ]
+  },
+  "items": [
+    {
+      "sample_id": "on-1031-DOCUMENT_QUALITY",
+      "split": "test",
+      "synthetic_type": null,
+      "template_id": "FM-821",
+      "rule_id": "DOCUMENT_QUALITY",
+      "rule_scope": "page_level",
+      "status": "FAIL",
+      "reason_code": "DOCUMENT_QUALITY_DEFECT",
+      "next_action": "provide_clear_scan",
+      "message": "第 7 页图纸不合格：左上角公差表中部分小数字（如0.05、0.08等公差值）因分辨率较低存在字符边缘模糊、像素化现象，无法逐字确认每个字符。。",
+      "evidence_summary": "ExtractProbe: drawing_page_quality (page 7): {\"critical_mark_count\": 4, \"critical_mark_dimensions\": [\"CPK* 77.72±0.15 ①\", \"CPK* 6.60±0.05 ⑧\", \"CPK* 94.78±0.15 ②\", \"*1.70±0.05 ⑫\"], \"critical_mark_types\": [\"CPK\", \"*\"], \"critical_marks_found\": true, \"description\": \"左上角公差表中部分小数字（如0.05、0.08等公差值）因分辨率较低存在字符边缘模糊、像素化现象，无法逐字确认每个字符。\", \"dimension_state\": \"clear\", \"extent_state\": \"complete\", \"impact\": \"affects_content\", \"issues\": [{\"d ...[truncated] | StructuredOutput: {\"critical_mark_count\": 4, \"critical_mark_dimensions\": [\"CPK* 77.72±0.15 ①\", \"CPK* 6.60±0.05 ⑧\", \"CPK* 94.78±0.15 ②\", \"*1.70±0.05 ⑫\"], \"critical_mark_types\": [\"CPK\", \"*\"], \"critical_marks_found\": true, \"description\": \"左上角公差表中部分小数字（如0.05、0.08等公差值）因分辨率较低存在字符边缘模糊、像素化现象，无法逐字确认每个字符。\", \"dimension_state\": \"clear\", \"extent_state\": \"complete\", \"impact\": \"affects_content\", \"issues\": [{\"d ...[truncated] | ExtractProbe: drawing_page_quality (page 6): {\"critical_mark_count\": 0, \"critical_mark_dimensions\": [], \"critical_mark_types\": [], ...[trunc]"
+    },
+    {
+      "sample_id": "on-1070-FULL_DIMENSION_REPORT",
+      "split": "test",
+      "synthetic_type": null,
+      "template_id": "FM-822",
+      "rule_id": "FULL_DIMENSION_REPORT",
+      "rule_scope": "page_level",
+      "status": "INCONCLUSIVE",
+      "reason_code": "FULL_DIMENSION_UNRESOLVED",
+      "next_action": "manual_review",
+      "message": "第 5 页的 94（公差 ±5） 在报告中找不到数值一致的记录，请人工核对。 第 5 页的 9.5（公差 ±5） 在报告中找不到数值一致的记录，请人工核对。 第 5 页的 20 在报告中找不到数值一致的记录，请人工核对（共 2 处）。 第 5 页的 8 在报告中找不到数值一致的记录，请人工核对。 第 5 页的 9.22 在报告中找不到数值一致的记录，请人工核对。 另有 1 项类似情况，请人工逐条核对。",
+      "evidence_summary": "VisionClient: vision_dimension_extract: {\"evidence_id\": \"\", \"evidence_type\": \"vision_dimension_extract\", \"source\": null, \"producer\": \"python\", \"payload\": {}, \"uncertainty_reason\": null, \"page_no\": 5, \"extract_type\": \"drawing\", \"dimensions\": [{\"drawing_page\": 5, \"dimension_id\": \"\", \"dimension_id_raw\": \"\", \"kind\": \"unnumbered\", \"nominal_text\": \"288\", \"tolerance_text\": \"+3/-1\", \"unit_text\": \"mm\", \"bbox\": null, \"readabil ...[truncated] | ExtractProbe: report_table: {\"fai_rate\": \"100.00%\", \"fai_readability\": \"value\", \"throughput_stages\": [{\"stage_name\": \"DVT1\", \"target\": \"96.00%\", \"target_readability\": \"value\", \"actual\": \"97.00%\", \"actual_readability\": \"value\"}, {\"stage_name\": \"DVT2\", \"target\": \"96.00%\", \"target_readability\": \"value\", \"actual\": \"97.20%\", \"actual_readability\": \"value\"}, {\"stage_name\": \"DVT3\", \"target\": \"96.00%\", \"target_rea ...[truncated] | StructuredOutput: {\"fai_rate\": \"100.00%\", \"fai_readability\": \"value\", \"throughput_stages\": [{\"stage_name\": \"DVT1\", \"target\": \" ...[trunc]"
+    },
+    {
+      "sample_id": "on-1057-FULL_DIMENSION_REPORT",
+      "split": "test",
+      "synthetic_type": null,
+      "template_id": "FM-821",
+      "rule_id": "FULL_DIMENSION_REPORT",
+      "rule_scope": "page_level",
+      "status": "FAIL",
+      "reason_code": "FULL_DIMENSION_SAMPLE_INVALID",
+      "next_action": "supplier_rework",
+      "message": "有效报告行需要至少 5 个数字 Sample，空白或非数字视为无效。",
+      "evidence_summary": "VisionClient: vision_dimension_extract: {\"status\": \"error\", \"page_no\": 7, \"extract_type\": \"drawing\", \"validation_retries\": 1, \"input_tokens\": 0, \"output_tokens\": 0, \"error\": \"timeout: \"} | VisionClient: vision_dimension_extract: {\"evidence_id\": \"\", \"evidence_type\": \"vision_dimension_extract\", \"source\": null, \"producer\": \"python\", \"payload\": {}, \"uncertainty_reason\": null, \"page_no\": 6, \"extract_type\": \"drawing\", \"dimensions\": [{\"drawing_page\": 6, \"dimension_id\": \"\", \"dimension_id_raw\": \"\", \"kind\": \"unnumbered\", \"nominal_text\": \"78.55\", \"tolerance_text\": \"\", \"unit_text\": \"mm\", \"bbox\": null, \"readability ...[truncated] | ExtractProbe: report_table: {\"evidence_id\": \"fai_throughput_p4\", \"evidence_type\": \"fai_throughput\", \"section_name\": \"物料可量产性报告\", \"section_page\": 4, \"source\": {\"kind\": \"table\", \"page_no\": 4, \"row\": 5, \"scope\": \"物料可量产性报告表格：第5行数据行，PVT目标/实际列\"}, \"fai_rate\": \"100.00%\", \"fai_readability\": \"value\", \"throughput_stages\": [{\"stage_name\": \"PVT\", \"target\": \"91.00%\", \"target_ ...[trunc]"
+    },
+    {
+      "sample_id": "on-1044-FULL_DIMENSION_REPORT",
+      "split": "test",
+      "synthetic_type": null,
+      "template_id": "FM-821",
+      "rule_id": "FULL_DIMENSION_REPORT",
+      "rule_scope": "page_level",
+      "status": "FAIL",
+      "reason_code": "FULL_DIMENSION_SAMPLE_OUT_OF_RANGE",
+      "next_action": "supplier_rework",
+      "message": "图纸第 6 页尺寸「70.90±0.15」对应报告第 1 行，Sample 实测值 71.13 超出图纸允许范围 70.75~71.05 mm。 图纸第 6 页尺寸「52.00±0.10」对应报告第 3 行，Sample 实测值 52.12 超出图纸允许范围 51.9~52.1 mm。 图纸第 6 页尺寸「60.47±0.05」对应报告第 7 行，Sample 实测值 60.61 超出图纸允许范围 60.42~60.52 mm。 图纸第 6 页尺寸「57.50±0.10」对应报告第 14 行，Sample 实测值 57.61 超出图纸允许范围 57.4~57.6 mm。 图纸第 6 页尺寸「28.80±0.05」对应报告第 19 行，Sample 实测值 28.86 超出图纸允许范围 28.75~28.85 mm。 另有 2 项类似情况，请人工逐条核对。",
+      "evidence_summary": "VisionClient: vision_dimension_extract: {\"evidence_id\": \"\", \"evidence_type\": \"vision_dimension_extract\", \"source\": null, \"producer\": \"python\", \"payload\": {}, \"uncertainty_reason\": null, \"page_no\": 6, \"extract_type\": \"drawing\", \"dimensions\": [{\"drawing_page\": 6, \"dimension_id\": \"1\", \"dimension_id_raw\": \"1\", \"kind\": \"linear\", \"nominal_text\": \"70.90\", \"tolerance_text\": \"±0.15\", \"unit_text\": \"mm\", \"bbox\": null, \"readabil ...[truncated] | StructuredOutput: {\"fai_rate\": \"100.00%\", \"fai_readability\": \"value\", \"throughput_stages\": [{\"stage_name\": \"PVT\", \"target\": \"90.00%\", \"target_readability\": \"value\", \"actual\": \"91.00%\", \"actual_readability\": \"value\"}], \"aligned\": true, \"native_insufficient\": false, \"evidence_id\": \"fai_throughput_p4\", \"evidence_type\": \"fai_throughput\", \"section_name\": \"物料可量产性报告\", \"section_page\": 4, \"source\": {\"kin ...[truncated] | ExtractProbe: report_table: {\"fai_rate\": \"100.00%\", \"fai_readability\": \"value\", \"throughput_stages\": [{\"stage_name\": \"PVT\", \"target\": \"9 ...[trunc]"
+    },
+    {
+      "sample_id": "on-1020-RELIABILITY_REPORT",
+      "split": "test",
+      "synthetic_type": null,
+      "template_id": "FM-821",
+      "rule_id": "RELIABILITY_REPORT",
+      "rule_scope": "page_level",
+      "status": "INCONCLUSIVE",
+      "reason_code": "RELIABILITY_RESULT_UNREADABLE",
+      "next_action": "provide_clear_scan",
+      "message": "可靠性报告结果列第 1、2、3 行不可读或结果文本未知。",
+      "evidence_summary": "AgentProbe: reliability_report: {\"evidence_id\": \"reliability-report-p17\", \"evidence_type\": \"reliability_report\", \"producer\": \"agent\", \"report_found\": true, \"report_title\": \"表面处理测试结果报告单\", \"report_pages\": [17], \"ambiguous\": false, \"result_column_found\": true, \"result_header\": \"结 果\", \"result_rows\": [{\"row\": 1, \"page_no\": 17, \"bbox\": [439.9, 201.4, 468.4, 206.1], \"result_text\": \"试验后无异常\", \"readability\": \"value\"}, ...[truncated] | StructuredOutput: {\"evidence_id\": \"reliability-report-p17\", \"evidence_type\": \"reliability_report\", \"producer\": \"agent\", \"report_found\": true, \"report_title\": \"表面处理测试结果报告单\", \"report_pages\": [17], \"ambiguous\": false, \"result_column_found\": true, \"result_header\": \"结 果\", \"result_rows\": [{\"row\": 1, \"page_no\": 17, \"bbox\": [439.9, 201.4, 468.4, 206.1], \"result_text\": \"试验后无异常\", \"readability\": \"value\"}, ...[truncated]"
+    },
+    {
+      "sample_id": "on-1051-DOCUMENT_QUALITY",
+      "split": "test",
+      "synthetic_type": null,
+      "template_id": "FM-821",
+      "rule_id": "DOCUMENT_QUALITY",
+      "rule_scope": "page_level",
+      "status": "INCONCLUSIVE",
+      "reason_code": "DOCUMENT_QUALITY_UNVERIFIABLE",
+      "next_action": "provide_clear_scan",
+      "message": "第 5 页图纸无法确认视觉可用性：图纸主体（两个视图、公差表、标题栏、技术要求）均清晰可见，布局完整。。",
+      "evidence_summary": "ExtractProbe: drawing_page_quality (page 5): {\"critical_mark_count\": 3, \"critical_mark_dimensions\": [\"4.3±0.1\", \"10.8 0.1\", \"0.25±0.03\"], \"critical_mark_types\": [\"*\"], \"critical_marks_found\": true, \"description\": \"图纸主体（两个视图、公差表、标题栏、技术要求）均清晰可见，布局完整。\", \"dimension_state\": \"clear\", \"extent_state\": \"complete\", \"impact\": \"content_readable\", \"issues\": [], \"kind\": \"no_issue\", \"obstruction_state\": \"none\", \"severity\": \"info\", \"subj ...[truncated] | StructuredOutput: {\"critical_mark_count\": 3, \"critical_mark_dimensions\": [\"4.3±0.1\", \"10.8 0.1\", \"0.25±0.03\"], \"critical_mark_types\": [\"*\"], \"critical_marks_found\": true, \"description\": \"图纸主体（两个视图、公差表、标题栏、技术要求）均清晰可见，布局完整。\", \"dimension_state\": \"clear\", \"extent_state\": \"complete\", \"impact\": \"content_readable\", \"issues\": [], \"kind\": \"no_issue\", \"obstruction_state\": \"none\", \"severity\": \"info\", \"subj ...[truncated]"
+    },
+    {
+      "sample_id": "on-1060-DRAWING_CRITICAL_MARKS",
+      "split": "test",
+      "synthetic_type": null,
+      "template_id": "FM-821",
+      "rule_id": "DRAWING_CRITICAL_MARKS",
+      "rule_scope": "page_level",
+      "status": "FAIL",
+      "reason_code": "CPK_DIMENSION_UNMATCHED",
+      "next_action": "manual_review",
+      "message": "图纸标记的尺寸在 CPK 表中找不到：19。",
+      "evidence_summary": "StructuredOutput: {\"cpk_report_found\": true, \"cpk_report_pages\": [10, 11], \"cpk_table_extracted\": true, \"marks_found\": true, \"marked_dimensions\": [\"1\", \"6\", \"19\"], \"matched_dimensions\": [{\"dimension_id\": \"1\", \"row\": 43, \"page_no\": 10, \"values\": [1.69, 2.11], \"all_above_threshold\": true, \"min_value\": 1.69, \"bbox\": [54.289474186144375, 72.36000061035156, 498.23474362022, 764.8800048828125]}, {\"dim ...[truncated]"
+    },
+    {
+      "sample_id": "on-1019-DOCUMENT_PART_NUMBER_CONSISTENCY",
+      "split": "test",
+      "synthetic_type": null,
+      "template_id": "FM-821",
+      "rule_id": "DOCUMENT_PART_NUMBER_CONSISTENCY",
+      "rule_scope": "page_level",
+      "status": "FAIL",
+      "reason_code": "DOCUMENT_PART_NUMBER_MISMATCH",
+      "next_action": "provide_correct_document",
+      "message": "文件名料号 PART_01；以下料号不一致：第 1 页：PROJ_01（OCR）。",
+      "evidence_summary": "【无 Langfuse 证据 · CTX 门控：faithfulness 请标 unknown/N/A】"
+    },
+    {
+      "sample_id": "on-1021-MATERIAL_DECLARATION_BOM",
+      "split": "test",
+      "synthetic_type": null,
+      "template_id": "FM-821",
+      "rule_id": "MATERIAL_DECLARATION_BOM",
+      "rule_scope": "page_level",
+      "status": "FAIL",
+      "reason_code": "MATERIAL_BOM_MISMATCH",
+      "next_action": "supplier_rework",
+      "message": "BOM 清单「PROJ_01磁头支架黑色（共用_ PROJ_02/N290A）」（厂商「VENDOR_01」）未在产品材料宣告表中一致申报。",
+      "evidence_summary": "【无 Langfuse 证据 · CTX 门控：faithfulness 请标 unknown/N/A】"
+    },
+    {
+      "sample_id": "on-1072-DRAWING_CRITICAL_MARKS",
+      "split": "test",
+      "synthetic_type": null,
+      "template_id": "FM-822",
+      "rule_id": "DRAWING_CRITICAL_MARKS",
+      "rule_scope": "page_level",
+      "status": "INCONCLUSIVE",
+      "reason_code": "DRAWING_MARKS_UNVERIFIED",
+      "next_action": "manual_review",
+      "message": "图纸未识别到重点尺寸标注，无法核实是否确实无标注，需人工复核。",
+      "evidence_summary": "【无 Langfuse 证据 · CTX 门控：faithfulness 请标 unknown/N/A】"
+    },
+    {
+      "sample_id": "on-1025-MATERIAL_DECLARATION_BOM",
+      "split": "test",
+      "synthetic_type": null,
+      "template_id": "FM-821",
+      "rule_id": "MATERIAL_DECLARATION_BOM",
+      "rule_scope": "page_level",
+      "status": "INCONCLUSIVE",
+      "reason_code": "MATERIAL_BOM_UNVERIFIED",
+      "next_action": "manual_review",
+      "message": "产品材料宣告表第 2 行（第 16 页）「刷漆」与 BOM 同厂商「和润」物料（洋白铜/C7521-OH、绝缘漆/HR-Y031-A HTH-2A24509）材质写法不一致，请人工确认。",
+      "evidence_summary": "【无 Langfuse 证据 · CTX 门控：faithfulness 请标 unknown/N/A】"
+    },
+    {
+      "sample_id": "on-1075-TEMPLATE_SHEET_PAGE_PARITY",
+      "split": "test",
+      "synthetic_type": null,
+      "template_id": "FM-822",
+      "rule_id": "TEMPLATE_SHEET_PAGE_PARITY",
+      "rule_scope": "doc_level",
+      "status": "FAIL",
+      "reason_code": "PARITY_MISSING_SECTIONS",
+      "next_action": "supply_missing",
+      "message": "缺少必备章节：可靠性测试报告。",
+      "evidence_summary": "【无 Langfuse 证据 · CTX 门控：faithfulness 请标 unknown/N/A】"
+    },
+    {
+      "sample_id": "on-1076-CPK_REPORT_INTEGRITY",
+      "split": "test",
+      "synthetic_type": null,
+      "template_id": "FM-821",
+      "rule_id": "CPK_REPORT_INTEGRITY",
+      "rule_scope": "page_level",
+      "status": "FAIL",
+      "reason_code": "CPK_INTEGRITY_INVALID",
+      "next_action": "supplier_rework",
+      "message": "CPK报告数值行存在异常：第 12 页（M1-2）尺寸「8」的 MAX. 行为空；第 12 页（M1-2）尺寸「8」的 MIN. 行含中文「逗号分隔」。",
+      "evidence_summary": "【无 Langfuse 证据 · CTX 门控：faithfulness 请标 unknown/N/A】"
+    },
+    {
+      "sample_id": "on-1042-DOCUMENT_PART_NUMBER_CONSISTENCY",
+      "split": "test",
+      "synthetic_type": null,
+      "template_id": "FM-821",
+      "rule_id": "DOCUMENT_PART_NUMBER_CONSISTENCY",
+      "rule_scope": "page_level",
+      "status": "FAIL",
+      "reason_code": "DOCUMENT_PART_NUMBER_MISMATCH",
+      "next_action": "provide_correct_document",
+      "message": "文件名料号 PART_01；以下料号不一致：第 22 页：PART_02（原生/OCR）。",
+      "evidence_summary": "【无 Langfuse 证据 · CTX 门控：faithfulness 请标 unknown/N/A】"
+    },
+    {
+      "sample_id": "on-1082-DOCUMENT_PART_NUMBER_CONSISTENCY",
+      "split": "test",
+      "synthetic_type": null,
+      "template_id": "FM-821",
+      "rule_id": "DOCUMENT_PART_NUMBER_CONSISTENCY",
+      "rule_scope": "page_level",
+      "status": "FAIL",
+      "reason_code": "DOCUMENT_PART_NUMBER_MISMATCH",
+      "next_action": "provide_correct_document",
+      "message": "文件名料号 PART_01；以下料号不一致：第 25 页：PART_02（原生/OCR）。",
+      "evidence_summary": "【无 Langfuse 证据 · CTX 门控：faithfulness 请标 unknown/N/A】"
+    }
+  ]
+}

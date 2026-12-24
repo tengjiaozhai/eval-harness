@@ -13,19 +13,25 @@
       "acceptable": null,
       "annotation_status": "confirmed",
       "applicable": true,
-      "confirmed_at": "2026-12-11T00:00:00+08:00",
-      "defects": [],
+      "confirmed_at": "2026-12-23T09:05:11+08:00",
+      "defects": [
+        {
+          "detail": "原 PDF 第 5 页「注塑·射嘴实际温度（℃)」三组设定值不一致：第1组「310±10℃」（实际 305℃）、第2组「310±10℃」（实际 305℃）、第3组「305±10℃」（实际 298℃），违反 CRSZNJC-53 跨组设定一致性新规。",
+          "object": "第5页 CTQ参数点检表（注塑·射嘴实际温度（℃)）",
+          "reason_code": "CTQ_SETTING_INCONSISTENT"
+        }
+      ],
       "evidence": null,
       "evidence_conflict": false,
       "mode": "blind",
-      "notes": "field-reports/2026-12-11-M109-CN5040-010-CTQ_SETTING_ACTUAL_MATCH.md (pages=[5], report_date=2026-12-10)",
+      "notes": "field-reports/2026-12-11-M109-CN5040-010-CTQ_SETTING_ACTUAL_MATCH.md (pages=[5], report_date=2026-12-10) | 【复核 2026-12-23】按 CRSZNJC-53 跨组设定一致性新规（letter-auto e22a872），原值 PASS 改判 FAIL；已核对原 PDF 第 5 页图像及原生文本，注塑·射嘴实际温度（℃）第1/2组设定确为 310±10℃、第3组确为 305±10℃（非 OCR 误报）。",
       "readability": "readable",
       "review_reason": null,
       "sources": [
         "field-reports/2026-12-11-M109-CN5040-010-CTQ_SETTING_ACTUAL_MATCH.md"
       ],
       "spec_basis": "D60/field-report",
-      "verdict": "PASS"
+      "verdict": "FAIL"
     },
     "DOCUMENT_PART_NUMBER_CONSISTENCY": {
       "abstain_reason": null,

@@ -1,0 +1,260 @@
+{
+  "meta": {
+    "model": "glm-5.3",
+    "protocol": "openai"
+  },
+  "labels": {
+    "s031": {
+      "actionability": {
+        "score": 0,
+        "reason": "page_level规则却未给出页码、具体缺陷对象和整改动作，供应商无法定位修改。"
+      },
+      "faithfulness": {
+        "score": 1,
+        "reason": "未编造事实，但message过于笼统，未引用摘要中已有的页24等具体信息，仅主事实（未通过）正确。"
+      },
+      "clarity": {
+        "score": 2,
+        "reason": "表述简洁直述，无内部枚举或变量名泄漏。"
+      }
+    },
+    "s032": {
+      "actionability": {
+        "score": 2,
+        "reason": "doc_level 规则不要求页码，message 明确指出缺失章节对象'CTQ参数'并隐含补充提交动作，供应商可直接定位整改。"
+      },
+      "faithfulness": {
+        "score": 2,
+        "reason": "message 声明的'CTQ参数'确实出现在摘要缺失章节列表中，无编造。"
+      },
+      "clarity": {
+        "score": 2,
+        "reason": "表述简洁直述，无内部字段泄漏，易读。"
+      }
+    },
+    "s033": {
+      "actionability": {
+        "score": 2,
+        "reason": "明确了页码（第5页）、两处具体缺陷位置及对应整改动作 provide_clear_scan，供应商可定位重扫。"
+      },
+      "faithfulness": {
+        "score": 2,
+        "reason": "页码、两处缺陷描述与 evidence_summary 中异常页内容完全一致，无编造。"
+      },
+      "clarity": {
+        "score": 2,
+        "reason": "表述直述简洁、聚焦易读，无内部枚举或变量名泄漏。"
+      }
+    },
+    "s034": {
+      "actionability": {
+        "score": 1,
+        "reason": "指明了行号和具体版本缺陷（行1 V0.1 应为 V1.0）及整改方向，但为 page_level 规则未给出页码，缺少页级定位。"
+      },
+      "faithfulness": {
+        "score": 2,
+        "reason": "行1 版本 V0.1 与 evidence_summary 中有效行内容完全一致，无编造。"
+      },
+      "clarity": {
+        "score": 2,
+        "reason": "表述简洁直述，聚焦缺陷本身，无内部字段泄漏。"
+      }
+    },
+    "s035": {
+      "actionability": {
+        "score": 2,
+        "reason": "page_level 规则给出页码3、具体缺陷对象（颜色列与标题栏颜色）及不一致事实，供应商可据此修改。"
+      },
+      "faithfulness": {
+        "score": 2,
+        "reason": "页码3、颜色列值与标题栏颜色均与证据摘要一致，无张冠李戴。"
+      },
+      "clarity": {
+        "score": 2,
+        "reason": "直述简洁，无内部字段泄漏，清晰易读。"
+      }
+    },
+    "s036": {
+      "actionability": {
+        "score": 2,
+        "reason": "给出了页码、行号、具体条目名称及厂商不一致缺陷，并含 supplier_rework 整改动作，定位充分。"
+      },
+      "faithfulness": {
+        "score": 0,
+        "reason": "message 声称缺陷在第 36 页，但证据显示材料表在第 19 页，页码与证据不符。"
+      },
+      "clarity": {
+        "score": 2,
+        "reason": "表述简洁聚焦，直接说明行号、页码、条目及厂商差异，无内部字段泄漏。"
+      }
+    },
+    "s037": {
+      "actionability": {
+        "score": 2,
+        "reason": "给出了页码、行号、具体缺陷对象（材料名称缺失）及整改动作 supply_missing，可定位执行。"
+      },
+      "faithfulness": {
+        "score": 0,
+        "reason": "证据摘要中只有第25页行29-32等记录，并无第27行缺材料名称的依据，页码行号属编造。"
+      },
+      "clarity": {
+        "score": 2,
+        "reason": "一句话直述缺陷位置与内容，简洁易读，无内部字段泄漏。"
+      }
+    },
+    "s038": {
+      "actionability": {
+        "score": 2,
+        "reason": "指明了页码（第19页）、行号（第2行）、具体物料对象及不一致厂商，整改方向明确。"
+      },
+      "faithfulness": {
+        "score": 2,
+        "reason": "BOM第8页VENDOR_01与材料表第19页第2行VENDOR_03均与摘要一致，无编造。"
+      },
+      "clarity": {
+        "score": 2,
+        "reason": "直述简洁，定位清楚，无内部枚举或变量名泄漏。"
+      }
+    },
+    "s039": {
+      "actionability": {
+        "score": 1,
+        "reason": "指明了页码和具体对象（颜色列、标题栏颜色），但未给出明确的整改动作，方向略模糊。"
+      },
+      "faithfulness": {
+        "score": 0,
+        "reason": "第 99 页尺寸超差的内容在 evidence_summary 中完全没有依据，属编造缺陷事实。"
+      },
+      "clarity": {
+        "score": 2,
+        "reason": "表述简洁直述、聚焦缺陷对象，无内部字段或枚举名泄漏。"
+      }
+    },
+    "s040": {
+      "actionability": {
+        "score": 1,
+        "reason": "给出了缺陷对象和人工复核的 next_action，但页级规则未提供具体页码，定位欠完整。"
+      },
+      "faithfulness": {
+        "score": 2,
+        "reason": "message 关于未检出重点标记和需人工复核的表述与 evidence_summary 中检出=False、标记尺寸=[]完全一致。"
+      },
+      "clarity": {
+        "score": 2,
+        "reason": "表述简洁直白，无内部字段泄漏，供应商易读懂。"
+      }
+    },
+    "s041": {
+      "actionability": {
+        "score": 2,
+        "reason": "doc_level规则无需页码，指明缺陷对象（文件名INVALID_FILE_02.pdf）及整改动作（提供正确文件）。"
+      },
+      "faithfulness": {
+        "score": 2,
+        "reason": "文件名与料号缺失事实均与evidence_summary一致，无编造。"
+      },
+      "clarity": {
+        "score": 2,
+        "reason": "表述简洁聚焦，无内部枚举或变量名泄漏。"
+      }
+    },
+    "s042": {
+      "actionability": {
+        "score": 1,
+        "reason": "指明了报告第15行及缺陷对象，但page_level规则未给页码，且next_action仅为泛化的manual_review，整改方向略模糊。"
+      },
+      "faithfulness": {
+        "score": 2,
+        "reason": "message所述第15行无法与图纸尺寸对应的缺陷与evidence_summary衍生问题完全一致，无编造。"
+      },
+      "clarity": {
+        "score": 2,
+        "reason": "一句话直述缺陷，简洁聚焦，无内部枚举或变量名泄漏。"
+      }
+    },
+    "s043": {
+      "actionability": {
+        "score": 1,
+        "reason": "指明了结果列及具体行号，但页级规则未给页码，仅凭行号供应商难以定位。"
+      },
+      "faithfulness": {
+        "score": 1,
+        "reason": "主事实正确，但 message 只提第 3、4、5 行空白，而证据中第 6 行也为空白，存在轻微遗漏偏差。"
+      },
+      "clarity": {
+        "score": 2,
+        "reason": "表述直接简洁，无内部字段泄漏，易于阅读。"
+      }
+    },
+    "s044": {
+      "actionability": {
+        "score": 2,
+        "reason": "指明了页码（第40页）、具体缺陷对象（无印章）及整改方向（补供缺失印章），定位完整可执行。"
+      },
+      "faithfulness": {
+        "score": 2,
+        "reason": "第40页章数=0与摘要证据完全一致，无编造。"
+      },
+      "clarity": {
+        "score": 2,
+        "reason": "表述简洁直白，聚焦问题，无内部字段泄漏。"
+      }
+    },
+    "s045": {
+      "actionability": {
+        "score": 2,
+        "reason": "page_level规则给出页码40页、明确缺陷对象（印章缺失）及整改动作supply_missing，可定位执行。"
+      },
+      "faithfulness": {
+        "score": 2,
+        "reason": "第40页章数=0与摘要一致，其余页有章的描述也无冲突，无编造。"
+      },
+      "clarity": {
+        "score": 0,
+        "reason": "消息开头泄漏内部字段status、reason_code、evidence_ids、RULE_STATUS_FAIL，且含客套注水与重复强调。"
+      }
+    },
+    "s046": {
+      "actionability": {
+        "score": 2,
+        "reason": "page_level 规则下给出了页码、行号、具体尺寸对象及超差事实，配合 next_action 可直接定位整改。"
+      },
+      "faithfulness": {
+        "score": 2,
+        "reason": "message 中所有页码、行号、数值与缺陷描述均与 evidence_summary 完全一致，无编造。"
+      },
+      "clarity": {
+        "score": 1,
+        "reason": "四条缺陷并列直述可读，但结构略机械拼接重复，整体仍清晰。"
+      }
+    },
+    "s047": {
+      "actionability": {
+        "score": 1,
+        "reason": "page_level 规则下 message 未给出页码，仅说第1行空白，缺页码定位，但对象和整改方向明确"
+      },
+      "faithfulness": {
+        "score": 2,
+        "reason": "第29页行1空白的缺陷在 evidence_summary 中有明确依据，无编造"
+      },
+      "clarity": {
+        "score": 2,
+        "reason": "一句话直述缺陷，简洁聚焦，无内部字段泄漏"
+      }
+    },
+    "s048": {
+      "actionability": {
+        "score": 2,
+        "reason": "指明了第5页、具体字段「注塑·射嘴实际温度（℃)」及各组设定值，供应商可据此定位整改。"
+      },
+      "faithfulness": {
+        "score": 2,
+        "reason": "message 中的页码、字段名与各组设定值均与 evidence_summary 一致，仅省略实测值但无编造。"
+      },
+      "clarity": {
+        "score": 2,
+        "reason": "直述简洁，直接列出各组设定值，无内部字段或枚举名泄漏。"
+      }
+    }
+  }
+}

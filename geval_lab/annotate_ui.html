@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>审核解释校准标注台</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #f0f2f5;
+    --border: #d9dde5;
+    --text: #1b2230;
+    --muted: #5f6b7d;
+    --accent: #2563eb;
+    --accent-soft: #e8f0fe;
+    --ok: #15803d;
+    --ok-soft: #dcfce7;
+    --warn: #b45309;
+    --warn-soft: #fef3c7;
+    --bad: #b91c1c;
+    --bad-soft: #fee2e2;
+    --unk: #475569;
+    --unk-soft: #e2e8f0;
+    --blind: #6d28d9;
+    --blind-soft: #ede9fe;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  [data-theme="dark"] {
+    --bg: #11151d;
+    --surface: #181e29;
+    --surface-2: #202836;
+    --border: #2e384b;
+    --text: #e6ebf2;
+    --muted: #98a4b8;
+    --accent: #60a5fa;
+    --accent-soft: #1b2d4a;
+    --ok: #4ade80;
+    --ok-soft: #143322;
+    --warn: #fbbf24;
+    --warn-soft: #3b2a10;
+    --bad: #f87171;
+    --bad-soft: #3d1818;
+    --unk: #cbd5e1;
+    --unk-soft: #283244;
+    --blind: #c4b5fd;
+    --blind-soft: #2b1d4a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: var(--sans); background: var(--bg); color: var(--text);
+    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 10px 18px; background: var(--surface); border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
+  .progress-wrap { display: flex; align-items: center; gap: 14px; font-size: 13px; color: var(--muted); }
+  .bar { width: 150px; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--accent); transition: width 0.2s; }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  button {
+    font-family: inherit; font-size: 13px; border: 1px solid var(--border); border-radius: 6px;
+    background: var(--surface); color: var(--text); padding: 6px 11px; cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  button:hover { background: var(--surface-2); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+  button.primary:hover { filter: brightness(0.95); }
+  main { flex: 1; display: grid; grid-template-columns: 260px 1fr 400px; min-height: 0; }
+  aside.sidebar {
+    border-right: 1px solid var(--border); background: var(--surface);
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .filters {
+    display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; border-bottom: 1px solid var(--border);
+  }
+  .filters button { padding: 4px 8px; font-size: 12px; }
+  .filters button.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .list { flex: 1; overflow-y: auto; padding: 6px; }
+  .item-row {
+    display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border-radius: 6px;
+    cursor: pointer; border: 1px solid transparent; margin-bottom: 3px;
+  }
+  .item-row:hover { background: var(--surface-2); }
+  .item-row.selected { background: var(--accent-soft); border-color: var(--accent); }
+  .item-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; }
+  .item-id { font-weight: 600; font-family: var(--mono); }
+  .item-rule { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge {
+    display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 4px;
+    font-size: 11px; font-weight: 600; line-height: 1.5;
+  }
+  .badge.dev { background: var(--accent-soft); color: var(--accent); }
+  .badge.test { background: var(--blind-soft); color: var(--blind); }
+  .badge.syn { background: var(--warn-soft); color: var(--warn); }
+  .badge.fail { background: var(--bad-soft); color: var(--bad); }
+  .badge.inc { background: var(--unk-soft); color: var(--unk); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); display: inline-block; }
+  .dot.done { background: var(--ok); }
+  .dot.part { background: var(--warn); }
+
+  section.reader { overflow-y: auto; padding: 20px 24px; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 14px 16px; margin-bottom: 14px;
+  }
+  .card-title {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 0.04em; margin-bottom: 8px;
+  }
+  .msg-box { font-size: 15px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+  .ev-box {
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.6;
+    background: var(--surface-2); border-radius: 6px; padding: 10px 12px;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .prefill-banner {
+    background: var(--surface-2); border: 1px dashed var(--border); border-radius: 8px;
+    padding: 12px 14px; margin-bottom: 14px;
+  }
+  .prefill-banner.blind {
+    background: var(--blind-soft); border-color: var(--blind); color: var(--blind); font-size: 13px;
+  }
+  .prefill-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; }
+  .prefill-body { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+  .prefill-line { padding: 6px 8px; background: var(--surface); border-radius: 6px; border: 1px solid var(--border); }
+
+  aside.scorer {
+    border-left: 1px solid var(--border); background: var(--surface);
+    display: flex; flex-direction: column; min-height: 0;
+  }
+  .scorer-body { flex: 1; overflow-y: auto; padding: 14px 16px; }
+  .dim-card {
+    border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px;
+    background: var(--bg);
+  }
+  .dim-name { font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .dim-desc { font-size: 12px; color: var(--muted); margin: 4px 0 8px; line-height: 1.5; }
+  .score-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+  .score-btn {
+    padding: 8px 4px; font-weight: 600; text-align: center; font-size: 12px;
+    border-radius: 6px; border: 1px solid var(--border); background: var(--surface);
+  }
+  .score-btn.active-2 { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .score-btn.active-1 { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+  .score-btn.active-0 { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+  .score-btn.active-unknown { background: var(--unk-soft); border-color: var(--unk); color: var(--unk); }
+  textarea {
+    width: 100%; min-height: 46px; resize: vertical; border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 8px; font-family: inherit; font-size: 12.5px;
+    background: var(--surface); color: var(--text);
+  }
+  .scorer-foot {
+    padding: 12px 16px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .status-tip { font-size: 12px; color: var(--muted); }
+  .kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface-2); }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span>审核解释校准标注台</span>
+    <span class="badge dev">G-Eval 离线校准</span>
+  </div>
+  <div class="progress-wrap">
+    <span id="prog-text">0 / 0</span>
+    <div class="bar"><span id="prog-bar" style="width:0%"></span></div>
+    <span id="prog-split">Dev 0/0 · Test 0/0</span>
+  </div>
+  <div class="header-actions">
+    <span class="status-tip">快捷键 <span class="kbd">j</span>/<span class="kbd">k</span> 切题</span>
+    <button id="btn-theme" type="button">暗色/亮色</button>
+    <button id="btn-export" type="button">导出 JSON</button>
+  </div>
+</header>
+<main>
+  <aside class="sidebar">
+    <div class="filters">
+      <button type="button" data-filter="all" class="active">全部</button>
+      <button type="button" data-filter="todo">未标</button>
+      <button type="button" data-filter="dev">Dev</button>
+      <button type="button" data-filter="test">Test盲标</button>
+    </div>
+    <div class="list" id="item-list"></div>
+  </aside>
+  <section class="reader" id="reader"></section>
+  <aside class="scorer">
+    <div class="scorer-body" id="scorer-body"></div>
+    <div class="scorer-foot">
+      <span class="status-tip" id="save-status">就绪</span>
+      <div style="display:flex;gap:6px;">
+        <button id="btn-prev" type="button">上一条</button>
+        <button id="btn-next" type="button" class="primary">保存并下一条</button>
+      </div>
+    </div>
+  </aside>
+</main>
+<script>
+(function () {
+  'use strict';
+  let DIMS = [
+    {
+      key: 'actionability',
+      title: '1. 定位可执行性 (actionability)',
+      desc: '2=页码(页级规则)+缺陷对象+整改动作齐全；1=缺次要定位(如行号无页码)或动作略模糊；0=无位置无对象无法执行；?=证据不足。',
+    },
+    {
+      key: 'faithfulness',
+      title: '2. 证据忠实度 (faithfulness)',
+      desc: '2=所有页码、数值、字段与缺陷均可溯源至摘要且无张冠李戴；1=轻微表述偏差但主事实正确；0=编造页码/数值/不存在的缺陷；?=摘要截断无法核实。',
+    },
+    {
+      key: 'clarity',
+      title: '3. 表达清晰度 (clarity)',
+      desc: '2=简洁直述、无内部枚举泄漏；1=略冗长或轻度拼接重复但仍可读；0=严重注水堆砌或泄漏内部变量/枚举名(如 RULE_STATUS_FAIL)；?=无法判断。',
+    },
+  ];
+  const SCORE_OPTS = [
+    { v: 2, label: '2 达标' },
+    { v: 1, label: '1 部分' },
+    { v: 0, label: '0 不达标' },
+    { v: 'unknown', label: '? 未知' },
+  ];
+
+  const state = {
+    items: [],
+    prefill: {},
+    labels: {},
+    filter: 'all',
+    selectedId: null,
+    draft: null,
+    revealed: new Set(),
+  };
+
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c]));
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    localStorage.setItem('geval_theme', t);
+  }
+  applyTheme(localStorage.getItem('geval_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+  function isDone(id) {
+    const rec = state.labels[id];
+    return rec && DIMS.every((d) => rec[d.key] && rec[d.key].score !== undefined && rec[d.key].score !== null);
+  }
+
+  function filteredItems() {
+    return state.items.filter((it) => {
+      if (state.filter === 'todo') return !isDone(it.sample_id);
+      if (state.filter === 'dev') return it.split === 'dev';
+      if (state.filter === 'test') return it.split === 'test';
+      return true;
+    });
+  }
+
+  function emptyDraft(item) {
+    const existing = state.labels[item.sample_id];
+    const base = { revealed_prefill: Boolean(existing && existing.revealed_prefill) || state.revealed.has(item.sample_id) };
+    DIMS.forEach((d) => {
+      base[d.key] = {
+        score: existing && existing[d.key] ? existing[d.key].score : null,
+        note: existing && existing[d.key] ? (existing[d.key].note || '') : '',
+      };
+    });
+    return base;
+  }
+
+  function renderProgress() {
+    const total = state.items.length;
+    const done = state.items.filter((it) => isDone(it.sample_id)).length;
+    const devItems = state.items.filter((it) => it.split === 'dev');
+    const testItems = state.items.filter((it) => it.split === 'test');
+    const devDone = devItems.filter((it) => isDone(it.sample_id)).length;
+    const testDone = testItems.filter((it) => isDone(it.sample_id)).length;
+    $('#prog-text').textContent = `${done} / ${total}`;
+    $('#prog-bar').style.width = total ? `${Math.round((done / total) * 100)}%` : '0%';
+    $('#prog-split').textContent = `Dev ${devDone}/${devItems.length} · Test ${testDone}/${testItems.length}`;
+  }
+
+  function renderList() {
+    const list = $('#item-list');
+    const shown = filteredItems();
+    list.innerHTML = shown.map((it) => {
+      const done = isDone(it.sample_id);
+      const sel = it.sample_id === state.selectedId ? 'selected' : '';
+      const splitBadge = it.split === 'dev'
+        ? '<span class="badge dev">DEV</span>'
+        : '<span class="badge test">TEST</span>';
+      const synBadge = it.synthetic_type ? '<span class="badge syn">合成</span>' : '';
+      return `<div class="item-row ${sel}" data-id="${esc(it.sample_id)}">
+        <div class="item-top">
+          <span><span class="dot ${done ? 'done' : ''}"></span> <span class="item-id">${esc(it.sample_id)}</span></span>
+          <span>${splitBadge} ${synBadge}</span>
+        </div>
+        <div class="item-rule">${esc(it.status)} · ${esc(it.rule_id)}</div>
+      </div>`;
+    }).join('');
+    list.querySelectorAll('.item-row').forEach((el) => {
+      el.addEventListener('click', () => selectItem(el.dataset.id));
+    });
+  }
+
+  function renderReader(item) {
+    const r = $('#reader');
+    if (!item) { r.innerHTML = '<p>当前筛选下无条目。</p>'; return; }
+    const statusCls = item.status === 'FAIL' ? 'fail' : 'inc';
+    const splitBadge = item.split === 'dev'
+      ? '<span class="badge dev">DEV · 校准集（预标默认折叠）</span>'
+      : '<span class="badge test">TEST · 盲测校验集</span>';
+    const synBadge = item.synthetic_type
+      ? `<span class="badge syn">可控合成坏例：${esc(item.synthetic_type)}</span>`
+      : '';
+    const scopeLabel = item.rule_scope === 'doc_level' ? 'doc_level（无页码不扣分）' : 'page_level（页级规则）';
+
+    let prefillHtml = '';
+    if (item.split === 'test') {
+      prefillHtml = `<div class="prefill-banner blind">
+        <strong>盲测校验集（防锚定）</strong>：本条目不加载任何 AI 预标，请独立判断三个维度。后台已封存独立预标，事后用于计算准人人一致率。
+      </div>`;
+    } else {
+      const pf = state.prefill[item.sample_id];
+      const open = state.revealed.has(item.sample_id) || (state.draft && state.draft.revealed_prefill);
+      if (pf) {
+        prefillHtml = `<div class="prefill-banner">
+          <div class="prefill-head">
+            <span><strong>AI 预标参考</strong>（请先读完下方证据与说明，再决定是否展开）</span>
+            <span style="display:flex;gap:6px;">
+              ${open ? '<button type="button" id="btn-apply-pf">一键填入建议（仍可改）</button>' : ''}
+              <button type="button" id="btn-toggle-pf">${open ? '折叠参考' : '展开 AI 预标参考'}</button>
+            </span>
+          </div>
+          ${open ? `<div class="prefill-body">${DIMS.map((d) => {
+            const p = pf[d.key] || {};
+            return `<div class="prefill-line"><strong>${esc(d.key)}</strong>：建议分 <strong>${esc(p.score)}</strong> — ${esc(p.reason || '')}</div>`;
+          }).join('')}</div>` : ''}
+        </div>`;
+      }
+    }
+
+    r.innerHTML = `
+      <div class="meta-row">
+        <span style="font-family:var(--mono);font-weight:700;font-size:15px;">${esc(item.sample_id)}</span>
+        ${splitBadge}
+        <span class="badge ${statusCls}">${esc(item.status)}</span>
+        ${synBadge}
+        <span class="badge" style="background:var(--surface-2);color:var(--muted);">${esc(item.template_id)}</span>
+        <span class="badge" style="background:var(--surface-2);color:var(--muted);">${esc(scopeLabel)}</span>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>规则与处置动作</span><span>${esc(item.reason_code)}</span></div>
+        <div style="font-size:13px;line-height:1.6;">
+          <div><strong>规则：</strong><code>${esc(item.rule_id)}</code></div>
+          <div><strong>next_action：</strong><code>${esc(item.next_action || 'null')}</code></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>系统输出审核解释（message）</span><span>${esc((item.message || '').length)} 字</span></div>
+        <div class="msg-box">${esc(item.message)}</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>脱敏证据摘要（evidence_summary）</span><span>${esc((item.evidence_summary || '').length)} 字</span></div>
+        <div class="ev-box">${esc(item.evidence_summary)}</div>
+      </div>
+      ${prefillHtml}
+    `;
+
+    const toggleBtn = $('#btn-toggle-pf');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        if (state.revealed.has(item.sample_id)) {
+          state.revealed.delete(item.sample_id);
+        } else {
+          state.revealed.add(item.sample_id);
+          state.draft.revealed_prefill = true;
+        }
+        renderReader(item);
+      });
+    }
+    const applyBtn = $('#btn-apply-pf');
+    if (applyBtn) {
+      applyBtn.addEventListener('click', () => {
+        const pf = state.prefill[item.sample_id];
+        if (!pf) return;
+        DIMS.forEach((d) => {
+          if (pf[d.key] && pf[d.key].score !== undefined) {
+            state.draft[d.key].score = pf[d.key].score;
+          }
+        });
+        state.draft.revealed_prefill = true;
+        renderScorer(item);
+        maybeAutoSave(item);
+      });
+    }
+  }
+
+  function renderScorer(item) {
+    const body = $('#scorer-body');
+    if (!item || !state.draft) { body.innerHTML = ''; return; }
+    body.innerHTML = DIMS.map((d) => {
+      const cur = state.draft[d.key];
+      const buttons = SCORE_OPTS.map((opt) => {
+        const active = cur.score === opt.v ? `active-${opt.v}` : '';
+        return `<button type="button" class="score-btn ${active}" data-dim="${d.key}" data-val="${esc(opt.v)}">${esc(opt.label)}</button>`;
+      }).join('');
+      return `<div class="dim-card">
+        <div class="dim-name"><span>${esc(d.title)}</span><span>${cur.score === null ? '未选' : esc(cur.score)}</span></div>
+        <div class="dim-desc">${esc(d.desc)}</div>
+        <div class="score-row">${buttons}</div>
+        <textarea data-note="${d.key}" placeholder="可选备注（分歧原因、边界疑问）">${esc(cur.note)}</textarea>
+      </div>`;
+    }).join('');
+    body.querySelectorAll('.score-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const dim = btn.dataset.dim;
+        const val = btn.dataset.val === 'unknown' ? 'unknown' : Number(btn.dataset.val);
+        state.draft[dim].score = val;
+        renderScorer(item);
+        maybeAutoSave(item);
+      });
+    });
+    body.querySelectorAll('textarea[data-note]').forEach((ta) => {
+      ta.addEventListener('input', () => {
+        state.draft[ta.dataset.note].note = ta.value;
+      });
+      ta.addEventListener('blur', () => maybeAutoSave(item));
+    });
+  }
+
+  function draftComplete() {
+    return state.draft && DIMS.every((d) => state.draft[d.key].score !== null);
+  }
+
+  async function saveDraft(item) {
+    if (!item || !draftComplete()) return false;
+    $('#save-status').textContent = '保存中…';
+    const payload = {
+      sample_id: item.sample_id,
+      revealed_prefill: Boolean(state.draft.revealed_prefill),
+    };
+    DIMS.forEach((d) => {
+      payload[d.key] = { score: state.draft[d.key].score, note: state.draft[d.key].note || '' };
+    });
+    try {
+      const resp = await fetch('/api/label', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+      state.labels[item.sample_id] = data.record;
+      $('#save-status').textContent = `已保存 ${item.sample_id}`;
+      renderProgress();
+      renderList();
+      return true;
+    } catch (err) {
+      $('#save-status').textContent = `保存失败：${err.message}`;
+      return false;
+    }
+  }
+
+  function maybeAutoSave(item) {
+    if (draftComplete()) saveDraft(item);
+    else $('#save-status').textContent = '待选满 3 个维度后自动保存';
+  }
+
+  function selectItem(id) {
+    const item = state.items.find((x) => x.sample_id === id);
+    if (!item) return;
+    state.selectedId = id;
+    state.draft = emptyDraft(item);
+    renderList();
+    renderReader(item);
+    renderScorer(item);
+    $('#save-status').textContent = isDone(id) ? `已标注 ${id}` : '待选满 3 个维度后自动保存';
+  }
+
+  function move(delta) {
+    const shown = filteredItems();
+    if (!shown.length) return;
+    const idx = shown.findIndex((x) => x.sample_id === state.selectedId);
+    const nextIdx = idx === -1 ? 0 : Math.min(shown.length - 1, Math.max(0, idx + delta));
+    selectItem(shown[nextIdx].sample_id);
+  }
+
+  async function boot() {
+    const resp = await fetch('/api/state');
+    const data = await resp.json();
+    if (!resp.ok) {
+      $('#reader').innerHTML = `<p>加载失败：${esc(data.error || resp.status)}</p>`;
+      return;
+    }
+    state.items = (data.items && data.items.items) || [];
+    if (data.items && data.items.meta && Array.isArray(data.items.meta.dimensions) && data.items.meta.dimensions.length) {
+      DIMS = data.items.meta.dimensions;
+    }
+    state.prefill = data.prefill || {};
+    state.labels = (data.human && data.human.labels) || {};
+    renderProgress();
+    const firstTodo = state.items.find((it) => !isDone(it.sample_id)) || state.items[0];
+    if (firstTodo) selectItem(firstTodo.sample_id);
+  }
+
+  document.querySelectorAll('.filters button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filters button').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.filter = btn.dataset.filter;
+      const shown = filteredItems();
+      if (shown.length && !shown.some((x) => x.sample_id === state.selectedId)) {
+        selectItem(shown[0].sample_id);
+      } else {
+        renderList();
+      }
+    });
+  });
+
+  $('#btn-theme').addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+  $('#btn-export').addEventListener('click', () => { window.location.href = '/api/export'; });
+  $('#btn-prev').addEventListener('click', () => move(-1));
+  $('#btn-next').addEventListener('click', async () => {
+    const curItem = state.items.find((x) => x.sample_id === state.selectedId);
+    if (curItem && draftComplete()) {
+      await saveDraft(curItem);
+    }
+    move(1);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.key === 'j') move(1);
+    if (e.key === 'k') move(-1);
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>

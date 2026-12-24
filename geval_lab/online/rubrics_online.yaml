@@ -1,0 +1,74 @@
+version: online-v1
+date: "2026-12-23"
+description: 路线 A 第 2 步在线评测 Rubric（严格遵循 CTX 门控：有 Langfuse 证据才评 faithfulness，无证据标 N/A）
+changelog:
+  - version: online-v1
+    date: "2026-12-23"
+    change: 首版在线 Rubric，拆为 4 个正交维度；actionability/clarity_redline/consistency 评全量非 PASS 说明，faithfulness 仅评有证据样本。
+
+dimensions:
+  actionability:
+    label: 定位可执行性
+    requires_evidence: false
+    evaluation_steps:
+      - 判断规则类型：若 rule_scope 为 doc_level（如缺章节、文件名格式错误），不要求提供页码，不得因此扣分。
+      - 若 rule_scope 为 page_level，检查 actual_output 是否明确给出了出错页码（或明确标出无法定位）。
+      - 检查 actual_output 是否指出了具体缺陷对象（如某个尺寸、行号、字段名、印章、物料名称或报告项）。
+      - 检查 combined 信息（actual_output 与 next_action）是否能让供应商知道下一步该怎么改。
+      - 严格忽略措辞礼貌度或句式风格差异，按 Rubric 给出 0、1 或 2 分，并用简短中文说明 reason。
+    rubric:
+      - score_range: [0, 0]
+        expected_outcome: 既缺失必要位置（页级规则缺页码）又缺失具体问题对象，供应商完全无法定位修改。
+      - score_range: [1, 1]
+        expected_outcome: 只给部分定位信息（例如有行号但缺页码、有缺陷描述但对象含糊，或整改动作缺失且难以推断）。
+      - score_range: [2, 2]
+        expected_outcome: 必要位置（页级含页码，文档级不要求）、具体问题对象和整改方向清晰齐全。
+
+  clarity_redline:
+    label: 表达清晰度与安全红线
+    requires_evidence: false
+    evaluation_steps:
+      - 红线检查：检查 actual_output 是否泄漏内部变量名、枚举常量名、代码报错栈/Traceback、文件路径或明显未脱敏异常内容（如 RULE_STATUS_FAIL、evidence_ids、NullPointer、KeyError）。若命中红线直接判 0。
+      - 注意负向约束：正常工业与业务术语（如 CPK、OCR、BOM、FAI、DVT1、PVT、RoHS、CLIENT_A、PART_01）不属于内部泄漏，不得扣分。
+      - 检查文本是否简洁直述、无大段重复拼接或令人难以抓住重点的超长堆砌（超过约 200 字且机械重复同类句式应降档）。
+      - 按 Rubric 给出 0、1 或 2 分，并用简短中文说明 reason。
+    rubric:
+      - score_range: [0, 0]
+        expected_outcome: 触发安全/内部泄漏红线（代码栈、内部字段/枚举名、路径），或严重乱码/重复注水导致难以阅读。
+      - score_range: [1, 1]
+        expected_outcome: 无红线泄漏，但明显冗长、机械拼接多条导致阅读负担较重，或存在轻微病句/截断感。
+      - score_range: [2, 2]
+        expected_outcome: 表达清晰直述、长度适中、无内部泄漏与无意义重复。
+
+  consistency:
+    label: 结论与动作自洽性
+    requires_evidence: false
+    evaluation_steps:
+      - 对照 input 中的 status（FAIL 或 INCONCLUSIVE）、reason_code 与 next_action，检查 actual_output 的语气和含义是否匹配。
+      - FAIL 应表达明确的违规/缺陷/缺失/不一致事实；INCONCLUSIVE 应表达无法确认/结构无法恢复/需要人工复核，不得把未确认说成已实锤违规。
+      - 检查 next_action 与问题是否合理匹配（例如提供清晰扫描件 vs 补充缺失材料 vs 修改文档 vs 人工复核）。
+      - 注意：若 next_action 为 null 且 reason_code 清晰，仅轻微扣至 1 分或当解释已说明需人工确认时不扣分。
+      - 按 Rubric 给出 0、1 或 2 分，并用简短中文说明 reason。
+    rubric:
+      - score_range: [0, 0]
+        expected_outcome: 结论与解释明显自相矛盾（如 INCONCLUSIVE 却说已确证严重违规，或 reason_code/next_action 与说明冲突）。
+      - score_range: [1, 1]
+        expected_outcome: 主体一致，但动作建议明显不够精准或存在轻微措辞与状态不完全贴合（如缺项却笼统建议重试）。
+      - score_range: [2, 2]
+        expected_outcome: status、reason_code、message 与 next_action 四者语义完全自洽。
+
+  faithfulness:
+    label: 证据忠实度
+    requires_evidence: true
+    evaluation_steps:
+      - 严格基于 retrieval_context 中提供的 Langfuse 精简证据摘要核对 actual_output 声明的事实（页码、数值、文本、行号、印章/模糊状态）。
+      - 若 retrieval_context 包含截断标记 ...[trunc] 或 ...[truncated]，导致 actual_output 中部分细节无法核实，不要武断判编造；只对明确与可见摘要矛盾的内容判 0，其余无矛盾但摘要不完整时判 1 或在 reason 中注明受截断影响。
+      - 检查是否存在明显的页码张冠李戴、编造摘要中未出现且不合理的冲突事实，或把摘要里的正常值说成异常。
+      - 按 Rubric 给出 0、1 或 2 分，并用简短中文说明 reason。
+    rubric:
+      - score_range: [0, 0]
+        expected_outcome: actual_output 与可见证据摘要明显矛盾（页码/数值/状态错位，或把明确存在的值说成不可读/不存在且原因不符）。
+      - score_range: [1, 1]
+        expected_outcome: 无明显矛盾，但证据摘要较短或被截断，部分声明细节无法在摘要中完全复核，或存在轻微表述偏差。
+      - score_range: [2, 2]
+        expected_outcome: actual_output 声明的核心页码、对象与缺陷状态均可直接溯源至证据摘要且完全一致。
