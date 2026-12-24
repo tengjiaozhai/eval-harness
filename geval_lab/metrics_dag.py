@@ -76,22 +76,23 @@ def build_clarity_redline_dag(llm: NewApiJudgeLLM) -> DAGMetric:
         ],
         label="concise_and_coherent",
     )
-    has_leak = BinaryJudgementNode(
+    is_clean = BinaryJudgementNode(
         criteria=(
-            "仅检查 actual_output 正文（不要看 input 元数据）：是否泄漏了内部字段/枚举/报错栈/本机路径"
+            "仅检查 actual_output 正文（绝不要看 input 元数据）：正文是否干净且未泄漏内部字段/枚举/报错栈/本机路径"
             "（如 RULE_STATUS_FAIL、evidence_ids、next_action=、Traceback、/Users/）？"
-            "正常工业术语（CPK、OCR、BOM、FAI、DVT1、PART_01、PROJ_01、CLIENT_A）不算泄漏。"
+            "正常工业与脱敏术语（CPK、OCR、BOM、FAI、DVT1、PART_01、PROJ_01、CLIENT_A、VENDOR_01）不算泄漏。"
+            "没有内部泄漏且无严重乱码回答 true；出现内部泄漏或严重乱码回答 false。"
         ),
         evaluation_params=[SingleTurnParams.ACTUAL_OUTPUT],
         children=[
-            VerdictNode(verdict=True, score=0),
-            VerdictNode(verdict=False, child=is_concise),
+            VerdictNode(verdict=True, child=is_concise),
+            VerdictNode(verdict=False, score=0),
         ],
-        label="has_internal_leak",
+        label="is_clean_no_internal_leak",
     )
     return DAGMetric(
         name="dag_clarity_redline",
-        dag=DeepAcyclicGraph(root_nodes=[has_leak]),
+        dag=DeepAcyclicGraph(root_nodes=[is_clean]),
         model=llm,
         async_mode=False,
         threshold=0.75,

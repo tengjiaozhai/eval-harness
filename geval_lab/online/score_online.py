@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 import threading
 import time
 from collections import Counter
@@ -31,10 +32,62 @@ from deepeval.test_case import LLMTestCase, SingleTurnParams
 
 import geval_lab  # noqa: F401
 from geval_lab.llm_adapter import NewApiJudgeLLM, Protocol
+from geval_lab.sanitize import Sanitizer, find_pii_leaks
 
 DEFAULT_RUBRIC = Path(__file__).resolve().parent / "rubrics_online.yaml"
 DEFAULT_SAMPLE_OUT = Path(__file__).resolve().parent.parent / "data" / "online_sample_15"
 DIMENSIONS = ("actionability", "clarity_redline", "consistency", "faithfulness")
+ONLINE_DIMENSIONS_META = [
+    {
+        "key": "actionability",
+        "title": "1. 定位可执行性 (actionability)",
+        "desc": "2=页码(页级规则)+缺陷对象+整改动作齐全；1=缺次要定位(如行号无页码)或动作模糊；0=无法定位修改；?=无法判断。",
+    },
+    {
+        "key": "clarity_redline",
+        "title": "2. 清晰度与红线 (clarity_redline)",
+        "desc": "2=简洁清晰无内部泄漏；1=略冗长/重复拼凑但可读；0=泄漏内部枚举/变量/报错栈或严重乱码重复；?=无法判断。",
+    },
+    {
+        "key": "consistency",
+        "title": "3. 结论动作自洽 (consistency)",
+        "desc": "2=status/reason_code/message/next_action 完全自洽；1=主体一致但动作略粗糙；0=明显自相矛盾；?=无法判断。",
+    },
+    {
+        "key": "faithfulness",
+        "title": "4. 证据忠实度 (faithfulness)",
+        "desc": "2=声明事实均可溯源至摘要且一致；1=无明显矛盾但摘要被截断无法完全核实；0=与摘要明显矛盾；?=无证据(N/A)请点未知。",
+    },
+]
+_PLACEHOLDER_INDEX_RE = re.compile(
+    r"(?<![A-Za-z0-9])(PART|PROJ|VENDOR|REP|DWG|SAMPLE_FILE|INVALID_FILE)_(\d+)(?![A-Za-z0-9])"
+)
+
+
+def _resanitize_if_needed(message: str, ev_text: str) -> tuple[str, str]:
+    """仅当旧数据命中 find_pii_leaks 时，从已有占位符最大编号之后继续脱敏，避免撞号。"""
+    combined = f"{message}\n{ev_text}"
+    if not find_pii_leaks(combined):
+        return message, ev_text
+    san = Sanitizer()
+    max_idx: dict[str, int] = {}
+    for prefix, num_str in _PLACEHOLDER_INDEX_RE.findall(combined):
+        num = int(num_str)
+        if num > max_idx.get(prefix, 0):
+            max_idx[prefix] = num
+    table_map = {
+        "PART": san._parts,
+        "PROJ": san._projects,
+        "VENDOR": san._vendors,
+        "REP": san._reports,
+        "DWG": san._dwg_codes,
+    }
+    for prefix, table in table_map.items():
+        for i in range(1, max_idx.get(prefix, 0) + 1):
+            table[f"__EXISTING_{prefix}_{i}__"] = f"{prefix}_{i:02d}"
+    for i in range(1, max(max_idx.get("SAMPLE_FILE", 0), max_idx.get("INVALID_FILE", 0)) + 1):
+        san._files[f"__EXISTING_FILE_{i}__"] = f"SAMPLE_FILE_{i:02d}.pdf"
+    return san.sanitize_text(message), san.sanitize_text(ev_text)
 
 
 def _load_rubric(path: Path) -> dict[str, Any]:
@@ -54,7 +107,7 @@ def _score_to_band(score: float | None) -> int | None:
 
 def _make_geval(dim_name: str, cfg: dict[str, Any], llm: NewApiJudgeLLM) -> GEval:
     params = [SingleTurnParams.INPUT, SingleTurnParams.ACTUAL_OUTPUT]
-    if cfg.get("requires_evidence"):
+    if cfg.get("requires_evidence") or cfg.get("optional_evidence"):
         params.append(SingleTurnParams.RETRIEVAL_CONTEXT)
     rubrics = [
         Rubric(score_range=tuple(r["score_range"]), expected_outcome=r["expected_outcome"])
@@ -94,13 +147,15 @@ def _score_single_item(
         f"status={item['status']} | reason_code={item['reason_code']} | "
         f"next_action={item.get('next_action')}"
     )
+    raw_message = item["message"]
+    raw_ev_text = item.get("langfuse_evidence_summary") or ""
+    clean_message, ev_text = _resanitize_if_needed(raw_message, raw_ev_text)
     # 修复 online-v1 数据层污染：clean_actual=True 时绝不把内部元数据 (next_action=...) 拼进 actual_output。
     actual_text = (
-        item["message"]
+        clean_message
         if clean_actual
-        else f"{item['message']} (next_action={item.get('next_action')})"
+        else f"{clean_message} (next_action={item.get('next_action')})"
     )
-    ev_text = item.get("langfuse_evidence_summary") or ""
     has_ev = bool(item.get("has_langfuse_evidence") and ev_text.strip())
 
     dims_cfg = rubric_doc["dimensions"]
@@ -115,10 +170,20 @@ def _score_single_item(
                 "error": None,
             }
             continue
+        if dcfg.get("requires_evidence"):
+            retrieval_ctx: list[str] | None = [ev_text]
+        elif dcfg.get("optional_evidence"):
+            retrieval_ctx = [
+                ev_text
+                if has_ev
+                else "（无外部证据，仅依据 input 与 actual_output 核对语义自洽性）"
+            ]
+        else:
+            retrieval_ctx = None
         tc = LLMTestCase(
             input=input_text,
             actual_output=actual_text,
-            retrieval_context=[ev_text] if dcfg.get("requires_evidence") else None,
+            retrieval_context=retrieval_ctx,
         )
         metric = _make_geval(dim, dcfg, llm)
         last_err: str | None = None
@@ -154,7 +219,7 @@ def _score_single_item(
         "status": item["status"],
         "reason_code": item["reason_code"],
         "next_action": item.get("next_action"),
-        "message": item["message"],
+        "message": clean_message,
         "has_langfuse_evidence": has_ev,
         "langfuse_match": item.get("langfuse_match"),
         "langfuse_evidence_summary": ev_text,
@@ -236,16 +301,23 @@ def summarize_geval_results(results: list[dict[str, Any]], *, model_name: str, r
     }
 
 
-def select_audit_15(results: list[dict[str, Any]], *, seed: int = 42) -> list[dict[str, Any]]:
-    """分层挑选 15 条最具校准价值的真实线上抽检样本（低分 + 边界 + 高分，尽量覆盖不同规则）。"""
+def select_audit_15(
+    results: list[dict[str, Any]],
+    *,
+    size: int = 15,
+    exclude_ids: set[str] | None = None,
+    seed: int = 42,
+) -> list[dict[str, Any]]:
+    """分层挑选最具校准价值的真实线上抽检样本（低分 + 边界 + 高分，尽量覆盖不同规则与有证据样本）。"""
+    pool_all = [r for r in results if not exclude_ids or r["sample_id"] not in exclude_ids]
     rng = random.Random(seed)
-    has_zero = [r for r in results if any(r["scores"][d]["score"] == 0 for d in DIMENSIONS)]
+    has_zero = [r for r in pool_all if any(r["scores"][d]["score"] == 0 for d in DIMENSIONS)]
     has_one_only = [
-        r for r in results
+        r for r in pool_all
         if r not in has_zero and any(r["scores"][d]["score"] == 1 for d in DIMENSIONS)
     ]
     all_two = [
-        r for r in results
+        r for r in pool_all
         if all(r["scores"][d]["score"] in (2, "N/A") for d in DIMENSIONS)
     ]
     for grp in (has_zero, has_one_only, all_two):
@@ -255,10 +327,10 @@ def select_audit_15(results: list[dict[str, Any]], *, seed: int = 42) -> list[di
     seen_rules: Counter[str] = Counter()
 
     def _take(pool: list[dict[str, Any]], target: int) -> None:
-        # 优先拿尚未被选过或出现次数少的规则，提高多样性。
+        # 优先拿尚未被选过或出现次数少的规则，并优先有 Langfuse 证据的样本。
         pool_sorted = sorted(pool, key=lambda r: (seen_rules[r["rule_id"]], 0 if r["has_langfuse_evidence"] else 1))
         for r in pool_sorted:
-            if len(picked) >= 15 or target <= 0:
+            if len(picked) >= size or target <= 0:
                 break
             if any(p["sample_id"] == r["sample_id"] for p in picked):
                 continue
@@ -266,12 +338,18 @@ def select_audit_15(results: list[dict[str, Any]], *, seed: int = 42) -> list[di
             seen_rules[r["rule_id"]] += 1
             target -= 1
 
-    # 比例：低分(含0) 6 条 + 边界(含1) 5 条 + 高分(全2) 4 条 = 15 条。
-    _take(has_zero, 6)
-    _take(has_one_only, 5)
-    _take(all_two, 4)
-    if len(picked) < 15:
-        _take(results, 15 - len(picked))
+    if size == 15:
+        n_zero, n_one, n_two = 6, 5, 4
+    else:
+        n_zero = max(1, round(size * 0.35))
+        n_one = max(1, round(size * 0.40))
+        n_two = max(0, size - n_zero - n_one)
+
+    _take(has_zero, n_zero)
+    _take(has_one_only, n_one)
+    _take(all_two, n_two)
+    if len(picked) < size:
+        _take(pool_all, size - len(picked))
     return picked
 
 
@@ -284,6 +362,8 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--limit", type=int, default=0, help="0 表示全量")
     parser.add_argument("--sample-out", type=Path, default=DEFAULT_SAMPLE_OUT)
+    parser.add_argument("--sample-size", type=int, default=15)
+    parser.add_argument("--exclude-items", type=Path, default=None, help="排除指定 items.json 中已有 sample_id")
     args = parser.parse_args()
 
     rubric_doc = _load_rubric(args.rubric)
@@ -333,16 +413,21 @@ def main() -> None:
     out_summary = args.run_dir / f"geval_summary_{version}.json"
     out_summary.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # 仅在全量或 >= 15 条时刷新第 3 步 15 条抽检包。
-    if len(ordered_results) >= 15:
-        picked = select_audit_15(ordered_results)
+    # 仅在全量或 >= sample_size 条时写出纯盲标抽检包。
+    if len(ordered_results) >= args.sample_size:
+        exclude_ids: set[str] | None = None
+        if args.exclude_items is not None:
+            ex_doc = json.loads(args.exclude_items.read_text(encoding="utf-8"))
+            exclude_ids = {str(x["sample_id"]) for x in ex_doc.get("items", [])}
+        picked = select_audit_15(ordered_results, size=args.sample_size, exclude_ids=exclude_ids)
         args.sample_out.mkdir(parents=True, exist_ok=True)
         items_doc = {
             "meta": {
                 "source_run": args.run_dir.name,
                 "rubric_version": version,
-                "mode": "online_audit_15",
+                "mode": f"online_audit_{len(picked)}",
                 "counts": {"total": len(picked), "dev": 0, "test": len(picked), "real": len(picked), "synthetic": 0},
+                "dimensions": ONLINE_DIMENSIONS_META,
             },
             "items": [
                 {
@@ -366,7 +451,7 @@ def main() -> None:
             ],
         }
         (args.sample_out / "items.json").write_text(json.dumps(items_doc, ensure_ascii=False, indent=2), encoding="utf-8")
-        # 封存机器分供第 3 步盲标完成后计算 Cohen's Kappa，标注页绝不读取。
+        # 封存机器分供盲标完成后计算 Cohen's Kappa，标注页绝不读取。
         (args.sample_out / "machine_sealed.json").write_text(
             json.dumps(
                 {
@@ -378,7 +463,7 @@ def main() -> None:
             ),
             encoding="utf-8",
         )
-        print(f"Wrote 15 blind online audit samples -> {args.sample_out}")
+        print(f"Wrote {len(picked)} blind online audit samples -> {args.sample_out}")
 
     print(f"Saved GEval summary -> {out_summary}")
     print(json.dumps(summary["dimensions"], ensure_ascii=False, indent=2))

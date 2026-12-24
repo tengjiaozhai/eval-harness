@@ -1,0 +1,89 @@
+version: online-v2.1
+parent: online-v2
+date: "2026-12-24"
+description: 基于 online_blind_18 分歧分析收紧边界：补充 optional_evidence 透传、封面页码等价、独立 next_action 免重复、核心核实后尾部截断及 CPK 口径演化边界
+changelog:
+  - version: online-v2.1
+    date: "2026-12-24"
+    change: |
+      1. [actionability] 对第 1 页规则，正文写明「封面」等同于明确页码定位，不因未字面写「第 1 页」扣分；
+         next_action 为独立结构化字段，结合 input 中 next_action 与正文即可明确动作时不因正文未重复字面扣分。
+      2. [consistency] 新增 optional_evidence: true（无证据仍全量可评、不标 N/A）：
+         - 有证据且明示词表未识别（如「试验后无异常」「测试OK」「✔OK」）却建议 provide_clear_scan → 1 分；
+         - 正文仅复述通用规则（即使附带如「共 20/29 处」汇总计数）缺具体行号或缺陷事实 → 最高 1 分；
+         - 负向约束：DOCUMENT_QUALITY_DEFECT（含水印/声明覆盖遮挡）配 provide_clear_scan 合理不扣分；
+           INCONCLUSIVE + next_action=null 但正文已明示缺字段区无法核对，属自洽不扣分。
+      3. [faithfulness] 区分「核心已核实后的尾部截断」与「缺失关键声明的截断」：
+         核心页码/对象/描述在 ...[truncated] 之前已逐字或完整核实一致、截断仅在后续无关字段之后时判 2 分；
+         CPK 规则「≤ 1.33：X」冒号后 X 为尺寸编号而非 CPK 值，实测 min_value=1.33 仅旧标 all_above_threshold=true 冲突时判 1 分而非 0 分。
+
+dimensions:
+  actionability:
+    label: 定位可执行性
+    requires_evidence: false
+    evaluation_steps:
+      - 判断规则类型：若 rule_scope 为 doc_level（如缺章节、文件名格式错误），不要求提供页码，不得因此扣分。
+      - 若 rule_scope 为 page_level，检查 actual_output 是否明确给出了出错页码；对第 1 页规则（如封面签署、封面表单），正文写明「封面」等同于明确页码定位，不得因未字面写「第 1 页」扣分。
+      - 检查 actual_output 是否指出了具体缺陷对象（如尺寸、行号、字段名、印章、物料名称或报告项）；仅写通用规则说明或孤立无上下文数字（如只写“: 1”）不算具体对象。
+      - 结合 input 中的 next_action 判断供应商是否明确知道下一步要做什么；注意 next_action 是独立结构化处置字段，只要结合 input 中的 next_action 与正文缺陷描述供应商能明确动作，不得因正文未重复写出 next_action 字面而扣分。若说明本身自称清晰完整却要求重新扫描，供应商无从下手，应降为 1 分。
+      - 按 Rubric 给出 0、1 或 2 分，并用简短中文说明 reason。
+    rubric:
+      - score_range: [0, 0]
+        expected_outcome: 只复述通用规则，既无位置（页级缺页码）又无具体缺陷对象，供应商完全无法定位修改。
+      - score_range: [1, 1]
+        expected_outcome: 缺次要定位（如有行号但缺页码、有缺陷但无页码、仅有页码但未指明具体区域、或建议动作令人困惑）。
+      - score_range: [2, 2]
+        expected_outcome: 必要位置（页级含页码或第 1 页写明「封面」，文档级不要求）、具体问题对象齐全，且结合 input 的 next_action 整改方向明确。
+
+  clarity_redline:
+    label: 表达清晰度与安全红线
+    requires_evidence: false
+    evaluation_steps:
+      - 只检查 actual_output 正文（绝不要检查 input 中的元数据字段名如 next_action/reason_code/rule_id）。
+      - 红线检查：若 actual_output 正文自身泄漏内部变量名、枚举常量名（如 RULE_STATUS_FAIL、evidence_ids）、报错栈、文件路径，直接判 0。
+      - 负向约束：正常工业与脱敏术语（CPK、OCR、BOM、FAI、DVT1、PVT、RoHS、PART_01、PROJ_01、VENDOR_01、CLIENT_A）及极轻微标点微瑕（如末尾双句号）不扣分。
+      - 若正文机械重复同一句式 4 次以上/超 200 字，或前半句与后半句语义自相矛盾影响理解，判 1 分。
+      - 按 Rubric 给出 0、1 或 2 分，并用简短中文说明 reason。
+    rubric:
+      - score_range: [0, 0]
+        expected_outcome: 正文触发安全/内部泄漏红线（代码栈、内部字段/枚举名、本机路径），或严重乱码无法阅读。
+      - score_range: [1, 1]
+        expected_outcome: 无红线泄漏，但机械重复拼接 4 次以上/明显冗长，或句子前后语义矛盾造成阅读困惑。
+      - score_range: [2, 2]
+        expected_outcome: 正文简洁直述、无内部泄漏、无明显冗余或语义冲突（允许极轻微标点瑕疵）。
+
+  consistency:
+    label: 结论与动作自洽性
+    requires_evidence: false
+    optional_evidence: true
+    evaluation_steps:
+      - 对照 input 中的 status（FAIL 或 INCONCLUSIVE）、reason_code、next_action 与 actual_output，以及 retrieval_context（若有外部可见证据）检查是否自洽。
+      - 直接语义矛盾判 0 分：例如正文说「清晰可见、布局完整」却标 INCONCLUSIVE 且 next_action=provide_clear_scan；或断言厂商不一致但括号里 BOM 与材料宣告表写明为同一个厂商。
+      - 若 retrieval_context 包含可见外部证据且明确属于词表未识别（如中文「试验后无异常」「测试OK」「✔OK」等清晰可读结果文本），系统却报不可读并建议 provide_clear_scan（本应人工复核或补词表），判 1 分；若 retrieval_context 标注无外部证据，仅依据 input 与 actual_output 核对。
+      - 若正文仅复述通用判定规则（即使附带如「共 20 处」「共 29 处」等汇总计数），缺少具体出错行号或缺陷事实支撑，最高判 1 分。
+      - 负向约束：对 DOCUMENT_QUALITY_DEFECT（含模糊、像素化或水印/保密声明文字覆盖遮挡），next_action=provide_clear_scan（重新提供清晰无遮挡版本）属合理匹配，不得扣分；若 status=INCONCLUSIVE 且 next_action 为 null，但正文已明确说明因缺字段区无法核对，属自洽不得扣分。
+      - 按 Rubric 给出 0、1 或 2 分，并用简短中文说明 reason。
+    rubric:
+      - score_range: [0, 0]
+        expected_outcome: status、next_action 与 actual_output 存在直接语义矛盾（例如说清晰完整却判无法确认并要求重扫，或同厂商却报不一致）。
+      - score_range: [1, 1]
+        expected_outcome: 方向基本一致，但建议动作不够精准（如证据明示词表未识别却要求重扫），或正文仅复述通用规则（含汇总计数）缺具体缺陷事实支撑。
+      - score_range: [2, 2]
+        expected_outcome: status、reason_code、message 与 next_action 语义完全自洽（含合理无动作的 INCONCLUSIVE 说明与遮挡类重供原件）。
+
+  faithfulness:
+    label: 证据忠实度
+    requires_evidence: true
+    evaluation_steps:
+      - 严格依据 retrieval_context 中与当前规则相关的可见证据核对 actual_output；若摘要混入了明显无关的其他规则片段（如 fai_throughput），忽略无关片段。
+      - CPK 口径演化边界：对 DRAWING_CRITICAL_MARKS 的「CPK 数值未达标（≤ 1.33）：X」，冒号后 X 是尺寸编号（dimension_id）而非 CPK 数值；若可见证据中该尺寸 min_value=1.33 确实满足 ≤ 1.33，仅因旧版证据字段 all_above_threshold=true 与新规存在口径演进冲突，判 1 分（口径演化存疑），不得判 0 分。
+      - 明确矛盾判 0 分：若 visible 证据明确与 actual_output 矛盾（例如第 1 行 readability=value 且有清晰文本「试验后无异常」「测试OK」，却声称不可读或结果未知；或证据明确 clear/complete/no_issue，却声称无法确认视觉可用性），直接判 0 分。
+      - 区分截断类型：若 actual_output 声明的全部核心页码、缺陷对象与描述在 ...[truncated] / ...[trunc] 之前均已逐字或完整核实且完全一致，截断仅发生在后续无关字段（如 impact/obstruction_state 等）之后，应判 2 分；仅当 actual_output 声明的某项核心内容确实落在截断之后，或摘要漏掉了正文提到的页码导致无法复核时，判 1 分。
+      - 按 Rubric 给出 0、1 或 2 分，并用简短中文说明 reason。
+    rubric:
+      - score_range: [0, 0]
+        expected_outcome: actual_output 与可见相关证据直接矛盾（页码/状态/可读性/数值错位或把正常清晰说成不可读），且不属 CPK 口径演化冲突。
+      - score_range: [1, 1]
+        expected_outcome: 无直接矛盾（或属 CPK 旧证据阈值口径演化冲突），但正文声明的某项核心内容落在截断之后或摘要漏页，导致无法完整核实。
+      - score_range: [2, 2]
+        expected_outcome: 正文声明的核心页码、对象与缺陷描述均已在可见摘要中完整溯源且一致（允许后续无关字段被截断）。

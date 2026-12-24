@@ -1,0 +1,387 @@
+{
+  "meta": {
+    "annotator": "owner",
+    "rubric_version": "v1",
+    "updated_at": "2026-12-24T14:30:53+08:00"
+  },
+  "labels": {
+    "on-1025-RELIABILITY_REPORT": {
+      "actionability": {
+        "score": 1,
+        "note": "有第1行但缺第12页页码"
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 1,
+        "note": "词表漏识别「测试OK」却建议重扫"
+      },
+      "faithfulness": {
+        "score": 0,
+        "note": "摘要第1行 readability=value、测试OK，与不可读矛盾"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-24T14:30:47+08:00"
+    },
+    "on-1045-DRAWING_CRITICAL_MARKS": {
+      "actionability": {
+        "score": 0,
+        "note": "缺第12页页码，仅给孤立数字1无上下文"
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": 1,
+        "note": "重点审核：实测1.33满足≤1.33，但旧证据标all_above_threshold=true且截断，可审定1或0"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-24T14:30:47+08:00"
+    },
+    "on-1045-FULL_DIMENSION_REPORT": {
+      "actionability": {
+        "score": 0,
+        "note": "仅复述通用规则，缺页码与行号"
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 1,
+        "note": "仅复述规则缺具体缺陷事实"
+      },
+      "faithfulness": {
+        "score": 1,
+        "note": "摘要截断且混入fai_throughput，无矛盾但无法核实"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-24T14:30:47+08:00"
+    },
+    "on-1033-FULL_DIMENSION_REPORT": {
+      "actionability": {
+        "score": 0,
+        "note": "仅复述通用规则+总数29处，缺页码行号"
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 1,
+        "note": "缺具体违规行明细支撑"
+      },
+      "faithfulness": {
+        "score": 1,
+        "note": "摘要截断且混入fai_throughput，无法核实29处"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-24T14:30:48+08:00"
+    },
+    "on-1058-FULL_DIMENSION_REPORT": {
+      "actionability": {
+        "score": 0,
+        "note": "仅复述通用规则+总数30处，缺页码行号"
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 1,
+        "note": "缺具体违规行明细支撑"
+      },
+      "faithfulness": {
+        "score": 1,
+        "note": "摘要截断且混入fai_throughput，无法核实30处"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-24T14:30:48+08:00"
+    },
+    "on-1062-FULL_DIMENSION_REPORT": {
+      "actionability": {
+        "score": 0,
+        "note": "仅复述通用规则+总数20处，缺页码行号"
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 1,
+        "note": "缺具体违规行明细支撑"
+      },
+      "faithfulness": {
+        "score": 1,
+        "note": "摘要截断且混入fai_throughput，无法核实20处"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-24T14:30:48+08:00"
+    },
+    "on-1074-DOCUMENT_QUALITY": {
+      "actionability": {
+        "score": 2,
+        "note": ""
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": 2,
+        "note": "重点审核：第5页两处描述逐字匹配；末尾含...[truncated]仅在impact后，可审定2或1"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-24T14:30:48+08:00"
+    },
+    "on-1082-REQUIRED_SEALS": {
+      "actionability": {
+        "score": 2,
+        "note": ""
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": 1,
+        "note": "仅见第8/9/26页seals=[]，缺第1/7页片段无法完整复核"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-24T14:30:48+08:00"
+    },
+    "on-1077-MATERIAL_DECLARATION_REQUIRED_FIELDS": {
+      "actionability": {
+        "score": 1,
+        "note": "页级规则缺页码且next_action=null"
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": "重点审核：next_action=null但正文已明示无法核对，可审定2或1"
+      },
+      "faithfulness": {
+        "score": 2,
+        "note": "摘要无截断，part_number=absent完全一致"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-24T14:30:48+08:00"
+    },
+    "on-1082-COVER_SIGNATURES": {
+      "actionability": {
+        "score": 2,
+        "note": "写明封面及校对/审核两栏；如严格要求显式写第1页可改1"
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": 1,
+        "note": "校对/审核blank吻合，但第4栏被截断无法核实总数不足3个"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-24T14:30:49+08:00"
+    },
+    "on-1032-DOCUMENT_QUALITY": {
+      "actionability": {
+        "score": 1,
+        "note": "有第7页但仅写证据不足，未指明具体不清区域"
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": 1,
+        "note": "dimension_state=unclear方向一致，但table_state截断且混入他页"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-24T14:30:49+08:00"
+    },
+    "on-1041-DOCUMENT_QUALITY": {
+      "actionability": {
+        "score": 2,
+        "note": ""
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": 2,
+        "note": "重点审核：第5页issues描述逐字匹配；末尾含...[truncated]仅在无关字段后，可审定2或1"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-24T14:30:49+08:00"
+    },
+    "on-1036-DOCUMENT_QUALITY": {
+      "actionability": {
+        "score": 2,
+        "note": ""
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": 1,
+        "note": "标题栏模糊一致，但第2处技术要求在issues[1]截断无法核实"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-24T14:30:49+08:00"
+    },
+    "on-1080-COVER_TEMPLATE_IDENTITY": {
+      "actionability": {
+        "score": 2,
+        "note": ""
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": 2,
+        "note": "摘要完整无截断，第1页FM-848 V1.4完全一致"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-24T14:30:49+08:00"
+    },
+    "on-1057-DOCUMENT_PART_NUMBER_CONSISTENCY": {
+      "actionability": {
+        "score": 2,
+        "note": ""
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": "unknown",
+        "note": "无Langfuse证据(CTX门控)"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-24T14:30:50+08:00"
+    },
+    "on-1038-TEMPLATE_SHEET_PAGE_PARITY": {
+      "actionability": {
+        "score": 2,
+        "note": "doc_level不要求页码"
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": "unknown",
+        "note": "无Langfuse证据(CTX门控)"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-24T14:30:50+08:00"
+    },
+    "on-1076-CTQ_SETTING_ACTUAL_MATCH": {
+      "actionability": {
+        "score": 2,
+        "note": ""
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": "unknown",
+        "note": "无Langfuse证据(CTX门控)"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-24T14:30:50+08:00"
+    },
+    "on-1053-FILE_PART_NUMBER": {
+      "actionability": {
+        "score": 2,
+        "note": "doc_level不要求页码"
+      },
+      "clarity_redline": {
+        "score": 2,
+        "note": ""
+      },
+      "consistency": {
+        "score": 2,
+        "note": ""
+      },
+      "faithfulness": {
+        "score": "unknown",
+        "note": "无Langfuse证据(CTX门控)"
+      },
+      "source": "test_blind",
+      "revealed_prefill": false,
+      "confirmed_at": "2026-12-24T14:30:53+08:00"
+    }
+  }
+}

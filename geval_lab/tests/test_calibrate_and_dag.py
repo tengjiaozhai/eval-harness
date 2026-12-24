@@ -107,12 +107,17 @@ def test_dag_clarity_metric_offline() -> None:
         async def a_generate(self, prompt: str, schema: type[BaseModel] | None = None, **kwargs):
             return self.generate(prompt, schema=schema)
 
-    # 泄漏=True → 直接 0 分（score=0.0），不走后续节点。
-    m_leak = build_clarity_redline_dag(_FakeLLM([True]))
+    # 正向极性：无泄漏=False（命中泄漏）→ 直接 0 分（score=0.0），不走后续节点。
+    m_leak = build_clarity_redline_dag(_FakeLLM([False]))
     m_leak.measure(LLMTestCase(input="x", actual_output="RULE_STATUS_FAIL"))
     assert m_leak.score == 0.0
 
-    # 泄漏=False, 简洁=True → 10/10 = 1.0。
-    m_ok = build_clarity_redline_dag(_FakeLLM([False, True]))
+    # 无泄漏=True, 简洁=True → 10/10 = 1.0。
+    m_ok = build_clarity_redline_dag(_FakeLLM([True, True]))
     m_ok.measure(LLMTestCase(input="x", actual_output="第 4 页未发现印章。"))
     assert m_ok.score == 1.0
+
+    # 无泄漏=True, 简洁=False → 5/10 = 0.5。
+    m_verbose = build_clarity_redline_dag(_FakeLLM([True, False]))
+    m_verbose.measure(LLMTestCase(input="x", actual_output="重复冗余正文。"))
+    assert m_verbose.score == 0.5

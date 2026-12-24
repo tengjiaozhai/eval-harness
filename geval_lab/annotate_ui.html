@@ -473,7 +473,7 @@
 
   function maybeAutoSave(item) {
     if (draftComplete()) saveDraft(item);
-    else $('#save-status').textContent = '待选满 3 个维度后自动保存';
+    else $('#save-status').textContent = `待选满 ${DIMS.length} 个维度后自动保存`;
   }
 
   function selectItem(id) {
@@ -484,7 +484,7 @@
     renderList();
     renderReader(item);
     renderScorer(item);
-    $('#save-status').textContent = isDone(id) ? `已标注 ${id}` : '待选满 3 个维度后自动保存';
+    $('#save-status').textContent = isDone(id) ? `已标注 ${id}` : `待选满 ${DIMS.length} 个维度后自动保存`;
   }
 
   function move(delta) {

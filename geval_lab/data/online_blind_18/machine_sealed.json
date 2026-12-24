@@ -1,0 +1,476 @@
+{
+  "meta": {
+    "model": "claude-haiku-5-5",
+    "rubric_version": "online-v2"
+  },
+  "labels": {
+    "on-1025-RELIABILITY_REPORT": {
+      "actionability": {
+        "score": 1,
+        "raw_score": 0.5,
+        "reason": "规则为 page_level，必须给出出错页码；输出虽指出“结果列第 1 行不可读”这一具体缺陷对象和行号，并隐含需重扫整改，但完全缺少页码，供应商无法定位到具体页面，属于有行号但缺页码的次要定位缺失。",
+        "error": null
+      },
+      "clarity_redline": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "正文为单句简洁陈述，未泄漏内部字段名、枚举常量或报错栈，也无重复冗长或语义矛盾，仅有末尾空格的极轻微瑕疵，符合二档要求。",
+        "error": null
+      },
+      "consistency": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "actual_output 明确指出可靠性报告结果列第 1 行不可读或结果文本未知，与 status=INCONCLUSIVE、reason_code=RELIABILITY_RESULT_UNREADABLE 完全对应；因属图像不可读，next_action=provide_clear_scan 要求重新扫描在语义上自洽，四者无矛盾。",
+        "error": null
+      },
+      "faithfulness": {
+        "score": 0,
+        "raw_score": 0.0,
+        "reason": "可见证据显示第 1 行位于 page 12，result_text 为“测试OK”且 readability 为“value”，即结果清晰可读；而输出却称第 1 行不可读或结果文本未知，与可见证据直接矛盾，因此判 0 分。",
+        "error": null
+      }
+    },
+    "on-1045-DRAWING_CRITICAL_MARKS": {
+      "actionability": {
+        "score": 0,
+        "raw_score": 0.0,
+        "reason": "仅说明CPK数值未达标，并附孤立数字“1”，未给出具体缺陷对象（如尺寸、字段名或物料/报告项），也缺少页级规则所要求的出错页码；供应商无法据此定位修改点，整改指向不明。",
+        "error": null
+      },
+      "clarity_redline": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "正文仅用简洁中文说明 CPK 数值未达标（≤1.33）且数值为 1，未泄漏 rule_id、status、reason_code、next_action 等内部字段或枚举名，无报错栈、路径、机械重复或语义矛盾；末尾句号属极轻微标点瑕疵，按规则不扣分。",
+        "error": null
+      },
+      "consistency": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "输出明确指出 CPK 数值未达标，并给出具体实测值 1，与规则中的 status=FAIL、reason_code=CPK_VALUE_BELOW_THRESHOLD 完全对应，语义自洽，不存在“清晰完整却判无法确认”之类的矛盾，也未出现词表未识别却要求重扫的误判。",
+        "error": null
+      },
+      "faithfulness": {
+        "score": 0,
+        "raw_score": 0.0,
+        "reason": "可见摘要显示维度1/5/9的CPK分别为1.33、1.45、1.41，且all_above_threshold均为true、min_value=1.33；而actual_output却声称CPK数值为1且未达标（≤1.33），与可见证据直接矛盾（正常达标被说成不达标），符合规则2的0分情形；尽管存在截断标记，但矛盾已明确。",
+        "error": null
+      }
+    },
+    "on-1045-FULL_DIMENSION_REPORT": {
+      "actionability": {
+        "score": 0,
+        "raw_score": 0.0,
+        "reason": "规则类型为 page_level，但实际输出未给出出错页码；同时只复述了通用规则“有效报告行需至少 5 个数字 Sample”，未指出任何具体缺陷对象（如行号、字段名或具体报告项），也未结合 next_action=supplier_rework 说明整改方向，供应商无法定位修改位置，故评为 0 分。",
+        "error": null
+      },
+      "clarity_redline": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "正文仅一句话说明有效报告行需至少5个数字Sample、空白或非数字视为无效，简洁直述，未泄漏内部枚举名或字段名（rule_id、reason_code等仅出现在input中），无机械重复与语义矛盾，符合满分标准。",
+        "error": null
+      },
+      "consistency": {
+        "score": 1,
+        "raw_score": 0.5,
+        "reason": "输出仅复述了“有效报告行需至少5个数字 Sample、空白或非数字视为无效”的词表判定规则，未明确表达该样本触发了 FULL_DIMENSION_SAMPLE_INVALID 的缺陷/无效事实，也未体现 next_action=supplier_rework（供应商返工）的处置动作，属于方向大致相关但仅有规则复述、缺少具体缺陷描述与精准动作，故给 1 分。",
+        "error": null
+      },
+      "faithfulness": {
+        "score": 1,
+        "raw_score": 0.5,
+        "reason": "retrieval_context 中存在 ...[truncated] 截断标记，仅可见 page 7 vision_dimension_extract timeout 报错与 page 6 被截断的尺寸数据，并与 fai_throughput_p4 等无关片段混入；actual_output 关于“有效报告行需至少5个数字Sample、空白或非数字无效”的声明无任何可见摘要条目可直接溯源核对，但也未发现与之明显矛盾的证据（既无 readability=value 的“试验后无异常”文本，也无 clear/complete 判定），故判 1 分并注明受截断与无关片段影响。",
+        "error": null
+      }
+    },
+    "on-1033-FULL_DIMENSION_REPORT": {
+      "actionability": {
+        "score": 0,
+        "raw_score": 0.0,
+        "reason": "规则为 page_level，但输出未给出任何出错页码；仅复述“需至少5个数字Sample”的通用判定规则并附带统计数(共29处)，未指明具体行号、字段名或报告项等缺陷对象，供应商无法据此定位修改，符合0分情形。",
+        "error": null
+      },
+      "clarity_redline": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "正文仅一句说明有效报告行需至少5个数字Sample、空白或非数字无效（共29处），简洁直述，未泄漏rule_id、reason_code、next_action等内部字段或枚举名，无机械重复与语义矛盾，符合2分标准。",
+        "error": null
+      },
+      "consistency": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "输出明确指出报告行中存在 Sample 数量不足或非数字的情况，共 29 处，与 FAIL 判定及 FULL_DIMENSION_SAMPLE_INVALID 原因码语义一致；此类样本数据无效问题交由供应方返工（supplier_rework）也合理，四者自洽，且提供了具体数量支撑而非空泛复述规则。",
+        "error": null
+      },
+      "faithfulness": {
+        "score": 1,
+        "raw_score": 0.5,
+        "reason": "检索上下文中页面 6、7 的维度抽取记录均被截断，且混入无关的 fai_throughput 片段，无法核实“至少 5 个数字 Sample”“空白或非数字”及“共 29 处”等核心声明；未见明显直接矛盾，但证据不完整，按规则判 1 分。",
+        "error": null
+      }
+    },
+    "on-1058-FULL_DIMENSION_REPORT": {
+      "actionability": {
+        "score": 0,
+        "raw_score": 0.0,
+        "reason": "rule_scope 为 page_level，但输出未给出出错页码；“共30处”仅统计数量，既无行号、字段名等具体缺陷对象，也只复述“至少5个数字Sample”的通用规则，供应商无法定位修改，符合0分情形。",
+        "error": null
+      },
+      "clarity_redline": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "正文简洁直述，仅说明有效报告行需至少5个数字 Sample、空白或非数字视为无效（共30处），未泄露内部字段名、枚举常量、报错栈或路径，无机械重复与语义矛盾，标点正常。",
+        "error": null
+      },
+      "consistency": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "说明明确指出报告行至少需 5 个数字 Sample、空白或非数字无效，并给出共 30 处的具体数量，与 FAIL、FULL_DIMENSION_SAMPLE_INVALID 的缺陷定性一致；样本无效属于需由供应商修正的数据问题，与 supplier_rework 相符，无直接矛盾。",
+        "error": null
+      },
+      "faithfulness": {
+        "score": 1,
+        "raw_score": 0.5,
+        "reason": "输入规则为 FULL_DIMENSION_REPORT，要求核对 Sample 数量等维度报告字段，但 retrieval_context 中唯一相关的 vision_dimension_extract 摘要在 readability 字段处被 ...[truncated] 截断，未出现任何关于“至少 5 个数字 Sample”“空白或非数字无效”“共 30 处”的可溯源证据；另一条 fai_throughput（物料可量产性报告、PVT 阶段）属明显无关片段，应忽略。可见证据与 actual_output 无直接矛盾，但因截断导致核心声明无法完整核实，不能判为完全可溯源。",
+        "error": null
+      }
+    },
+    "on-1062-FULL_DIMENSION_REPORT": {
+      "actionability": {
+        "score": 0,
+        "raw_score": 0.0,
+        "reason": "rule_scope 为 page_level，但输出未给出任何出错页码；同时仅笼统说明“有效报告行需至少5个数字Sample，共20处”，既无行号也无具体报告项或字段定位，供应商无法据此定位修改。虽提及缺陷类型（Sample 数字不足/非数字），但缺少必要位置信息，符合 0 分情形。",
+        "error": null
+      },
+      "clarity_redline": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "正文仅一句简洁说明“有效报告行需至少 5 个数字 Sample，空白或非数字视为无效（共 20 处）”，未泄漏任何内部字段名、枚举常量、路径或报错栈，且无机械重复或语义矛盾，符合 2 分标准。",
+        "error": null
+      },
+      "consistency": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "输出指出报告行需至少 5 个数字 Sample，空白或非数字无效并标出共 20 处，与 status=FAIL、FULL_DIMENSION_SAMPLE_INVALID 及 supplier_rework 的语义一致，四者自洽。",
+        "error": null
+      },
+      "faithfulness": {
+        "score": 1,
+        "raw_score": 0.5,
+        "reason": "相关规则证据主要为 VisionClient 维度提取，但关键部分被 ...[truncated] 截断，无法核实“至少5个数字 Sample”及“共 20 处”的声明；另有 fai_throughput 片段属无关噪声，应忽略。可见证据未与输出直接矛盾，但受截断影响无法完整溯源，故不给满分。",
+        "error": null
+      }
+    },
+    "on-1074-DOCUMENT_QUALITY": {
+      "actionability": {
+        "score": 1,
+        "raw_score": 0.5,
+        "reason": "输出明确给出了页级定位（第5页），并指出了具体缺陷对象（左侧'INNOVATION DESIGN DEPARTMENT'水印文字覆盖内容区域、右下角英文保密声明文字覆盖区域），满足页码与具体对象要求；但未给出明确整改方向，也未呼应 next_action=provide_clear_scan（应要求重新提供清晰扫描件/移除遮挡后再提交），供应商仅知图纸不合格却不知下一步如何整改，故降为1分。",
+        "error": null
+      },
+      "clarity_redline": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "正文只描述了第5页图纸的水印与保密声明覆盖内容区域，未出现 rule_id、status=FAIL、DOCUMENT_QUALITY_DEFECT、next_action 等内部字段或枚举名，也没有报错栈或路径；表述简洁直述，没有机械重复，也没有语义矛盾，符合满分要求。",
+        "error": null
+      },
+      "consistency": {
+        "score": 1,
+        "raw_score": 0.5,
+        "reason": "实际输出明确指出第5页存在水印文字与保密声明覆盖内容的缺陷，和status=FAIL、reason_code=DOCUMENT_QUALITY_DEFECT一致，具有具体事实支撑；但next_action=provide_clear_scan不够精准，此类覆盖性缺陷并不能通过重新清晰扫描解决，更应人工复核或退回修正，因此建议动作与缺陷性质匹配度不足。",
+        "error": null
+      },
+      "faithfulness": {
+        "score": 1,
+        "raw_score": 0.5,
+        "reason": "实际输出称第 5 页图纸存在左侧水印覆盖与右下角保密声明覆盖两类缺陷，与检索上下文中 page 5 的 issues 描述逐字一致，页码、对象与缺陷状态均无矛盾；但检索上下文在第二个 issue 的 impact 字段处出现 ...[truncated] 截断标记，后续字段及是否存在其他缺陷项无法完整复核，故无法据此完成全部细节溯源。",
+        "error": null
+      }
+    },
+    "on-1082-REQUIRED_SEALS": {
+      "actionability": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "rule_scope 为 page_level，输出明确给出第 1、7、8、9、26 页这一具体位置，并指出缺陷对象“未发现印章”，对应 SEAL_MISSING 与 next_action=supply_missing，整改方向清晰（补印章），必要定位与具体对象齐全。",
+        "error": null
+      },
+      "clarity_redline": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "正文仅一句“第 1、7、8、9、26 页未发现印章。”，简洁直述缺失印章的页码，未泄漏 rule_id、reason_code、next_action 等内部字段或枚举名，无路径/报错栈，也无重复句式或语义矛盾，属于合规输出。",
+        "error": null
+      },
+      "consistency": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "输入为 status=FAIL、reason_code=SEAL_MISSING、next_action=supply_missing；实际输出明确指出第 1、7、8、9、26 页未发现印章，表达的是印章缺失这一明确缺陷，与 FAIL、SEAL_MISSING 以及需补充缺失印章的动作方向一致。整体未出现语义矛盾。",
+        "error": null
+      },
+      "faithfulness": {
+        "score": 1,
+        "raw_score": 0.5,
+        "reason": "可见摘要中 p8、p9、p26 的 seal_region 均为 seals:[]，与输出“未发现印章”一致，无矛盾；但输出声称的第 1、7 页在检索上下文中没有对应证据记录，且无截断标记说明缺失原因，导致核心页码无法全部溯源核实，因此不能判 2 分。",
+        "error": null
+      }
+    },
+    "on-1077-MATERIAL_DECLARATION_REQUIRED_FIELDS": {
+      "actionability": {
+        "score": 1,
+        "raw_score": 0.5,
+        "reason": "实际输出指出了具体缺陷对象：产品材料宣告表缺少「CLIENT_A料号」字段区，做到了定位到具体对象；但 rule_scope 为 page_level，输出未给出出错页码，属于缺少次要定位；同时 next_action 为 None，未说明下一步整改方向，仅称「无法核对」。必要位置缺少页码，整改指向也不明确，因此给 1 分。",
+        "error": null
+      },
+      "clarity_redline": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "正文简洁直述，仅指出「CLIENT_A料号」字段区缺失导致无法核对，未泄漏内部字段名、枚举常量、报错栈或本机路径；CLIENT_A 属允许的脱敏术语，无机械重复或语义矛盾。",
+        "error": null
+      },
+      "consistency": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "输入 status 为 INCONCLUSIVE、reason_code 为 HEADER_FIELD_ABSENT、next_action 为空；actual_output 说明材料宣告表缺少「CLIENT_A料号」字段区、无法核对，与字段缺失导致无法确认的方向一致。由于未出现“清晰可见、布局完整”这类描述，也没有要求重新扫描，因此不存在语义矛盾；输出未给出 next_action，因此也没有要求重扫的不当建议。",
+        "error": null
+      },
+      "faithfulness": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "摘要显示 part_number 为 null 且 readability 为 absent，unreadable_cells 为空、无 uncertainty_reason，与 actual_output 声称「CLIENT_A料号字段区未包含、无法核对」完全一致；无截断标记，也无无关片段混入，核心对象与状态均可直接溯源。",
+        "error": null
+      }
+    },
+    "on-1082-COVER_SIGNATURES": {
+      "actionability": {
+        "score": 1,
+        "raw_score": 0.5,
+        "reason": "规则为页级检查，输出明确指出了具体缺陷对象（校对、审核两个未签署栏位）并对应补签整改方向，但未给出出错页码，缺少页级必要定位信息，供应商需额外确认所在页，故不能给满分。",
+        "error": null
+      },
+      "clarity_redline": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "正文仅描述封面有效签署不足3个栏位并列出缺失栏位（校对、审核），表述简洁清晰，未泄漏任何内部字段名、枚举常量或报错栈，无机械重复或语义矛盾，符合满分标准。",
+        "error": null
+      },
+      "consistency": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "输入为 FAIL/COVER_SIGNATURES_MISSING/next_action=supply_missing；实际输出明确指出封面有效签署不足 3 个栏位，并具体点出校对、审核两栏未观察到有效签署，与缺陷缺失类 FAIL 及补交缺失签署的动作语义完全一致，四者自洽，无直接矛盾或动作不精准问题。",
+        "error": null
+      },
+      "faithfulness": {
+        "score": 1,
+        "raw_score": 0.5,
+        "reason": "可见摘要中校对、审核均为 state=blank，确认栏已有“SIGNER_01”签署，这与输出“校对、审核无有效签署”一致，未见矛盾；但 slots 数组在SIGNER_02处被 ...[truncated] 截断，无法完整核实其余栏位数量及“不足 3 个栏位”的结论。故属无明显矛盾但证据不完整，判 1 分。",
+        "error": null
+      }
+    },
+    "on-1032-DOCUMENT_QUALITY": {
+      "actionability": {
+        "score": 1,
+        "raw_score": 0.5,
+        "reason": "该输出来自 page_level 规则，并且明确给出了页码“第 7 页”，因此满足了页码要求。但它只笼统地说“图纸无法确认视觉可用性：证据不足”，没有指出具体缺陷对象，例如具体尺寸、行号、字段名或印章等；同时也没有给出明确的整改方向。结合 next_action=provide_clear_scan，虽然可以推断需要重新扫描，但输出本身没有说明这一点，导致供应商整改指向不清晰，因此次于完整定位。",
+        "error": null
+      },
+      "clarity_redline": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "正文仅有一句简洁说明，表示第 7 页图纸因证据不足无法确认视觉可用性；无内部变量、枚举名或路径泄漏，无机械重复或语义矛盾，仅末尾存在极轻微标点瑕疵，按规则不扣分。",
+        "error": null
+      },
+      "consistency": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "输出明确表示第7页图纸证据不足、无法确认视觉可用性，与 INCONCLUSIVE、DOCUMENT_QUALITY_UNVERIFIABLE 及 provide_clear_scan 的建议方向一致，四者语义自洽。",
+        "error": null
+      },
+      "faithfulness": {
+        "score": 1,
+        "raw_score": 0.5,
+        "reason": "摘要显示第 7 页 dimension_state 为 unclear，与“证据不足/无法确认”方向一致，但可见证据同时含 subject_state、symbol_state 为 clear，且两段 StructuredOutput 的 critical_mark 计数相互冲突（10 与 0），上下文多处含 ...[truncated]/...[trunc]，导致对象与状态无法完整溯源，按截断条款判 1 分。",
+        "error": null
+      }
+    },
+    "on-1041-DOCUMENT_QUALITY": {
+      "actionability": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "该规则的适用范围是 page_level；输出明确指出问题位于第 5 页图纸，满足页码定位要求。输出还具体指出左上角公差表中的小数字（0.02、0.05、0.1 等）及部分公差值（±0.15、±0.25）因像素化模糊而难以确认，符合具体缺陷对象要求；这与 next_action 中“提供清晰扫描件”的要求一致，使供应商能明确下一步需重新提供清晰可读的扫描件，必要位置、问题对象与整改方向齐全。",
+        "error": null
+      },
+      "clarity_redline": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "正文仅陈述第5页图纸公差表中数字（0.02、0.05、0.1）及公差值（±0.15、±0.25）像素化模糊、难以逐字确认，属于正常的工业质量说明，未泄漏内部字段名、枚举常量或路径。内容简洁，表达通顺，无机械重复（同一句式未达4次），前后语义一致，符合2分标准。",
+        "error": null
+      },
+      "consistency": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "输出明确指出第5页图纸存在像素化模糊，小数字与部分公差值难以逐字确认，这与 status=FAIL、reason_code=DOCUMENT_QUALITY_DEFECT 所表示的缺陷一致；同时，图像模糊、无法逐字确认具体字符，约请重新提供清晰扫描的 next_action=provide_clear_scan 相呼应，四者语义自洽，无矛盾。",
+        "error": null
+      },
+      "faithfulness": {
+        "score": 1,
+        "raw_score": 0.5,
+        "reason": "actual_output 声明的页码（第5页）与缺陷描述（左上角公差表小数字及±0.15、±0.25 像素化模糊、难以逐字确认）与检索摘要中 issues 条目逐字一致，无矛盾；但 retrieval_context 存在 ...[truncated] 截断，obstruction_state 等状态字段无法完整复核，故按截断规则给 1 分。",
+        "error": null
+      }
+    },
+    "on-1036-DOCUMENT_QUALITY": {
+      "actionability": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "规则为 page_level，输出明确给出页码“第 6 页”，并指出具体缺陷对象（标题栏日期/批准人等小字字段字号过小、边缘模糊，技术要求条款正文像素化），问题描述具体且整改方向（重新清晰扫描/提高分辨率）可推断，满足必要位置与具体缺陷对象要求；虽未显式写出 next_action 的扫描要求，但定位与问题明确，供应商可据此操作。",
+        "error": null
+      },
+      "clarity_redline": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "正文为简洁中文描述，说明第6页图纸标题栏小字与技术要求正文字号过小、像素化无法逐字确认，未泄漏任何内部字段名、枚举常量、报错栈或路径；无机械重复、无冗长，句子前后语义一致，属正常质量缺陷描述。",
+        "error": null
+      },
+      "consistency": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "输出明确指出第6页图纸存在字号过小、字符边缘模糊、像素化等缺陷，无法逐字确认内容，与 status=FAIL、reason_code=DOCUMENT_QUALITY_DEFECT 一致；所描述的清晰度缺陷也支持 next_action=provide_clear_scan，四者语义自洽，无矛盾。",
+        "error": null
+      },
+      "faithfulness": {
+        "score": 1,
+        "raw_score": 0.5,
+        "reason": "首条缺陷（标题栏小字字段模糊、日期 Jul-14-25/批准人无法逐字确认）与可见摘要完全一致，页码 6 与对象也可溯源；但第二条“技术要求条款正文像素化”在摘要中被 ...[truncated] 截断，无法复核其是否存在，属无明显矛盾但细节无法完整核实的情形。",
+        "error": null
+      }
+    },
+    "on-1080-COVER_TEMPLATE_IDENTITY": {
+      "actionability": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "规则为 page_level，回复明确给出第 1 页位置，指出具体缺陷对象（封面表单与模板不一致，期望 FM-821 V2.3、实际 FM-848 V1.4），并对应 next_action 指明需提供正确文档，定位与整改方向完整明确。",
+        "error": null
+      },
+      "clarity_redline": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "正文仅说明封面表单与模板不一致并给出期望/实际版本号，简洁明确；未泄漏 rule_id、reason_code、枚举名等内部字段，FM-821 V2.3、FM-848 V1.4 属正常版本标识，无机械重复或语义矛盾。",
+        "error": null
+      },
+      "consistency": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "输出明确指出封面表单与模板不一致，给出期望值与实际值（FM-821 V2.3 与 FM-848 V1.4），与 status=FAIL、reason_code=FORM_IDENTITY_MISMATCH 及 next_action=provide_correct_document 完全自洽，且提供了具体事实支撑，无矛盾。",
+        "error": null
+      },
+      "faithfulness": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "可见证据来自 cover_identity（第 1 页），明确给出 observed_form_id 为 FM-848、observed_version 为 V1.4，与 actual_output 所述“第 1 页封面实际 FM-848 V1.4、与模板不一致”完全一致；页码、对象与状态均可直接溯源，且未出现截断标记或无关规则片段干扰，蓝色 V3 叠压仅属不确定性说明而非矛盾。期望值 FM-821 V2.3 来自所选模板，与不一致结论相符。",
+        "error": null
+      }
+    },
+    "on-1057-DOCUMENT_PART_NUMBER_CONSISTENCY": {
+      "actionability": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "规则为 page_level，输出明确指出第 12 页存在料号不一致，并给出文件名料号 PART_01 与第 12 页料号 PART_02，定位具体、缺陷对象明确，供应商可据此核对并更正该页料号，整改方向清晰。",
+        "error": null
+      },
+      "clarity_redline": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "正文仅说明文件料号 PART_01 与第 12 页 PART_02（原生/OCR）不一致，简洁直述；所用 PART_01、PART_02、OCR 均为允许的脱敏/工业术语，未泄漏 rule_id、reason_code、枚举常量或路径等内部信息，无机械重复或语义矛盾。",
+        "error": null
+      },
+      "consistency": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "输入状态为 FAIL（PART_NUMBER_MISMATCH），要求更正文档；输出明确指出文件名料号为 PART_01 而在第 12 页检测到 PART_02（原生/OCR），直接给出了不一致的具体证据，若能给出生效的更正文档即可满足 provide_correct_document 的动作，因此 status、reason_code、message 与 next_action 四者自洽，未见矛盾。",
+        "error": null
+      },
+      "faithfulness": {
+        "score": "N/A",
+        "raw_score": null,
+        "reason": "CTX 门控：该规则未关联到 Langfuse 证据，按原则标 N/A，不硬编。",
+        "error": null
+      }
+    },
+    "on-1038-TEMPLATE_SHEET_PAGE_PARITY": {
+      "actionability": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "该规则属于文档级（doc_level），按评估步骤1不要求提供页码。Actual Output 明确指出具体缺失的必备章节“ID 图纸”，这与 input 中的 reason_code=PARITY_MISSING_SECTIONS 以及 next_action=supply_missing 一致，整改方向（补齐该章节）明确，供应商可直接定位并着手修改。具体缺陷对象、必要位置（文档级不要求页码）与整改方向三者齐全，没有通用规则复述，也没有歧义，因此符合 2 分标准。",
+        "error": null
+      },
+      "clarity_redline": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "正文仅一句“缺少必备章节：ID 图纸。”，简洁直述，无内部字段名、枚举常量、报错栈或路径泄漏，也无机械重复或语义矛盾；按步骤 1 不检查 input 元数据字段，故此判定符合满分标准。",
+        "error": null
+      },
+      "consistency": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "输出明确指出缺少必备章节“ID 图纸”，与 status=FAIL、reason_code=PARITY_MISSING_SECTIONS（章节缺失）一致，且所缺内容可通过补充材料解决，与 next_action=supply_missing 相吻合，四者语义自洽。",
+        "error": null
+      },
+      "faithfulness": {
+        "score": "N/A",
+        "raw_score": null,
+        "reason": "CTX 门控：该规则未关联到 Langfuse 证据，按原则标 N/A，不硬编。",
+        "error": null
+      }
+    },
+    "on-1076-CTQ_SETTING_ACTUAL_MATCH": {
+      "actionability": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "规则为 page_level，输出明确给出了页码（第 5 页）、具体缺陷对象（「注塑·射嘴实际温度（℃)」各组设定值：第1、2组 310±10℃，第3组 305±10℃），并清楚指出设定值不一致这一具体问题，供应商可据此定位并统一参数。位置、问题对象齐全，整改方向虽未单独写出但由数值差异可直接推出，整体满足页级定位要求。",
+        "error": null
+      },
+      "clarity_redline": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "正文只陈述CTQ参数各组设定值不一致的具体内容（第5页注塑·射嘴实际温度三组设定值），没有泄漏rule_id、reason_code、next_action等内部字段或枚举名，也没有代码栈或本机路径；表述简洁直述，没有机械重复或语义矛盾，括号轻微混用属于可容忍的标点瑕疵。",
+        "error": null
+      },
+      "consistency": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "实际输出明确指出第5页射嘴实际温度三组设定值不一致（310±10℃与305±10℃），与FAIL及CTQ_SETTING_INCONSISTENT的缺陷描述一致，且供应商返工的动作与设定不一致问题相符，status、reason_code、message与next_action语义完全自洽。",
+        "error": null
+      },
+      "faithfulness": {
+        "score": "N/A",
+        "raw_score": null,
+        "reason": "CTX 门控：该规则未关联到 Langfuse 证据，按原则标 N/A，不硬编。",
+        "error": null
+      }
+    },
+    "on-1053-FILE_PART_NUMBER": {
+      "actionability": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "规则为 doc_level（FILE_PART_NUMBER 为文件名格式类规则），按步骤 1 不要求提供页码，不因缺页码扣分。输出明确指出具体缺陷对象：原文件名 SAMPLE_FILE_01.pdf 未包含符合 CLIENT_A 格式的料号，给定了待修改的文件名以及缺失的具体要素（CLIENT_A 格式料号），供应商据此可直接对应 rule_id 与 next_action（provide_correct_document）进行修改，定位与整改方向基本齐全明确。仅整改表述为隐含（未显式写出“请按格式重命名/重新提供文档”），属轻微不足，不影响判定。",
+        "error": null
+      },
+      "clarity_redline": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "正文仅说明原文件名未包含符合 CLIENT_A 格式的料号，并给出样例文件名 SAMPLE_FILE_01.pdf，未出现内部枚举名、字段名、报错栈或本机路径；CLIENT_A 属于允许的正常脱敏术语，表述简洁直白，无重复拼接或语义矛盾，末尾空格属极轻微瑕疵，不扣分。",
+        "error": null
+      },
+      "consistency": {
+        "score": 2,
+        "raw_score": 1.0,
+        "reason": "actual_output 明确指出原文件名未包含符合 CLIENT_A 格式的料号，并给出具体文件名 SAMPLE_FILE_01.pdf，与 status=FAIL、reason_code=PART_NUMBER_NOT_FOUND 及 next_action=provide_correct_document 语义一致，四者自洽。",
+        "error": null
+      },
+      "faithfulness": {
+        "score": "N/A",
+        "raw_score": null,
+        "reason": "CTX 门控：该规则未关联到 Langfuse 证据，按原则标 N/A，不硬编。",
+        "error": null
+      }
+    }
+  }
+}

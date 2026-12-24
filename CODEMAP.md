@@ -85,6 +85,8 @@
 - [`geval_lab/metrics_dag.py`](geval_lab/metrics_dag.py) — `online-v3` 对照：基于 DeepEval `DAGMetric` 的四维二元判断树裁判。
 - [`geval_lab/bias_audit.py`](geval_lab/bias_audit.py) — LLM Judge 三项偏差体检（自一致率 n=3、长度偏差、A/B 位置翻转率，D44）。
 - [`geval_lab/online/rubrics_online_v2.yaml`](geval_lab/online/rubrics_online_v2.yaml) — 修复数据层污染并补齐截断/口径边界的在线 Rubric v2。
+- [`geval_lab/online/rubrics_online_v2.1.yaml`](geval_lab/online/rubrics_online_v2.1.yaml) — 基于 `online_blind_18` 分歧收紧边界的在线 Rubric v2.1（含 `optional_evidence` 透传）。
+- [`geval_lab/online/rubrics_online_v2.2.yaml`](geval_lab/online/rubrics_online_v2.2.yaml) — 同步 CPK 口径演化边界进 `consistency` 并钉死汇总计数 `actionability=0` 的在线 Rubric v2.2。
 - [`geval_lab/online/run_calibration_lab.py`](geval_lab/online/run_calibration_lab.py) — 路线 A 第 4 步编排：`v1 → v2 → v3(DAG)`、3 模型跨裁判矩阵与三项偏差体检。
 - [`geval_lab/online/report_calibration.py`](geval_lab/online/report_calibration.py) — 生成单文件零 CDN 人机一致率校准总看板 HTML。
 - [`geval_lab/tests/`](geval_lab/tests/test_sanitize.py) — 独立离线单测（由 `.venv-geval/bin/python -m pytest geval_lab/tests` 执行）。
